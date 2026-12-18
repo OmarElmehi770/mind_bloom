@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:dio/dio.dart';
 import 'package:uuid/uuid.dart';
@@ -53,6 +54,7 @@ class DioAiAssistantRemoteDataSource implements AiAssistantRemoteDataSource {
         '/chat',
         data: payload,
       );
+      log(response.statusCode.toString());
       final json = _decodeJsonMap(response.data);
       if (json == null) {
         throw Exception('Unexpected response format from Bloom AI.');
