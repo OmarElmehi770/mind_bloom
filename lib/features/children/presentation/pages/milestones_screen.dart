@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injection.dart';
+import '../../../../app/router/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/utils/age_calculator.dart';
@@ -14,23 +16,23 @@ import '../cubit/children_cubit.dart';
 import '../cubit/milestones_cubit.dart';
 
 class MilestonesScreen extends StatelessWidget {
-  const MilestonesScreen({super.key, required this.childId});
+  const MilestonesScreen({super.key, this.childId});
 
-  final String childId;
+  final String? childId;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<MilestonesCubit>()..load(childId),
+      create: (_) => sl<MilestonesCubit>(),
       child: _MilestonesView(childId: childId),
     );
   }
 }
 
 class _MilestonesView extends StatefulWidget {
-  const _MilestonesView({required this.childId});
+  const _MilestonesView({this.childId});
 
-  final String childId;
+  final String? childId;
 
   @override
   State<_MilestonesView> createState() => _MilestonesViewState();
@@ -38,12 +40,47 @@ class _MilestonesView extends StatefulWidget {
 
 class _MilestonesViewState extends State<_MilestonesView> {
   MilestoneDomain? _selectedDomain; // null = all domains
+  String? _lastLoadedChildId;
+
+  void _syncChildMilestones(String? effectiveChildId) {
+    if (effectiveChildId == null) return;
+    if (effectiveChildId != _lastLoadedChildId) {
+      _lastLoadedChildId = effectiveChildId;
+      context.read<MilestonesCubit>().load(effectiveChildId);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final childrenState = context.watch<ChildrenCubit>().state;
+    final effectiveChildId = widget.childId ?? childrenState.activeChild?.id;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _syncChildMilestones(effectiveChildId);
+      }
+    });
+
+    if (effectiveChildId == null) {
+      return Scaffold(
+        appBar: AppBar(
+          automaticallyImplyLeading: widget.childId != null,
+          title: const Text('Milestones'),
+        ),
+        body: Center(
+          child: MbEmptyState(
+            icon: Icons.child_care_rounded,
+            title: 'No Child Selected',
+            message: 'Add a child profile to track developmental milestones.',
+            actionLabel: 'Add Child',
+            onAction: () => context.push(AppRoutes.childrenNew),
+          ),
+        ),
+      );
+    }
+
     final child = childrenState.children.cast<Child?>().firstWhere(
-          (c) => c?.id == widget.childId,
+          (c) => c?.id == effectiveChildId,
           orElse: () => null,
         );
 
@@ -53,6 +90,7 @@ class _MilestonesViewState extends State<_MilestonesView> {
 
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: widget.childId != null,
         title: Text('$childName\'s Milestones'),
       ),
       body: BlocConsumer<MilestonesCubit, MilestonesState>(
@@ -75,7 +113,7 @@ class _MilestonesViewState extends State<_MilestonesView> {
                 title: 'Unable to Load Milestones',
                 message: state.errorMessage ?? 'Please check your connection.',
                 actionLabel: 'Retry',
-                onAction: () => context.read<MilestonesCubit>().load(widget.childId),
+                onAction: () => context.read<MilestonesCubit>().load(effectiveChildId),
               ),
             );
           }
@@ -214,7 +252,7 @@ class _MilestonesViewState extends State<_MilestonesView> {
                             if (val != null) {
                               context.read<MilestonesCubit>().toggleMilestone(
                                     milestoneId: item.id,
-                                    childId: widget.childId,
+                                    childId: effectiveChildId,
                                     completed: val,
                                   );
                             }

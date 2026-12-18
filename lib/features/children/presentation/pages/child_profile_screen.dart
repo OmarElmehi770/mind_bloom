@@ -140,14 +140,6 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                   subtitle: 'Behavioral and sensory notes & tags',
                   onTap: () => context.push('/children/${child.id}/observations'),
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                _MetricTile(
-                  icon: Icons.show_chart_rounded,
-                  iconColor: AppColors.terracotta,
-                  title: 'Progress Timeline',
-                  subtitle: 'Interactive trend chart & assessment history',
-                  onTap: () => context.push('/children/${child.id}/progress'),
-                ),
                 const SizedBox(height: AppSpacing.xl),
 
                 // Additional Actions
@@ -304,7 +296,7 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
-                        'Warning: This revokes all specialist data sharing consents and cancels pending appointments.',
+                        'Warning: All milestones and observations recorded for ${child.name} will also be removed.',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: AppColors.error700,
                               fontWeight: FontWeight.w600,

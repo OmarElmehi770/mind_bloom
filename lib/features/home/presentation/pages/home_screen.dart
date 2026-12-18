@@ -16,7 +16,6 @@ import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../children/domain/entities/child.dart';
 import '../../../children/presentation/cubit/children_cubit.dart';
 import '../../../children/presentation/cubit/milestones_cubit.dart';
-import '../../../children/presentation/cubit/progress_timeline_cubit.dart';
 import '../../../calendar/presentation/cubit/calendar_cubit.dart';
 import '../../../calendar/presentation/cubit/calendar_state.dart';
 
@@ -28,7 +27,6 @@ class HomeScreen extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => sl<MilestonesCubit>()),
-        BlocProvider(create: (_) => sl<ProgressTimelineCubit>()),
       ],
       child: const _HomeView(),
     );
@@ -50,7 +48,6 @@ class _HomeViewState extends State<_HomeView> {
     if (activeChild.id != _lastLoadedChildId) {
       _lastLoadedChildId = activeChild.id;
       context.read<MilestonesCubit>().load(activeChild.id);
-      context.read<ProgressTimelineCubit>().load(activeChild.id);
     }
   }
 
@@ -256,13 +253,6 @@ class _HomeViewState extends State<_HomeView> {
                         ),
                         const SizedBox(width: AppSpacing.sm),
                         _QuickMetricButton(
-                          icon: Icons.show_chart_rounded,
-                          label: 'Timeline',
-                          color: AppColors.terracotta,
-                          onTap: () => context.push('/children/${activeChild.id}/progress'),
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        _QuickMetricButton(
                           icon: Icons.person_outline_rounded,
                           label: 'Profile',
                           color: AppColors.amber700,
@@ -273,210 +263,6 @@ class _HomeViewState extends State<_HomeView> {
                     const SizedBox(height: AppSpacing.lg),
                   ],
 
-                  // Quick Access: Specialists & Marketplace cards
-                  Row(
-                    children: [
-                      Expanded(
-                        child: MbCard(
-                          color: AppColors.surface,
-                          padding: const EdgeInsets.all(AppSpacing.md),
-                          onTap: () {
-                            context.push(AppRoutes.specialists);
-                          },
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                width: 40,
-                                height: 40,
-                                decoration: const BoxDecoration(
-                                  color: AppColors.calAppointmentBg,
-                                  shape: BoxShape.circle,
-                                  ),
-                                child: const Icon(
-                                  Icons.medical_services_rounded,
-                                  color: AppColors.calAppointment,
-                                  size: 20,
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.md),
-                              Text('Book Specialist', style: AppTypography.h3),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Speech, motor & behavioral',
-                                style: AppTypography.caption,
-                              ),
-                              const SizedBox(height: AppSpacing.sm),
-                              const VerifiedBadge(label: 'Verified Only'),
-                            ],
-                          ),
-                        ),
-                      ),
-                      // const SizedBox(width: AppSpacing.md),
-                      // Expanded(
-                      //   child: MbCard(
-                      //     color: AppColors.surface,
-                      //     padding: const EdgeInsets.all(AppSpacing.md),
-                      //     onTap: () => context.push(AppRoutes.marketplace),
-                      //     child:  Column(
-                      //       crossAxisAlignment: CrossAxisAlignment.start,
-                      //       children: [
-                      //         Container(
-                      //           width: 40,
-                      //           height: 40,
-                      //           decoration: const BoxDecoration(
-                      //             color: AppColors.secondaryContainer,
-                      //             shape: BoxShape.circle,
-                      //           ),
-                      //           child: const Icon(
-                      //             Icons.shopping_bag_rounded,
-                      //             color: AppColors.secondaryDark,
-                      //             size: 20,
-                      //           ),
-                      //         ),
-                      //         const SizedBox(height: AppSpacing.md),
-                      //         Text('Marketplace', style: AppTypography.h3),
-                      //         const SizedBox(height: 2),
-                      //         Text(
-                      //           'Curated sensory & tools',
-                      //           style: AppTypography.caption,
-                      //         ),
-                      //         const SizedBox(height: AppSpacing.sm),
-                      //         const AdminApprovedBadge(),
-                      //       ],
-                      //     ),
-                      //   ),
-                      // ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-
-                  // Treatment Plans & Invoices Shortcut Card
-                  MbCard(
-                    color: AppColors.primary50,
-                    onTap: () => context.push(AppRoutes.treatmentPlans),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: const BoxDecoration(
-                            color: AppColors.primary,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.assignment_turned_in_rounded,
-                            color: Colors.white,
-                            size: 22,
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Treatment Plans & Invoices', style: AppTypography.h3),
-                              Text(
-                                'Review care schedules, approve plans & settle invoices',
-                                style: AppTypography.caption,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Icon(
-                          Icons.arrow_forward_ios_rounded,
-                          size: 16,
-                          color: AppColors.primaryDark,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-
-                  // Activities Play Hub Shortcut Card
-                  MbCard(
-                    color: AppColors.secondaryContainer.withValues(alpha: 0.3),
-                    onTap: () => context.go(AppRoutes.activities),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: const BoxDecoration(
-                            color: AppColors.secondary600,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.sports_esports_rounded,
-                            color: Colors.white,
-                            size: 24,
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Diagnostic Mini-Games', style: AppTypography.h3),
-                              Text(
-                                'Memory Match, Shape Sorter & Reaction Tap',
-                                style: AppTypography.caption,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Icon(
-                          Icons.arrow_forward_ios_rounded,
-                          size: 16,
-                          color: AppColors.secondary700,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-
-                  // Design System Dev Gallery Banner
-                  MbCard(
-                    color: AppColors.tertiaryContainer.withValues(alpha: 0.5),
-                    onTap: () => context.push(AppRoutes.devComponents),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: const BoxDecoration(
-                            color: AppColors.tertiary,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.palette_rounded,
-                            color: Colors.white,
-                            size: 24,
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Design System Gallery', style: AppTypography.h3),
-                              Text(
-                                'Inspect typography, color tokens, and components',
-                                style: AppTypography.caption,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Icon(
-                          Icons.arrow_forward_ios_rounded,
-                          size: 16,
-                          color: AppColors.tertiaryDark,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-
                   // Today's Calendar Pulse preview
                   SectionHeader(
                     'Today\'s Agenda',
@@ -486,7 +272,7 @@ class _HomeViewState extends State<_HomeView> {
                   const SizedBox(height: AppSpacing.xs),
                   BlocBuilder<CalendarCubit, CalendarState>(
                     builder: (context, calState) {
-                      final today = DateTime(2026, 11, 21);
+                      final today = DateTime.now();
                       final todayEvents = calState.events.where((e) {
                         final forChild = activeChild == null || e.childId == activeChild.id;
                         final sameDay = e.startTime.year == today.year &&

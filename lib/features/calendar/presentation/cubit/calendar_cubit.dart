@@ -15,10 +15,12 @@ class CalendarCubit extends Cubit<CalendarState> {
     required this.approveRescheduleUseCase,
     required this.declineRescheduleUseCase,
     DateTime? initialDay,
-  }) : super(CalendarState(
-          selectedDay: initialDay ?? DateTime(2026, 11, 21),
-          focusedDay: initialDay ?? DateTime(2026, 11, 21),
-        ));
+  }) : super(_initialState(initialDay));
+
+  static CalendarState _initialState(DateTime? initialDay) {
+    final day = initialDay ?? DateTime.now();
+    return CalendarState(selectedDay: day, focusedDay: day);
+  }
 
   final GetCalendarEventsUseCase getCalendarEvents;
   final AddReminderUseCase addReminder;

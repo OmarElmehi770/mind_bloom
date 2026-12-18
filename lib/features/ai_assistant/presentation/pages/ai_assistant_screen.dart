@@ -639,9 +639,6 @@ class _ChatMessageItem extends StatelessWidget {
                   MbCard(
                     color: AppColors.primaryContainer.withValues(alpha: 0.4),
                     padding: const EdgeInsets.all(AppSpacing.md),
-                    onTap: () => context.push(
-                      '/activities/article/${message.suggestedArticle!.id}',
-                    ),
                     child: Row(
                       children: [
                         Container(
@@ -672,11 +669,6 @@ class _ChatMessageItem extends StatelessWidget {
                               ),
                             ],
                           ),
-                        ),
-                        const Icon(
-                          Icons.arrow_forward_ios_rounded,
-                          size: 14,
-                          color: AppColors.primaryDark,
                         ),
                       ],
                     ),
@@ -774,19 +766,6 @@ class _ChatMessageItem extends StatelessWidget {
                                         ),
                                     ],
                                   ),
-                                ),
-                                TextButton(
-                                  onPressed: () {
-                                    if (spec.id.startsWith('sp-') ||
-                                        spec.id.isEmpty) {
-                                      context.push(AppRoutes.specialists);
-                                    } else {
-                                      context.push(
-                                        '/specialists/${spec.id}/book/slots',
-                                      );
-                                    }
-                                  },
-                                  child: const Text('Book'),
                                 ),
                               ],
                             ),
@@ -887,7 +866,7 @@ class _MonitoringTasksCard extends StatelessWidget {
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Text(
-                  'Scheduled into Calendar & Tasks',
+                  'Scheduled into Calendar',
                   style: AppTypography.label.copyWith(
                     color: AppColors.secondaryDark,
                     fontWeight: FontWeight.w700,

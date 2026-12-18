@@ -6,7 +6,6 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/domain/semantic_types.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/network/ai_dio_client.dart';
-import '../../../specialists/data/models/specialist_model.dart';
 import '../../domain/entities/ai_chat_entities.dart';
 import 'ai_assistant_remote_data_source.dart';
 
@@ -239,13 +238,25 @@ class DioAiAssistantRemoteDataSource implements AiAssistantRemoteDataSource {
         clinicLocation: location,
         nextAvailable: (map['next_available'] as String?) ?? 'Available soon',
         isVerified: (map['verified'] as bool?) ?? true,
-        avatarInitials: SpecialistModel.initialsFromName(name),
+        avatarInitials: _initialsFromName(name),
         yearsExperience: (map['years_experience'] as num?)?.toInt(),
         city: city.isEmpty ? null : city,
         languages: _parseStringList(map['languages']),
         sessionFormats: formats,
       );
     }).toList();
+  }
+
+  static String _initialsFromName(String fullName) {
+    final parts = fullName
+        .replaceFirst(RegExp(r'^Dr\.?\s*', caseSensitive: false), '')
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return 'SP';
+    if (parts.length == 1) return parts[0][0].toUpperCase();
+    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
 
   AiEmergencyInfo _parseEmergencyInfo(Map<String, dynamic> map) {

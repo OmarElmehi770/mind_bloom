@@ -33,7 +33,7 @@ void main() {
   });
 
   group('Cross-Feature AI Assistant & Calendar Integration', () {
-    test('Orange triage automatically populates tasks and calendar events in MockDatabase', () async {
+    test('Orange triage automatically populates calendar events and observations in MockDatabase', () async {
       // 1. Initial calendar events for child should be 0
       final initialEventsResult = await calRepo.getEvents(childId: 'c_adam');
       expect(initialEventsResult.isOk, isTrue);
@@ -65,12 +65,7 @@ void main() {
         expect(event.isCompleted, isFalse);
       });
 
-      // 4. Verify tasks table also has the corresponding activity task
-      final tasks = db.where('tasks', (r) => r['childId'] == 'c_adam');
-      expect(tasks.length, 1);
-      expect(tasks.first['title'], contains('Joint Attention'));
-
-      // 5. Verify observation was recorded in child observations
+      // 4. Verify observation was recorded in child observations
       final observations = db.where('observations', (r) => r['childId'] == 'c_adam');
       expect(observations.length, 1);
       expect(observations.first['text'], contains('Bloom AI established structured monitoring plan'));

@@ -184,18 +184,6 @@ class AiAssistantRepositoryImpl implements AiAssistantRepository {
           ? t.description.trim()
           : 'Structured monitoring task calibrated for $childName$freqSuffix.';
 
-      await _db.insert('tasks', {
-        'id': 'tsk_${uuid.v4().substring(0, 8)}',
-        'childId': childId,
-        'title': t.title,
-        'source': 'AI Suggested',
-        'assignedBy': 'Bloom AI Assistant',
-        'instructions': instructions,
-        'category': 'Developmental Monitoring',
-        'dueDate': startTime.toIso8601String(),
-        'isCompleted': false,
-      });
-
       await _db.insert('calendar_events', {
         'id': 'evt_${uuid.v4().substring(0, 8)}',
         'childId': childId,
@@ -257,21 +245,6 @@ class AiAssistantRepositoryImpl implements AiAssistantRepository {
     required DateTime scheduledDate,
   }) {
     return guard(() async {
-      // Add task to tasks table
-      final taskId = 'tsk_${uuid.v4().substring(0, 8)}';
-      await _db.insert('tasks', {
-        'id': taskId,
-        'childId': childId,
-        'title': taskTitle,
-        'source': 'AI Suggested',
-        'assignedBy': 'Bloom AI Assistant',
-        'instructions':
-            'Daily 10-minute structured interaction calibrated for $childName to support developmental tracking.',
-        'category': 'Speech & Social',
-        'dueDate': scheduledDate.toIso8601String(),
-        'isCompleted': false,
-      });
-
       // Add game session to calendar_events table
       final eventId = 'evt_${uuid.v4().substring(0, 8)}';
       await _db.insert('calendar_events', {

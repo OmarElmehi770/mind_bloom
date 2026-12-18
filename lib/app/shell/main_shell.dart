@@ -9,8 +9,6 @@ import '../../core/widgets/mb_avatar.dart';
 import '../../features/auth/presentation/cubit/auth_cubit.dart';
 import '../../features/children/presentation/cubit/children_cubit.dart';
 import '../../features/children/presentation/widgets/child_switcher_sheet.dart';
-import '../../features/notifications/presentation/cubit/notifications_cubit.dart';
-import '../../features/notifications/presentation/cubit/notifications_state.dart';
 import '../router/routes.dart';
 
 class MainShell extends StatelessWidget {
@@ -64,41 +62,11 @@ class MainShell extends StatelessWidget {
               ListTile(
                 leading: const Icon(Icons.manage_accounts_outlined, color: AppColors.primary),
                 title: const Text('My Family & Account Hub'),
-                subtitle: const Text('Children, address, orders, and emergency numbers'),
+                subtitle: const Text('Children, profile, and emergency hotlines'),
                 trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   context.push(AppRoutes.profile);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.storefront_outlined, color: AppColors.secondary),
-                title: const Text('Partner Marketplace'),
-                subtitle: const Text('Specialist-approved toys and developmental tools'),
-                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  context.push(AppRoutes.marketplace);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.receipt_long_outlined, color: AppColors.primary),
-                title: const Text('My Orders'),
-                subtitle: const Text('Track deliveries and leave product reviews'),
-                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  context.push(AppRoutes.orders);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.palette_outlined, color: AppColors.primary),
-                title: const Text('Design System Gallery'),
-                subtitle: const Text('Inspect theme tokens & components'),
-                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  context.push(AppRoutes.devComponents);
                 },
               ),
               ListTile(
@@ -108,36 +76,6 @@ class MainShell extends StatelessWidget {
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   ChildSwitcherSheet.show(context);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.calendar_month_rounded, color: AppColors.primary),
-                title: const Text('My Bookings & Consultations'),
-                subtitle: const Text('Upcoming, rescheduled & past sessions'),
-                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  context.push(AppRoutes.myBookings);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.medical_services_outlined, color: AppColors.primary),
-                title: const Text('Specialists Directory'),
-                subtitle: const Text('Find verified Egyptian specialists'),
-                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  context.push(AppRoutes.specialists);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.lock_person_outlined, color: AppColors.primary),
-                title: const Text('Privacy & Consent Manager'),
-                subtitle: const Text('Per-child, per-specialist controls (FR-06, FR-07)'),
-                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  context.push(AppRoutes.consentManager);
                 },
               ),
               const Divider(),
@@ -222,22 +160,6 @@ class MainShell extends StatelessWidget {
                     ),
                   ),
             actions: [
-              BlocBuilder<NotificationsCubit, NotificationsState>(
-                builder: (context, notifState) {
-                  final unread = notifState.unreadCount;
-                  return IconButton(
-                    tooltip: 'Notifications',
-                    icon: unread > 0
-                        ? Badge(
-                            backgroundColor: AppColors.error,
-                            label: Text('$unread'),
-                            child: const Icon(Icons.notifications_outlined),
-                          )
-                        : const Icon(Icons.notifications_none_rounded),
-                    onPressed: () => context.push(AppRoutes.notifications),
-                  );
-                },
-              ),
               IconButton(
                 tooltip: 'My Profile & Settings',
                 icon: const Icon(Icons.account_circle_outlined),
@@ -257,6 +179,11 @@ class MainShell extends StatelessWidget {
                 label: 'Home',
               ),
               NavigationDestination(
+                icon: Icon(Icons.checklist_outlined),
+                selectedIcon: Icon(Icons.checklist_rounded),
+                label: 'Milestones',
+              ),
+              NavigationDestination(
                 icon: Icon(Icons.calendar_month_outlined),
                 selectedIcon: Icon(Icons.calendar_month_rounded),
                 label: 'Calendar',
@@ -266,16 +193,6 @@ class MainShell extends StatelessWidget {
                 selectedIcon: Icon(Icons.auto_awesome_rounded, color: AppColors.tertiaryDark),
                 label: 'Bloom AI',
               ),
-              NavigationDestination(
-                icon: Icon(Icons.extension_outlined),
-                selectedIcon: Icon(Icons.extension_rounded),
-                label: 'Activities',
-              ),
-              // NavigationDestination(
-              //   icon: Icon(Icons.people_outline_rounded),
-              //   selectedIcon: Icon(Icons.people_alt_rounded),
-              //   label: 'Community',
-              // ),
             ],
           ),
         ),

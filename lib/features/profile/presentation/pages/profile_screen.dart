@@ -9,6 +9,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/mb_card.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../children/presentation/cubit/children_cubit.dart';
+import '../../../children/presentation/widgets/child_switcher_sheet.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -88,10 +89,21 @@ class ProfileScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text('My Children', style: AppTypography.h3),
-                TextButton.icon(
-                  icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Add Child'),
-                  onPressed: () => context.push(AppRoutes.childrenNew),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (childrenState.children.length > 1)
+                      TextButton.icon(
+                        icon: const Icon(Icons.swap_horiz_rounded, size: 18),
+                        label: const Text('Switch'),
+                        onPressed: () => ChildSwitcherSheet.show(context),
+                      ),
+                    TextButton.icon(
+                      icon: const Icon(Icons.add, size: 18),
+                      label: const Text('Add Child'),
+                      onPressed: () => context.push(AppRoutes.childrenNew),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -181,58 +193,6 @@ class ProfileScreen extends StatelessWidget {
               }),
             const SizedBox(height: AppSpacing.xl),
 
-            // Navigation Hub Menu
-            Text('Preferences & Portal Hub', style: AppTypography.h3),
-            const SizedBox(height: AppSpacing.sm),
-
-            MbCard(
-              padding: EdgeInsets.zero,
-              child: Column(
-                children: [
-                  _buildMenuItem(
-                    icon: Icons.assignment_turned_in_outlined,
-                    iconColor: AppColors.primaryDark,
-                    title: 'Treatment Plans & Invoices',
-                    subtitle: 'Review specialist therapy plans, approve & pay EGP invoices',
-                    onTap: () => context.push(AppRoutes.treatmentPlans),
-                  ),
-                  const Divider(height: 1),
-                  _buildMenuItem(
-                    icon: Icons.receipt_long_outlined,
-                    iconColor: AppColors.calAppointment,
-                    title: 'My Marketplace Orders',
-                    subtitle: 'Order tracking, delivery status & product reviews',
-                    onTap: () => context.push(AppRoutes.orders),
-                  ),
-                  const Divider(height: 1),
-                  _buildMenuItem(
-                    icon: Icons.notifications_outlined,
-                    iconColor: AppColors.warning,
-                    title: 'Notifications Center',
-                    subtitle: 'View activity alerts, bookings & announcements',
-                    onTap: () => context.push(AppRoutes.notifications),
-                  ),
-                  const Divider(height: 1),
-                  _buildMenuItem(
-                    icon: Icons.shield_outlined,
-                    iconColor: AppColors.success,
-                    title: 'Privacy & Specialist Consent Center',
-                    subtitle: 'Manage and revoke clinical data sharing permissions (FR-09)',
-                    onTap: () => context.push(AppRoutes.specialistConsents),
-                  ),
-                  const Divider(height: 1),
-                  _buildMenuItem(
-                    icon: Icons.medical_services_outlined,
-                    iconColor: AppColors.primary,
-                    title: 'Verified Specialists Directory',
-                    subtitle: 'Browse and book licensed developmental doctors',
-                    onTap: () => context.push(AppRoutes.specialists),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-
             // Egypt Emergency Hotlines Box
             MbCard(
               padding: const EdgeInsets.all(AppSpacing.md),
@@ -253,7 +213,7 @@ class ProfileScreen extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          'Ambulance: 123 · Emergency Police: 122 · Poison Center',
+                          'Ambulance: 123 · Emergency Police: 122',
                           style: AppTypography.caption.copyWith(color: AppColors.textPrimary),
                         ),
                       ],
@@ -282,29 +242,6 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildMenuItem({
-    required IconData icon,
-    required Color iconColor,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    return ListTile(
-      leading: Container(
-        padding: const EdgeInsets.all(AppSpacing.xs),
-        decoration: BoxDecoration(
-          color: iconColor.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(AppRadii.sm),
-        ),
-        child: Icon(icon, color: iconColor, size: 22),
-      ),
-      title: Text(title, style: AppTypography.body.copyWith(fontWeight: FontWeight.w600)),
-      subtitle: Text(subtitle, style: AppTypography.caption.copyWith(color: AppColors.textSecondary)),
-      trailing: const Icon(Icons.chevron_right, size: 20, color: AppColors.textSecondary),
-      onTap: onTap,
-    );
-  }
-
   void _showLogoutDialog(BuildContext context) {
     showDialog(
       context: context,
@@ -318,9 +255,13 @@ class ProfileScreen extends StatelessWidget {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-            onPressed: () {
+            onPressed: () async {
               Navigator.of(ctx).pop();
-              context.read<AuthCubit>().logout();
+              await context.read<AuthCubit>().logout();
+              if (context.mounted) {
+                context.read<ChildrenCubit>().clear();
+                context.go(AppRoutes.welcome);
+              }
             },
             child: const Text('Sign Out', style: TextStyle(color: Colors.white)),
           ),

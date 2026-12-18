@@ -27,7 +27,6 @@ class CalendarRemoteDataSourceImpl implements CalendarRemoteDataSource {
   final Uuid uuid;
 
   static const _table = 'calendar_events';
-  static const _timelineTable = 'timeline_events';
 
   @override
   Future<List<CalendarEventModel>> getEvents({String? childId, DateTime? date}) async {
@@ -143,20 +142,6 @@ class CalendarRemoteDataSourceImpl implements CalendarRemoteDataSource {
     final updated = await _db.update(_table, CalendarEventModel.fromEntity(updatedEvent).toJson());
     if (updated == null) {
       throw const ServerException('Failed to update event status.');
-    }
-
-    // When newly completed, record in progress timeline for child
-    if (nextStatus) {
-      final timelineId = 'te_${uuid.v4().substring(0, 8)}';
-      await _db.insert(_timelineTable, {
-        'id': timelineId,
-        'childId': childId,
-        'type': currentEvent.type.name,
-        'title': 'Completed: ${currentEvent.title}',
-        'description': 'Completed scheduled ${currentEvent.type.label.toLowerCase()} on MindBloom.',
-        'score': null,
-        'timestamp': DateTime.now().toIso8601String(),
-      });
     }
 
     return CalendarEventModel.fromJson(updated);

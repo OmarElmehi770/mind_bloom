@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:table_calendar/table_calendar.dart';
-
-import '../../../../app/router/routes.dart';
 
 import '../../../../core/domain/semantic_types.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -16,8 +13,6 @@ import '../../../../core/widgets/mb_card.dart';
 import '../../../../core/widgets/mb_states.dart';
 import '../../../../core/widgets/mb_text_field.dart';
 import '../../../children/presentation/cubit/children_cubit.dart';
-import '../../../specialists/domain/entities/booking.dart';
-import '../../../telehealth/services/jitsi_telehealth_service.dart';
 import '../../domain/entities/calendar_event.dart';
 import '../cubit/calendar_cubit.dart';
 import '../cubit/calendar_state.dart';
@@ -289,7 +284,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   SnackBar(
                                     content: Text(
                                       !event.isCompleted
-                                          ? 'Event completed & logged to timeline!'
+                                          ? 'Event marked completed!'
                                           : 'Event marked incomplete.',
                                     ),
                                     duration: const Duration(seconds: 2),
@@ -303,8 +298,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             onDelete: () {
                               if (event.type == CalendarEntryType.reminder) {
                                 _confirmDeleteReminder(context, cubit, event);
-                              } else if (event.type == CalendarEntryType.appointment) {
-                                _showAppointmentProtectionDialog(context, event);
                               } else {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
@@ -349,71 +342,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
           ),
         );
       },
-    );
-  }
-
-  void _showAppointmentProtectionDialog(BuildContext context, CalendarEvent event) {
-    final bookingId = event.id.startsWith('bk_') ? event.id.substring(3) : event.id;
-    final meetingUrl = Booking.buildJitsiMeetingUrl(bookingId);
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.lg)),
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.xs),
-              decoration: const BoxDecoration(
-                color: AppColors.calAppointmentBg,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.security_rounded,
-                color: AppColors.calAppointment,
-                size: 22,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            const Expanded(
-              child: Text(
-                'Appointment Protection',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
-              ),
-            ),
-          ],
-        ),
-        content: Text(
-          'Specialist appointments cannot be deleted directly from the calendar. '
-          'Please manage cancellations or modifications through the Specialist Booking Directory to ensure proper escrow refund processing and practitioner notice.',
-          style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
-        ),
-        actions: [
-          TextButton(
-            child: const Text('Manage in My Bookings'),
-            onPressed: () {
-              Navigator.of(ctx).pop();
-              context.push(AppRoutes.myBookings);
-            },
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.calAppointment,
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () {
-              Navigator.of(ctx).pop();
-              JitsiTelehealthService.resolve().joinSession(
-                context,
-                bookingId: bookingId,
-                meetingUrl: meetingUrl,
-                specialistName: event.specialistName,
-              );
-            },
-            child: const Text('Join Telehealth'),
-          ),
-        ],
-      ),
     );
   }
 
