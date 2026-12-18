@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../app/di/injection.dart';
-import '../../../../app/router/routes.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/utils/age_calculator.dart';
@@ -12,8 +12,10 @@ import '../../../../core/widgets/mb_choice_chip.dart';
 import '../../../../core/widgets/mb_states.dart';
 import '../../domain/entities/child.dart';
 import '../../domain/entities/milestone.dart';
-import '../cubit/children_cubit.dart';
-import '../cubit/milestones_cubit.dart';
+import '../bloc/children_bloc.dart';
+import '../bloc/milestones_bloc.dart';
+import '../bloc/milestones_event.dart';
+import '../bloc/milestones_state.dart';
 
 class MilestonesScreen extends StatelessWidget {
   const MilestonesScreen({super.key, this.childId});
@@ -23,7 +25,7 @@ class MilestonesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<MilestonesCubit>(),
+      create: (_) => sl<MilestonesBloc>(),
       child: _MilestonesView(childId: childId),
     );
   }
@@ -46,13 +48,13 @@ class _MilestonesViewState extends State<_MilestonesView> {
     if (effectiveChildId == null) return;
     if (effectiveChildId != _lastLoadedChildId) {
       _lastLoadedChildId = effectiveChildId;
-      context.read<MilestonesCubit>().load(effectiveChildId);
+      context.read<MilestonesBloc>().add(MilestonesLoadRequested(effectiveChildId));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final childrenState = context.watch<ChildrenCubit>().state;
+    final childrenState = context.watch<ChildrenBloc>().state;
     final effectiveChildId = widget.childId ?? childrenState.activeChild?.id;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -93,7 +95,7 @@ class _MilestonesViewState extends State<_MilestonesView> {
         automaticallyImplyLeading: widget.childId != null,
         title: Text('$childName\'s Milestones'),
       ),
-      body: BlocConsumer<MilestonesCubit, MilestonesState>(
+      body: BlocConsumer<MilestonesBloc, MilestonesState>(
         listener: (context, state) {
           if (state.errorMessage != null) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -113,7 +115,8 @@ class _MilestonesViewState extends State<_MilestonesView> {
                 title: 'Unable to Load Milestones',
                 message: state.errorMessage ?? 'Please check your connection.',
                 actionLabel: 'Retry',
-                onAction: () => context.read<MilestonesCubit>().load(effectiveChildId),
+                onAction: () =>
+                    context.read<MilestonesBloc>().add(MilestonesLoadRequested(effectiveChildId)),
               ),
             );
           }
@@ -250,11 +253,11 @@ class _MilestonesViewState extends State<_MilestonesView> {
                           milestone: item,
                           onToggle: (bool? val) {
                             if (val != null) {
-                              context.read<MilestonesCubit>().toggleMilestone(
+                              context.read<MilestonesBloc>().add(MilestoneToggled(
                                     milestoneId: item.id,
                                     childId: effectiveChildId,
                                     completed: val,
-                                  );
+                                  ));
                             }
                           },
                         );

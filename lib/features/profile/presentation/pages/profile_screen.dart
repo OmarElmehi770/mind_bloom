@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../app/router/routes.dart';
+import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/mb_card.dart';
-import '../../../auth/presentation/cubit/auth_cubit.dart';
-import '../../../children/presentation/cubit/children_cubit.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_event.dart';
+import '../../../auth/presentation/bloc/auth_state.dart';
+import '../../../children/presentation/bloc/children_bloc.dart';
+import '../../../children/presentation/bloc/children_event.dart';
 import '../../../children/presentation/widgets/child_switcher_sheet.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -16,9 +19,9 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authState = context.watch<AuthCubit>().state;
+    final authState = context.watch<AuthBloc>().state;
     final user = authState.user;
-    final childrenState = context.watch<ChildrenCubit>().state;
+    final childrenState = context.watch<ChildrenBloc>().state;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -257,9 +260,15 @@ class ProfileScreen extends StatelessWidget {
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () async {
               Navigator.of(ctx).pop();
-              await context.read<AuthCubit>().logout();
+              final authBloc = context.read<AuthBloc>();
+              final childrenBloc = context.read<ChildrenBloc>();
+              final done = authBloc.stream.firstWhere(
+                (s) => s.status == AuthStatus.unauthenticated,
+              );
+              authBloc.add(const AuthLogoutRequested());
+              await done;
               if (context.mounted) {
-                context.read<ChildrenCubit>().clear();
+                childrenBloc.add(const ChildrenCleared());
                 context.go(AppRoutes.welcome);
               }
             },

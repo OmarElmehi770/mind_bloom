@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../domain/semantic_types.dart';
+import '../utils/app_types.dart';
 import 'app_colors.dart';
 
 /// Visual treatment for a semantic type: foreground, background and icon.

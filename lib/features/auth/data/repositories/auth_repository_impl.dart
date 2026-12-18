@@ -1,5 +1,3 @@
-import '../../../../core/error/exceptions.dart';
-import '../../../../core/result/result.dart';
 import '../../domain/entities/app_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_local_data_source.dart';
@@ -15,51 +13,54 @@ class AuthRepositoryImpl implements AuthRepository {
   final AuthLocalDataSource local;
 
   @override
-  Future<Result<AppUser?>> currentUser() => guard(() async {
-        final token = await local.readToken();
-        if (token == null) return null;
-        try {
-          return (await remote.me(token)).toEntity();
-        } on AuthException {
-          await local.clear();
-          return null;
-        }
-      });
+  Future<AppUser?> currentUser() async {
+    final token = await local.readToken();
+    if (token == null) return null;
+    try {
+      return (await remote.me(token)).toEntity();
+    } catch (_) {
+      await local.clear();
+      return null;
+    }
+  }
 
   @override
-  Future<Result<AppUser>> login({required String email, required String password}) =>
-      guard(() async {
-        final res = await remote.login(email, password);
-        await local.saveToken(res.token);
-        return res.user.toEntity();
-      });
+  Future<AppUser> login({required String email, required String password}) async {
+    final res = await remote.login(email.trim().toLowerCase(), password);
+    await local.saveToken(res.token);
+    return res.user.toEntity();
+  }
 
   @override
-  Future<Result<AppUser>> register({
+  Future<AppUser> register({
     required String fullName,
     required String email,
     required String password,
-  }) =>
-      guard(() async {
-        final res = await remote.register(fullName, email, password);
-        await local.saveToken(res.token);
-        return res.user.toEntity();
-      });
+  }) async {
+    final res = await remote.register(
+      fullName.trim(),
+      email.trim().toLowerCase(),
+      password,
+    );
+    await local.saveToken(res.token);
+    return res.user.toEntity();
+  }
 
   @override
-  Future<Result<void>> sendPasswordReset(String email) =>
-      guard(() => remote.sendPasswordReset(email));
+  Future<void> sendPasswordReset(String email) =>
+      remote.sendPasswordReset(email.trim().toLowerCase());
 
   @override
-  Future<Result<void>> logout() => guard(() async {
-        final token = await local.readToken();
-        if (token != null) {
-          try {
-            await remote.logout(token);
-          } on ServerException {
-            // Still sign out locally if the server is unreachable.
-          }
-        }
-        await local.clear();
-      });
+  Future<void> logout() async {
+    final token = await local.readToken();
+    try {
+      if (token != null) {
+        await remote.logout(token);
+      }
+    } catch (_) {
+      // Still sign out locally if the server is unreachable.
+    } finally {
+      await local.clear();
+    }
+  }
 }

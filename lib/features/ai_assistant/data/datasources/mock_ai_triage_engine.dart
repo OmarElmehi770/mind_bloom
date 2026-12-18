@@ -1,6 +1,6 @@
 import 'package:uuid/uuid.dart';
 
-import 'package:mommies_groub/core/domain/semantic_types.dart';
+import 'package:mommies_groub/core/utils/app_types.dart';
 import 'package:mommies_groub/core/mock/mock_database.dart';
 import 'package:mommies_groub/core/mock/mock_latency.dart';
 import '../../domain/entities/ai_chat_entities.dart';

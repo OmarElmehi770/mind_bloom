@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:mommies_groub/core/error/exceptions.dart';
 import 'package:mommies_groub/core/network/auth_interceptor.dart';
 import 'package:mommies_groub/core/network/dio_client.dart';
 import 'package:mommies_groub/features/auth/data/datasources/auth_local_data_source.dart';
@@ -172,7 +171,7 @@ void main() {
     expect(updated.name, 'Liam Updated');
   });
 
-  test('deleteChild maps 409 CHILD_HAS_DEPENDENCIES to ValidationException', () async {
+  test('deleteChild maps 409 CHILD_HAS_DEPENDENCIES to Exception', () async {
     when(() => adapter.fetch(any(), any(), any())).thenAnswer((_) async {
       return _jsonResponse({
         'success': false,
@@ -183,7 +182,7 @@ void main() {
 
     await expectLater(
       () => dataSource.deleteChild('child-1'),
-      throwsA(isA<ValidationException>()),
+      throwsA(isA<Exception>()),
     );
   });
 }

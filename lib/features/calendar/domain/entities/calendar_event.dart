@@ -1,4 +1,4 @@
-import 'package:mommies_groub/core/domain/semantic_types.dart';
+import 'package:mommies_groub/core/utils/app_types.dart';
 
 /// Represents any scheduled item across the unified calendar (FR-17).
 class CalendarEvent {

@@ -4,22 +4,25 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../app/di/injection.dart';
-import '../../../../app/router/routes.dart';
-import '../../../../core/presentation/submit_status.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/age_calculator.dart';
+import '../../../../core/utils/app_types.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/mb_avatar.dart';
 import '../../../../core/widgets/mb_button.dart';
 import '../../../../core/widgets/mb_choice_chip.dart';
 import '../../../../core/widgets/mb_text_field.dart';
-import '../../../auth/presentation/cubit/auth_cubit.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/entities/child.dart';
-import '../cubit/add_child_cubit.dart';
-import '../cubit/children_cubit.dart';
+import '../bloc/add_child_bloc.dart';
+import '../bloc/add_child_event.dart';
+import '../bloc/add_child_state.dart';
+import '../bloc/children_bloc.dart';
+import '../bloc/children_event.dart';
 
 class AddChildScreen extends StatelessWidget {
   const AddChildScreen({super.key, this.isFirstChild = true});
@@ -29,7 +32,7 @@ class AddChildScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<AddChildCubit>(),
+      create: (_) => sl<AddChildBloc>(),
       child: _AddChildForm(isFirstChild: isFirstChild),
     );
   }
@@ -65,7 +68,9 @@ class _AddChildFormState extends State<_AddChildForm> {
       );
       if (image != null) {
         final bytes = await image.readAsBytes();
-        if (mounted) context.read<AddChildCubit>().photoChanged(bytes);
+        if (mounted) {
+          context.read<AddChildBloc>().add(AddChildPhotoChanged(bytes));
+        }
       }
     } catch (_) {
       // User cancelled or gallery not permitted
@@ -96,17 +101,17 @@ class _AddChildFormState extends State<_AddChildForm> {
     );
 
     if (picked != null && mounted) {
-      context.read<AddChildCubit>().dobChanged(picked);
+      context.read<AddChildBloc>().add(AddChildDobChanged(picked));
     }
   }
 
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
-      final parentId = context.read<AuthCubit>().state.user?.id ?? 'u_demo_sara';
-      context.read<AddChildCubit>().submit(
+      final parentId = context.read<AuthBloc>().state.user?.id ?? 'u_demo_sara';
+      context.read<AddChildBloc>().add(AddChildSubmitted(
             parentId: parentId,
             name: _nameController.text,
-          );
+          ));
     }
   }
 
@@ -123,10 +128,10 @@ class _AddChildFormState extends State<_AddChildForm> {
               ),
         title: Text(widget.isFirstChild ? 'Welcome to MindBloom' : 'Add Child Profile'),
       ),
-      body: BlocConsumer<AddChildCubit, AddChildState>(
+      body: BlocConsumer<AddChildBloc, AddChildState>(
         listener: (context, state) {
           if (state.status == SubmitStatus.success && state.createdChild != null) {
-            context.read<ChildrenCubit>().childAdded(state.createdChild!);
+            context.read<ChildrenBloc>().add(ChildAdded(state.createdChild!));
             if (widget.isFirstChild) {
               context.go(AppRoutes.home);
             } else {
@@ -311,7 +316,7 @@ class _AddChildFormState extends State<_AddChildForm> {
                             icon: Icons.male_rounded,
                             selected: state.sex == BiologicalSex.male,
                             onSelected: (_) =>
-                                context.read<AddChildCubit>().sexChanged(BiologicalSex.male),
+                                context.read<AddChildBloc>().add(const AddChildSexChanged(BiologicalSex.male)),
                           ),
                         ),
                         const SizedBox(width: AppSpacing.md),
@@ -321,7 +326,7 @@ class _AddChildFormState extends State<_AddChildForm> {
                             icon: Icons.female_rounded,
                             selected: state.sex == BiologicalSex.female,
                             onSelected: (_) =>
-                                context.read<AddChildCubit>().sexChanged(BiologicalSex.female),
+                                context.read<AddChildBloc>().add(const AddChildSexChanged(BiologicalSex.female)),
                           ),
                         ),
                       ],

@@ -1,9 +1,8 @@
 import 'package:uuid/uuid.dart';
 
-import 'package:mommies_groub/core/domain/semantic_types.dart';
-import 'package:mommies_groub/core/error/exceptions.dart';
 import 'package:mommies_groub/core/mock/mock_database.dart';
 import 'package:mommies_groub/core/mock/mock_latency.dart';
+import 'package:mommies_groub/core/utils/app_types.dart';
 import '../../domain/entities/calendar_event.dart';
 import '../models/calendar_event_model.dart';
 
@@ -46,7 +45,6 @@ class CalendarRemoteDataSourceImpl implements CalendarRemoteDataSource {
     });
 
     final events = rows.map(CalendarEventModel.fromJson).toList();
-    // Sort chronologically by startTime
     events.sort((a, b) => a.startTime.compareTo(b.startTime));
     return events;
   }
@@ -55,7 +53,7 @@ class CalendarRemoteDataSourceImpl implements CalendarRemoteDataSource {
   Future<CalendarEventModel> addReminder(NewCalendarReminder reminder) async {
     await _latency();
     if (reminder.title.trim().isEmpty) {
-      throw const ServerException('Reminder title cannot be empty.');
+      throw Exception('Reminder title cannot be empty.');
     }
 
     final newEvent = CalendarEventModel(
@@ -83,16 +81,16 @@ class CalendarRemoteDataSourceImpl implements CalendarRemoteDataSource {
     await _latency();
     final row = _db.findById(_table, eventId);
     if (row == null) {
-      throw const NotFoundException('Calendar event not found.');
+      throw Exception('Calendar event not found.');
     }
 
     if (row['type'] != CalendarEntryType.reminder.name) {
-      throw const ServerException('Only personal reminders can be deleted from the calendar.');
+      throw Exception('Only personal reminders can be deleted from the calendar.');
     }
 
     final deleted = await _db.delete(_table, eventId);
     if (!deleted) {
-      throw const NotFoundException('Could not delete calendar event.');
+      throw Exception('Could not delete calendar event.');
     }
   }
 
@@ -104,12 +102,12 @@ class CalendarRemoteDataSourceImpl implements CalendarRemoteDataSource {
     await _latency();
     final row = _db.findById(_table, eventId);
     if (row == null) {
-      throw const NotFoundException('Task not found.');
+      throw Exception('Task not found.');
     }
 
     final currentEvent = CalendarEventModel.fromJson(row);
     if (currentEvent.type != CalendarEntryType.aiTask) {
-      throw const ServerException('Only AI-assigned tasks can be snoozed.');
+      throw Exception('Only AI-assigned tasks can be snoozed.');
     }
 
     final snoozedEvent = currentEvent.copyWith(
@@ -119,7 +117,7 @@ class CalendarRemoteDataSourceImpl implements CalendarRemoteDataSource {
 
     final updated = await _db.update(_table, CalendarEventModel.fromEntity(snoozedEvent).toJson());
     if (updated == null) {
-      throw const ServerException('Failed to snooze task.');
+      throw Exception('Failed to snooze task.');
     }
     return CalendarEventModel.fromJson(updated);
   }
@@ -132,7 +130,7 @@ class CalendarRemoteDataSourceImpl implements CalendarRemoteDataSource {
     await _latency();
     final row = _db.findById(_table, eventId);
     if (row == null) {
-      throw const NotFoundException('Event not found.');
+      throw Exception('Event not found.');
     }
 
     final currentEvent = CalendarEventModel.fromJson(row);
@@ -141,7 +139,7 @@ class CalendarRemoteDataSourceImpl implements CalendarRemoteDataSource {
     final updatedEvent = currentEvent.copyWith(isCompleted: nextStatus);
     final updated = await _db.update(_table, CalendarEventModel.fromEntity(updatedEvent).toJson());
     if (updated == null) {
-      throw const ServerException('Failed to update event status.');
+      throw Exception('Failed to update event status.');
     }
 
     return CalendarEventModel.fromJson(updated);
@@ -152,12 +150,12 @@ class CalendarRemoteDataSourceImpl implements CalendarRemoteDataSource {
     await _latency();
     final row = _db.findById(_table, eventId);
     if (row == null) {
-      throw const NotFoundException('Event not found.');
+      throw Exception('Event not found.');
     }
 
     final currentEvent = CalendarEventModel.fromJson(row);
     if (!currentEvent.isReschedulePending || currentEvent.proposedNewTime == null) {
-      throw const ServerException('No pending reschedule request for this event.');
+      throw Exception('No pending reschedule request for this event.');
     }
 
     final duration = currentEvent.endTime.difference(currentEvent.startTime);
@@ -173,7 +171,7 @@ class CalendarRemoteDataSourceImpl implements CalendarRemoteDataSource {
 
     final updated = await _db.update(_table, CalendarEventModel.fromEntity(approvedEvent).toJson());
     if (updated == null) {
-      throw const ServerException('Failed to approve reschedule.');
+      throw Exception('Failed to approve reschedule.');
     }
     return CalendarEventModel.fromJson(updated);
   }
@@ -183,7 +181,7 @@ class CalendarRemoteDataSourceImpl implements CalendarRemoteDataSource {
     await _latency();
     final row = _db.findById(_table, eventId);
     if (row == null) {
-      throw const NotFoundException('Event not found.');
+      throw Exception('Event not found.');
     }
 
     final currentEvent = CalendarEventModel.fromJson(row);
@@ -194,7 +192,7 @@ class CalendarRemoteDataSourceImpl implements CalendarRemoteDataSource {
 
     final updated = await _db.update(_table, CalendarEventModel.fromEntity(declinedEvent).toJson());
     if (updated == null) {
-      throw const ServerException('Failed to decline reschedule.');
+      throw Exception('Failed to decline reschedule.');
     }
     return CalendarEventModel.fromJson(updated);
   }

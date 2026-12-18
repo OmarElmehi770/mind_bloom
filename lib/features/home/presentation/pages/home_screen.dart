@@ -2,22 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../app/di/injection.dart';
-import '../../../../app/router/routes.dart';
-import '../../../../core/domain/semantic_types.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/app_types.dart';
 import '../../../../core/widgets/ai_disclaimer_banner.dart';
 import '../../../../core/widgets/mb_badges.dart';
 import '../../../../core/widgets/mb_card.dart';
 import '../../../../core/widgets/mb_states.dart';
-import '../../../auth/presentation/cubit/auth_cubit.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../calendar/presentation/bloc/calendar_bloc.dart';
+import '../../../calendar/presentation/bloc/calendar_bloc_event.dart';
+import '../../../calendar/presentation/bloc/calendar_state.dart';
 import '../../../children/domain/entities/child.dart';
-import '../../../children/presentation/cubit/children_cubit.dart';
-import '../../../children/presentation/cubit/milestones_cubit.dart';
-import '../../../calendar/presentation/cubit/calendar_cubit.dart';
-import '../../../calendar/presentation/cubit/calendar_state.dart';
+import '../../../children/presentation/bloc/children_bloc.dart';
+import '../../../children/presentation/bloc/children_state.dart';
+import '../../../children/presentation/bloc/milestones_bloc.dart';
+import '../../../children/presentation/bloc/milestones_event.dart';
+import '../../../children/presentation/bloc/milestones_state.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -26,7 +30,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => sl<MilestonesCubit>()),
+        BlocProvider(create: (_) => sl<MilestonesBloc>()),
       ],
       child: const _HomeView(),
     );
@@ -47,17 +51,17 @@ class _HomeViewState extends State<_HomeView> {
     if (activeChild == null) return;
     if (activeChild.id != _lastLoadedChildId) {
       _lastLoadedChildId = activeChild.id;
-      context.read<MilestonesCubit>().load(activeChild.id);
+      context.read<MilestonesBloc>().add(MilestonesLoadRequested(activeChild.id));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<ChildrenCubit, ChildrenState>(
+    return BlocConsumer<ChildrenBloc, ChildrenState>(
       listener: (context, state) => _syncChildData(state.activeChild),
       builder: (context, childrenState) {
         final activeChild = childrenState.activeChild;
-        final authState = context.watch<AuthCubit>().state;
+        final authState = context.watch<AuthBloc>().state;
         final userName = authState.user?.firstName ?? 'Mama';
 
         // Trigger initial data load if needed
@@ -164,7 +168,7 @@ class _HomeViewState extends State<_HomeView> {
 
                   // Milestone Progress Card (Connected to MilestonesCubit)
                   if (activeChild != null)
-                    BlocBuilder<MilestonesCubit, MilestonesState>(
+                    BlocBuilder<MilestonesBloc, MilestonesState>(
                       builder: (context, milestoneState) {
                         final progress = milestoneState.progressForAgeBand(activeChild.ageBand);
                         final completed = milestoneState.completedForAgeBand(activeChild.ageBand);
@@ -270,7 +274,7 @@ class _HomeViewState extends State<_HomeView> {
                     onAction: () => context.go(AppRoutes.calendar),
                   ),
                   const SizedBox(height: AppSpacing.xs),
-                  BlocBuilder<CalendarCubit, CalendarState>(
+                  BlocBuilder<CalendarBloc, CalendarState>(
                     builder: (context, calState) {
                       final today = DateTime.now();
                       final todayEvents = calState.events.where((e) {
@@ -366,7 +370,12 @@ class _HomeViewState extends State<_HomeView> {
                                       size: 24,
                                     ),
                                     onPressed: () {
-                                      context.read<CalendarCubit>().toggleComplete(evt.id, evt.childId);
+                                      context.read<CalendarBloc>().add(
+                                            CalendarEventCompletionToggled(
+                                              evt.id,
+                                              evt.childId,
+                                            ),
+                                          );
                                     },
                                   ),
                                 ],

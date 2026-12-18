@@ -3,9 +3,8 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../../../core/domain/semantic_types.dart';
-import '../../../../core/error/exceptions.dart';
 import '../../../../core/network/ai_dio_client.dart';
+import '../../../../core/utils/app_types.dart';
 import '../../domain/entities/ai_chat_entities.dart';
 import 'ai_assistant_remote_data_source.dart';
 
@@ -29,7 +28,7 @@ class DioAiAssistantRemoteDataSource implements AiAssistantRemoteDataSource {
   }) async {
     final trimmedMessage = text.trim();
     if (trimmedMessage.isEmpty) {
-      throw const ValidationException('Message cannot be empty.');
+      throw Exception('Message cannot be empty.');
     }
     final safeMessage = trimmedMessage.length > 4000
         ? trimmedMessage.substring(0, 4000)
@@ -56,7 +55,7 @@ class DioAiAssistantRemoteDataSource implements AiAssistantRemoteDataSource {
       );
       final json = _decodeJsonMap(response.data);
       if (json == null) {
-        throw const ServerException('Unexpected response format from Bloom AI.');
+        throw Exception('Unexpected response format from Bloom AI.');
       }
       return _parseChatResponse(json);
     } on DioException catch (e) {
@@ -79,7 +78,7 @@ class DioAiAssistantRemoteDataSource implements AiAssistantRemoteDataSource {
       );
       final code = response.statusCode ?? 200;
       if (code != 204 && code != 200) {
-        throw ServerException('Failed to reset chat session (HTTP $code).');
+        throw Exception('Failed to reset chat session (HTTP $code).');
       }
     } on DioException catch (e) {
       throw _mapDioException(e);
@@ -299,15 +298,15 @@ class DioAiAssistantRemoteDataSource implements AiAssistantRemoteDataSource {
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
       case DioExceptionType.transformTimeout:
-        return const ServerException(
+        return Exception(
           'Bloom AI timed out while responding. Please try again.',
         );
       case DioExceptionType.connectionError:
-        return const ServerException(
+        return Exception(
           'Cannot reach Bloom AI right now. Please check your connection and try again.',
         );
       case DioExceptionType.cancel:
-        return const ServerException('Request was cancelled. Please try again.');
+        return Exception('Request was cancelled. Please try again.');
       case DioExceptionType.badCertificate:
       case DioExceptionType.badResponse:
       case DioExceptionType.unknown:
@@ -318,26 +317,26 @@ class DioAiAssistantRemoteDataSource implements AiAssistantRemoteDataSource {
     final detail = _extractDetail(_decodeJsonMap(e.response?.data));
 
     if (statusCode == 400 || statusCode == 422) {
-      return ValidationException(
+      return Exception(
         detail ?? 'Invalid request data. Please check your message and try again.',
       );
     }
     if (statusCode == 504) {
-      return ServerException(
+      return Exception(
         detail ?? 'Bloom AI timed out while generating a response. Please try again.',
       );
     }
     if (statusCode == 503) {
-      return ServerException(
+      return Exception(
         detail ?? 'Bloom AI is temporarily unavailable. Please try again later.',
       );
     }
     if (statusCode == 502) {
-      return ServerException(
+      return Exception(
         detail ?? 'The AI provider could not complete the request. Please try again.',
       );
     }
-    return ServerException(
+    return Exception(
       detail ?? "We couldn't reach Bloom AI right now. Please try again.",
     );
   }

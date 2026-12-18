@@ -1,6 +1,5 @@
 import 'package:uuid/uuid.dart';
 
-import '../../../../core/error/exceptions.dart';
 import '../../../../core/mock/mock_database.dart';
 import '../../../../core/mock/mock_latency.dart';
 import '../models/observation_model.dart';
@@ -33,7 +32,7 @@ class MockObservationsRemoteDataSource implements ObservationsRemoteDataSource {
   Future<ObservationModel> fetchObservationById(String observationId) async {
     await _latency();
     final row = _db.findById(_table, observationId);
-    if (row == null) throw const NotFoundException('Observation not found');
+    if (row == null) throw Exception('Observation not found');
     return ObservationModel.fromJson(row);
   }
 
@@ -48,7 +47,7 @@ class MockObservationsRemoteDataSource implements ObservationsRemoteDataSource {
   Future<ObservationModel> updateObservation(ObservationModel model) async {
     await _latency();
     final row = await _db.update(_table, model.toJson());
-    if (row == null) throw const NotFoundException('Observation not found');
+    if (row == null) throw Exception('Observation not found');
     return ObservationModel.fromJson(row);
   }
 
@@ -56,6 +55,6 @@ class MockObservationsRemoteDataSource implements ObservationsRemoteDataSource {
   Future<void> deleteObservation(String observationId) async {
     await _latency();
     final deleted = await _db.delete(_table, observationId);
-    if (!deleted) throw const NotFoundException('Observation not found');
+    if (!deleted) throw Exception('Observation not found');
   }
 }

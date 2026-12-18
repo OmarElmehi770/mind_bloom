@@ -1,4 +1,3 @@
-import '../../../../core/error/exceptions.dart';
 import '../../../../core/mock/mock_database.dart';
 import '../../../../core/mock/mock_latency.dart';
 import '../../domain/entities/milestone.dart';
@@ -60,7 +59,7 @@ class MockMilestonesRemoteDataSource implements MilestonesRemoteDataSource {
   }) async {
     await _latency();
     final row = _db.findById(_table, milestoneId);
-    if (row == null) throw const NotFoundException('Milestone not found');
+    if (row == null) throw Exception('Milestone not found');
 
     final completedList = (row['completedChildIds'] as List<dynamic>?)?.cast<String>().toList() ?? [];
     if (completed && !completedList.contains(childId)) {

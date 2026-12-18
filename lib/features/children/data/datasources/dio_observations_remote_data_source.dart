@@ -1,7 +1,5 @@
 import 'package:dio/dio.dart';
 
-import '../../../../core/error/exceptions.dart';
-import '../../../../core/network/api_exception_mapper.dart';
 import '../../../../core/network/dio_client.dart';
 import '../models/observation_model.dart';
 import 'observations_remote_data_source.dart';
@@ -29,16 +27,16 @@ class DioObservationsRemoteDataSource implements ObservationsRemoteDataSource {
             'category': ObservationModel.categoryToApi(category),
         },
       );
-      final data = ApiExceptionMapper.unwrapEnvelope(response.data);
+      final data = DioClient.unwrapData(response.data);
       if (data is! Map<String, dynamic> || data['items'] is! List<dynamic>) {
-        throw const ServerException('Unexpected response format from server.');
+        throw Exception('Unexpected response format from server.');
       }
       final items = data['items'] as List<dynamic>;
       return items
           .map((e) => ObservationModel.fromJson(e as Map<String, dynamic>))
           .toList();
     } on DioException catch (e) {
-      throw ApiExceptionMapper.fromDioException(e);
+      throw Exception(DioClient.errorMessage(e));
     }
   }
 
@@ -46,13 +44,13 @@ class DioObservationsRemoteDataSource implements ObservationsRemoteDataSource {
   Future<ObservationModel> fetchObservationById(String observationId) async {
     try {
       final response = await _client.dio.get<dynamic>('/mother/observations/$observationId');
-      final data = ApiExceptionMapper.unwrapEnvelope(response.data);
+      final data = DioClient.unwrapData(response.data);
       if (data is! Map<String, dynamic>) {
-        throw const ServerException('Unexpected response format from server.');
+        throw Exception('Unexpected response format from server.');
       }
       return ObservationModel.fromJson(data);
     } on DioException catch (e) {
-      throw ApiExceptionMapper.fromDioException(e);
+      throw Exception(DioClient.errorMessage(e));
     }
   }
 
@@ -63,29 +61,23 @@ class DioObservationsRemoteDataSource implements ObservationsRemoteDataSource {
         '/mother/children/${model.childId}/observations',
         data: model.toApiCreateJson(),
       );
-      final data = ApiExceptionMapper.unwrapEnvelope(response.data);
+      final data = DioClient.unwrapData(response.data);
       if (data is! Map<String, dynamic>) {
-        throw const ServerException('Unexpected response format from server.');
+        throw Exception('Unexpected response format from server.');
       }
       return ObservationModel.fromJson(data);
     } on DioException catch (e) {
-      throw ApiExceptionMapper.fromDioException(e);
+      throw Exception(DioClient.errorMessage(e));
     }
   }
 
   @override
   Future<ObservationModel> updateObservation(ObservationModel model) async {
-    // Hybrid Mode: backend does not expose an observation update endpoint yet.
-    throw const ValidationException(
-      'Editing saved observations is not supported by the server yet.',
-    );
+    throw Exception('Editing saved observations is not supported by the server yet.');
   }
 
   @override
   Future<void> deleteObservation(String observationId) async {
-    // Hybrid Mode: backend does not expose an observation delete endpoint yet.
-    throw const ValidationException(
-      'Deleting saved observations is not supported by the server yet.',
-    );
+    throw Exception('Deleting saved observations is not supported by the server yet.');
   }
 }

@@ -1,4 +1,4 @@
-import 'package:mommies_groub/core/domain/semantic_types.dart';
+import 'package:mommies_groub/core/utils/app_types.dart';
 import 'package:mommies_groub/core/utils/age_calculator.dart';
 import '../services/emergency_keyword_detector.dart';
 

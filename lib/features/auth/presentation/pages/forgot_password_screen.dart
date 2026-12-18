@@ -2,15 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../app/di/injection.dart';
-import '../../../../core/presentation/submit_status.dart';
+import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/app_types.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/mb_button.dart';
 import '../../../../core/widgets/mb_text_field.dart';
-import '../cubit/auth_form_cubits.dart';
+import '../bloc/auth_form_bloc.dart';
+import '../bloc/auth_form_event.dart';
+import '../bloc/auth_form_state.dart';
 
 class ForgotPasswordScreen extends StatelessWidget {
   const ForgotPasswordScreen({super.key});
@@ -18,7 +20,7 @@ class ForgotPasswordScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<ForgotPasswordCubit>(),
+      create: (_) => sl<AuthFormBloc>(),
       child: const _ForgotPasswordForm(),
     );
   }
@@ -43,7 +45,7 @@ class _ForgotPasswordFormState extends State<_ForgotPasswordForm> {
 
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
-      context.read<ForgotPasswordCubit>().submit(_emailController.text);
+      context.read<AuthFormBloc>().add(ForgotPasswordSubmitted(_emailController.text));
     }
   }
 
@@ -57,7 +59,7 @@ class _ForgotPasswordFormState extends State<_ForgotPasswordForm> {
           onPressed: () => context.pop(),
         ),
       ),
-      body: BlocBuilder<ForgotPasswordCubit, AuthFormState>(
+      body: BlocBuilder<AuthFormBloc, AuthFormState>(
         builder: (context, state) {
           final isSuccess = state.status == SubmitStatus.success;
 

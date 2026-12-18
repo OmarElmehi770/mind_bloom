@@ -4,11 +4,10 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:mommies_groub/core/domain/semantic_types.dart';
-import 'package:mommies_groub/core/error/exceptions.dart';
 import 'package:mommies_groub/core/network/ai_dio_client.dart';
 import 'package:mommies_groub/core/network/auth_interceptor.dart';
 import 'package:mommies_groub/core/utils/age_calculator.dart';
+import 'package:mommies_groub/core/utils/app_types.dart';
 import 'package:mommies_groub/features/ai_assistant/data/datasources/dio_ai_assistant_remote_data_source.dart';
 import 'package:mommies_groub/features/ai_assistant/domain/entities/ai_chat_entities.dart';
 import 'package:mommies_groub/features/ai_assistant/domain/services/emergency_keyword_detector.dart';
@@ -390,10 +389,10 @@ void main() {
         ),
       ),
       throwsA(
-        isA<ValidationException>().having(
-          (e) => e.message,
+        isA<Exception>().having(
+          (e) => e.toString(),
           'message',
-          'Input should be less than or equal to 96',
+          contains('Input should be less than or equal to 96'),
         ),
       ),
     );
@@ -415,7 +414,7 @@ void main() {
           observationsCount: 0,
         ),
       ),
-      throwsA(isA<ServerException>()),
+      throwsA(isA<Exception>()),
     );
 
     when(() => adapter.fetch(any(), any(), any())).thenThrow(
@@ -436,7 +435,7 @@ void main() {
           observationsCount: 0,
         ),
       ),
-      throwsA(isA<ServerException>()),
+      throwsA(isA<Exception>()),
     );
   });
 }

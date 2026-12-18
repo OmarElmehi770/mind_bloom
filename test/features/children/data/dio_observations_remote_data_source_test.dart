@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:mommies_groub/core/error/exceptions.dart';
 import 'package:mommies_groub/core/network/auth_interceptor.dart';
 import 'package:mommies_groub/core/network/dio_client.dart';
 import 'package:mommies_groub/features/auth/data/datasources/auth_local_data_source.dart';
@@ -149,7 +148,7 @@ void main() {
     expect(created.category, 'Behavioral');
   });
 
-  test('updateObservation and deleteObservation fail gracefully with ValidationException', () async {
+  test('updateObservation and deleteObservation fail gracefully with Exception', () async {
     final model = ObservationModel(
       id: 'obs-1',
       childId: 'child-1',
@@ -160,15 +159,15 @@ void main() {
 
     await expectLater(
       () => dataSource.updateObservation(model),
-      throwsA(isA<ValidationException>()),
+      throwsA(isA<Exception>()),
     );
     await expectLater(
       () => dataSource.deleteObservation('obs-1'),
-      throwsA(isA<ValidationException>()),
+      throwsA(isA<Exception>()),
     );
   });
 
-  test('maps 404 NOT_FOUND to NotFoundException', () async {
+  test('maps 404 NOT_FOUND to Exception', () async {
     when(() => adapter.fetch(any(), any(), any())).thenAnswer((_) async {
       return _jsonResponse({
         'success': false,
@@ -179,7 +178,7 @@ void main() {
 
     await expectLater(
       () => dataSource.fetchObservationById('missing'),
-      throwsA(isA<NotFoundException>()),
+      throwsA(isA<Exception>()),
     );
   });
 }

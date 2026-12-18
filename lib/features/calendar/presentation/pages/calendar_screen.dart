@@ -3,19 +3,21 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:table_calendar/table_calendar.dart';
 
-import '../../../../core/domain/semantic_types.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/app_types.dart';
 import '../../../../core/widgets/mb_badges.dart';
 import '../../../../core/widgets/mb_button.dart';
 import '../../../../core/widgets/mb_card.dart';
 import '../../../../core/widgets/mb_states.dart';
 import '../../../../core/widgets/mb_text_field.dart';
-import '../../../children/presentation/cubit/children_cubit.dart';
+import '../../../children/presentation/bloc/children_bloc.dart';
+import '../../../children/presentation/bloc/children_state.dart';
 import '../../domain/entities/calendar_event.dart';
-import '../cubit/calendar_cubit.dart';
-import '../cubit/calendar_state.dart';
+import '../bloc/calendar_bloc.dart';
+import '../bloc/calendar_bloc_event.dart';
+import '../bloc/calendar_state.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -28,15 +30,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
   @override
   void initState() {
     super.initState();
-    final cubit = context.read<CalendarCubit>();
-    if (cubit.state.status == CalendarStatus.initial) {
-      cubit.loadEvents();
+    final bloc = context.read<CalendarBloc>();
+    if (bloc.state.status == CalendarStatus.initial) {
+      bloc.add(const CalendarEventsLoaded());
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<CalendarCubit, CalendarState>(
+    return BlocConsumer<CalendarBloc, CalendarState>(
       listener: (context, state) {
         if (state.errorMessage != null) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -45,11 +47,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
               backgroundColor: AppColors.error,
             ),
           );
+        } else if (state.feedbackMessage != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.feedbackMessage!),
+              duration: const Duration(seconds: 2),
+            ),
+          );
         }
       },
       builder: (context, state) {
-        final cubit = context.read<CalendarCubit>();
-        final childrenState = context.watch<ChildrenCubit>().state;
+        final bloc = context.read<CalendarBloc>();
+        final childrenState = context.watch<ChildrenBloc>().state;
 
         return Scaffold(
           backgroundColor: AppColors.background,
@@ -72,27 +81,27 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   final nextFormat = state.calendarFormat == CalendarFormat.month
                       ? CalendarFormat.week
                       : CalendarFormat.month;
-                  cubit.onFormatChanged(nextFormat);
+                  bloc.add(CalendarFormatChanged(nextFormat));
                 },
               ),
               IconButton(
                 tooltip: 'Refresh Calendar',
                 icon: const Icon(Icons.refresh_rounded, color: AppColors.textSecondary),
-                onPressed: cubit.loadEvents,
+                onPressed: () => bloc.add(const CalendarEventsLoaded()),
               ),
               const SizedBox(width: AppSpacing.xs),
             ],
           ),
           floatingActionButton: FloatingActionButton.extended(
             heroTag: 'calendar_add_reminder_fab',
-            onPressed: () => _showAddReminderSheet(context, cubit, childrenState),
+            onPressed: () => _showAddReminderSheet(context, bloc, childrenState),
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
             icon: const Icon(Icons.add_rounded),
             label: Text('Add Reminder', style: AppTypography.button),
           ),
           body: RefreshIndicator(
-            onRefresh: cubit.loadEvents,
+            onRefresh: () async => bloc.add(const CalendarEventsLoaded()),
             color: AppColors.primary,
             child: CustomScrollView(
               slivers: [
@@ -113,7 +122,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               color: state.selectedChildId == null ? AppColors.primaryDark : AppColors.textSecondary,
                               fontWeight: FontWeight.w600,
                             ),
-                            onSelected: (_) => cubit.onChildFilterChanged(null),
+                            onSelected: (_) => bloc.add(const CalendarChildFilterChanged(null)),
                           ),
                           for (final child in childrenState.children) ...[
                             const SizedBox(width: AppSpacing.sm),
@@ -128,7 +137,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                     : AppColors.textSecondary,
                                 fontWeight: FontWeight.w600,
                               ),
-                              onSelected: (_) => cubit.onChildFilterChanged(child.id),
+                              onSelected: (_) => bloc.add(CalendarChildFilterChanged(child.id)),
                             ),
                           ],
                         ],
@@ -208,10 +217,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           },
                         ),
                         onDaySelected: (selectedDay, focusedDay) {
-                          cubit.onDaySelected(selectedDay, focusedDay);
+                          bloc.add(CalendarDaySelected(selectedDay, focusedDay));
                         },
                         onPageChanged: (focusedDay) {
-                          cubit.onPageChanged(focusedDay);
+                          bloc.add(CalendarPageChanged(focusedDay));
                         },
                       ),
                     ),
@@ -264,7 +273,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         message: 'Nothing scheduled for this day. Tap below to create a personal reminder.',
                         color: AppColors.primary,
                         actionLabel: 'Add Reminder',
-                        onAction: () => _showAddReminderSheet(context, cubit, childrenState),
+                        onAction: () => _showAddReminderSheet(context, bloc, childrenState),
                       ),
                     ),
                   )
@@ -277,27 +286,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           final event = state.selectedDayEvents[index];
                           return _CalendarEventCard(
                             event: event,
-                            onToggleComplete: () async {
-                              final ok = await cubit.toggleComplete(event.id, event.childId);
-                              if (ok && context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      !event.isCompleted
-                                          ? 'Event marked completed!'
-                                          : 'Event marked incomplete.',
-                                    ),
-                                    duration: const Duration(seconds: 2),
-                                  ),
-                                );
-                              }
+                            onToggleComplete: () {
+                              bloc.add(CalendarEventCompletionToggled(event.id, event.childId));
                             },
                             onSnooze: event.type == CalendarEntryType.aiTask
-                                ? () => _showSnoozeSheet(context, cubit, event)
+                                ? () => _showSnoozeSheet(context, bloc, event)
                                 : null,
                             onDelete: () {
                               if (event.type == CalendarEntryType.reminder) {
-                                _confirmDeleteReminder(context, cubit, event);
+                                _confirmDeleteReminder(context, bloc, event);
                               } else {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
@@ -307,29 +304,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               }
                             },
                             onApproveReschedule: event.isReschedulePending
-                                ? () async {
-                                    final ok = await cubit.approveReschedule(event.id);
-                                    if (ok && context.mounted) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                          content: Text('Reschedule approved! Calendar updated.'),
-                                          backgroundColor: AppColors.success,
-                                        ),
-                                      );
-                                    }
-                                  }
+                                ? () => bloc.add(CalendarRescheduleApproved(event.id))
                                 : null,
                             onDeclineReschedule: event.isReschedulePending
-                                ? () async {
-                                    final ok = await cubit.declineReschedule(event.id);
-                                    if (ok && context.mounted) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                          content: Text('Reschedule declined. Kept original time.'),
-                                        ),
-                                      );
-                                    }
-                                  }
+                                ? () => bloc.add(CalendarRescheduleDeclined(event.id))
                                 : null,
                           );
                         },
@@ -345,7 +323,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
-  void _confirmDeleteReminder(BuildContext context, CalendarCubit cubit, CalendarEvent event) {
+  void _confirmDeleteReminder(BuildContext context, CalendarBloc bloc, CalendarEvent event) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -358,14 +336,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
             child: const Text('Cancel'),
           ),
           TextButton(
-            onPressed: () async {
+            onPressed: () {
               Navigator.of(ctx).pop();
-              final ok = await cubit.deletePersonalReminder(event.id);
-              if (ok && context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Reminder deleted.')),
-                );
-              }
+              bloc.add(CalendarReminderDeleted(event.id));
             },
             child: const Text('Delete', style: TextStyle(color: AppColors.error)),
           ),
@@ -374,7 +347,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
-  void _showSnoozeSheet(BuildContext context, CalendarCubit cubit, CalendarEvent event) {
+  void _showSnoozeSheet(BuildContext context, CalendarBloc bloc, CalendarEvent event) {
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -399,7 +372,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 title: const Text('+1 Hour'),
                 onTap: () {
                   Navigator.of(ctx).pop();
-                  cubit.snoozeAiTask(event.id, const Duration(hours: 1));
+                  bloc.add(CalendarAiTaskSnoozed(event.id, const Duration(hours: 1)));
                 },
               ),
               ListTile(
@@ -407,7 +380,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 title: const Text('+1 Day (Tomorrow same time)'),
                 onTap: () {
                   Navigator.of(ctx).pop();
-                  cubit.snoozeAiTask(event.id, const Duration(days: 1));
+                  bloc.add(CalendarAiTaskSnoozed(event.id, const Duration(days: 1)));
                 },
               ),
               ListTile(
@@ -415,7 +388,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 title: const Text('+3 Days'),
                 onTap: () {
                   Navigator.of(ctx).pop();
-                  cubit.snoozeAiTask(event.id, const Duration(days: 3));
+                  bloc.add(CalendarAiTaskSnoozed(event.id, const Duration(days: 3)));
                 },
               ),
             ],
@@ -425,7 +398,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
-  void _showAddReminderSheet(BuildContext context, CalendarCubit cubit, ChildrenState childrenState) {
+  void _showAddReminderSheet(BuildContext context, CalendarBloc bloc, ChildrenState childrenState) {
     if (childrenState.children.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please register a child first before creating reminders.')),
@@ -436,7 +409,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final titleController = TextEditingController();
     final notesController = TextEditingController();
     var selectedChild = childrenState.activeChild ?? childrenState.children.first;
-    var reminderDate = cubit.state.selectedDay;
+    var reminderDate = bloc.state.selectedDay;
     var reminderTime = const TimeOfDay(hour: 10, minute: 0);
 
     showModalBottomSheet(
@@ -558,7 +531,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     width: double.infinity,
                     child: MbButton(
                       label: 'Save Reminder',
-                      onPressed: () async {
+                      onPressed: () {
                         final title = titleController.text.trim();
                         if (title.isEmpty) {
                           ScaffoldMessenger.of(context).showSnackBar(
@@ -579,7 +552,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         );
 
                         Navigator.of(sheetContext).pop();
-                        final ok = await cubit.createReminder(
+                        bloc.add(CalendarReminderAdded(
                           NewCalendarReminder(
                             childId: selectedChild.id,
                             childName: selectedChild.name,
@@ -587,16 +560,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             description: notesController.text.trim(),
                             startTime: combinedStart,
                           ),
-                        );
-
-                        if (ok && context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Reminder saved to calendar!'),
-                              backgroundColor: AppColors.success,
-                            ),
-                          );
-                        }
+                        ));
                       },
                     ),
                   ),

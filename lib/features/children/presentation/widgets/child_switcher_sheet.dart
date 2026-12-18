@@ -2,14 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../app/router/routes.dart';
+import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/mb_avatar.dart';
 import '../../../../core/widgets/mb_button.dart';
 import '../../../../core/widgets/mb_card.dart';
-import '../cubit/children_cubit.dart';
+import '../bloc/children_bloc.dart';
+import '../bloc/children_event.dart';
+import '../bloc/children_state.dart';
 
 class ChildSwitcherSheet extends StatelessWidget {
   const ChildSwitcherSheet({super.key});
@@ -24,7 +26,7 @@ class ChildSwitcherSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ChildrenCubit, ChildrenState>(
+    return BlocBuilder<ChildrenBloc, ChildrenState>(
       builder: (context, state) {
         final children = state.children;
         final activeId = state.activeChildId;
@@ -63,7 +65,7 @@ class ChildSwitcherSheet extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                     child: MbCard(
                       onTap: () {
-                        context.read<ChildrenCubit>().selectChild(c.id);
+                        context.read<ChildrenBloc>().add(ChildSelected(c.id));
                         Navigator.of(context).pop();
                       },
                       border: isSelected

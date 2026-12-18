@@ -1,7 +1,5 @@
 import 'package:dio/dio.dart';
 
-import '../../../../core/error/exceptions.dart';
-import '../../../../core/network/api_exception_mapper.dart';
 import '../../../../core/network/dio_client.dart';
 import '../models/milestone_model.dart';
 import 'milestones_remote_data_source.dart';
@@ -28,15 +26,15 @@ class DioMilestonesRemoteDataSource implements MilestonesRemoteDataSource {
         '/mother/milestones',
         queryParameters: queryParams.isEmpty ? null : queryParams,
       );
-      final data = ApiExceptionMapper.unwrapEnvelope(response.data);
+      final data = DioClient.unwrapData(response.data);
       if (data is! List<dynamic>) {
-        throw const ServerException('Unexpected response format from server.');
+        throw Exception('Unexpected response format from server.');
       }
       return data
           .map((e) => MilestoneModel.fromJson(e as Map<String, dynamic>))
           .toList();
     } on DioException catch (e) {
-      throw ApiExceptionMapper.fromDioException(e);
+      throw Exception(DioClient.errorMessage(e));
     }
   }
 
@@ -44,16 +42,16 @@ class DioMilestonesRemoteDataSource implements MilestonesRemoteDataSource {
   Future<List<MilestoneModel>> fetchMilestonesForChild(String childId) async {
     try {
       final response = await _client.dio.get<dynamic>('/mother/children/$childId/milestones');
-      final data = ApiExceptionMapper.unwrapEnvelope(response.data);
+      final data = DioClient.unwrapData(response.data);
       if (data is! Map<String, dynamic> || data['milestones'] is! List<dynamic>) {
-        throw const ServerException('Unexpected response format from server.');
+        throw Exception('Unexpected response format from server.');
       }
       final list = data['milestones'] as List<dynamic>;
       return list
           .map((e) => MilestoneModel.fromJson(e as Map<String, dynamic>, childId: childId))
           .toList();
     } on DioException catch (e) {
-      throw ApiExceptionMapper.fromDioException(e);
+      throw Exception(DioClient.errorMessage(e));
     }
   }
 
@@ -78,13 +76,13 @@ class DioMilestonesRemoteDataSource implements MilestonesRemoteDataSource {
               path,
               data: const {'achieved': false},
             );
-      final data = ApiExceptionMapper.unwrapEnvelope(response.data);
+      final data = DioClient.unwrapData(response.data);
       if (data is! Map<String, dynamic>) {
-        throw const ServerException('Unexpected response format from server.');
+        throw Exception('Unexpected response format from server.');
       }
       return MilestoneModel.fromJson(data, childId: childId);
     } on DioException catch (e) {
-      throw ApiExceptionMapper.fromDioException(e);
+      throw Exception(DioClient.errorMessage(e));
     }
   }
 }

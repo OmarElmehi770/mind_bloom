@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../app/router/routes.dart';
-import '../../../../core/result/result.dart';
+import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/utils/age_calculator.dart';
@@ -12,7 +11,9 @@ import '../../../../core/widgets/mb_button.dart';
 import '../../../../core/widgets/mb_card.dart';
 import '../../../../core/widgets/mb_text_field.dart';
 import '../../domain/entities/child.dart';
-import '../cubit/children_cubit.dart';
+import '../bloc/children_bloc.dart';
+import '../bloc/children_event.dart';
+import '../bloc/children_state.dart';
 
 class ChildProfileScreen extends StatefulWidget {
   const ChildProfileScreen({super.key, required this.childId});
@@ -28,8 +29,25 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<ChildrenCubit, ChildrenState>(
+    return BlocConsumer<ChildrenBloc, ChildrenState>(
       listener: (context, state) {
+        if (state.errorMessage != null) {
+          if (_isDeleting) {
+            setState(() => _isDeleting = false);
+          }
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(state.errorMessage!)),
+          );
+          return;
+        }
+        if (_isDeleting && !state.children.any((c) => c.id == widget.childId)) {
+          setState(() => _isDeleting = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Child profile removed.')),
+          );
+          context.go(AppRoutes.home);
+          return;
+        }
         if (!state.children.any((c) => c.id == widget.childId) && !_isDeleting) {
           // If the child was deleted or doesn't exist, pop to home
           if (context.mounted && context.canPop()) {
@@ -240,7 +258,7 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                   child: const Text('Cancel'),
                 ),
                 FilledButton(
-                  onPressed: () async {
+                  onPressed: () {
                     final newName = nameController.text.trim();
                     if (newName.isEmpty) return;
 
@@ -250,13 +268,7 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                       sex: selectedSex,
                     );
                     Navigator.of(dialogCtx).pop();
-                    final cubit = this.context.read<ChildrenCubit>();
-                    final result = await cubit.updateChild(updated);
-                    if (result is Err<Child> && mounted) {
-                      ScaffoldMessenger.of(this.context).showSnackBar(
-                        SnackBar(content: Text(result.failure.message)),
-                      );
-                    }
+                    this.context.read<ChildrenBloc>().add(ChildUpdated(updated));
                   },
                   child: const Text('Save Changes'),
                 ),
@@ -315,26 +327,10 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
             ),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: AppColors.error500),
-              onPressed: () async {
+              onPressed: () {
                 Navigator.of(dialogCtx).pop();
                 setState(() => _isDeleting = true);
-                final messenger = ScaffoldMessenger.of(this.context);
-                final router = GoRouter.of(this.context);
-                final cubit = this.context.read<ChildrenCubit>();
-                final result = await cubit.deleteChild(child.id);
-                if (mounted) {
-                  setState(() => _isDeleting = false);
-                  if (result is Ok) {
-                    messenger.showSnackBar(
-                      SnackBar(content: Text('${child.name}\'s profile was removed.')),
-                    );
-                    router.go(AppRoutes.home);
-                  } else if (result is Err<void>) {
-                    messenger.showSnackBar(
-                      SnackBar(content: Text(result.failure.message)),
-                    );
-                  }
-                }
+                this.context.read<ChildrenBloc>().add(ChildDeleted(child.id));
               },
               child: const Text('Delete Profile'),
             ),

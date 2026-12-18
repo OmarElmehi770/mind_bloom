@@ -2,7 +2,6 @@ import 'dart:typed_data';
 
 import 'package:equatable/equatable.dart';
 
-import '../../../../core/result/result.dart';
 import '../entities/child.dart';
 
 /// Input for creating a child profile.
@@ -26,8 +25,8 @@ class NewChild extends Equatable {
 }
 
 abstract interface class ChildrenRepository {
-  Future<Result<List<Child>>> getChildren(String parentId);
-  Future<Result<Child>> addChild(NewChild child);
-  Future<Result<Child>> updateChild(Child child);
-  Future<Result<void>> deleteChild(String childId);
+  Future<List<Child>> getChildren(String parentId);
+  Future<Child> addChild(NewChild child);
+  Future<Child> updateChild(Child child);
+  Future<void> deleteChild(String childId);
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../domain/semantic_types.dart';
+import '../utils/app_types.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_typography.dart';

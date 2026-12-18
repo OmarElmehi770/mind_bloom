@@ -2,18 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../app/di/injection.dart';
-import '../../../../app/router/routes.dart';
-import '../../../../core/presentation/submit_status.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/app_types.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/mb_button.dart';
 import '../../../../core/widgets/mb_text_field.dart';
-import '../../../children/presentation/cubit/children_cubit.dart';
-import '../cubit/auth_cubit.dart';
-import '../cubit/auth_form_cubits.dart';
+import '../../../children/presentation/bloc/children_bloc.dart';
+import '../../../children/presentation/bloc/children_event.dart';
+import '../../../children/presentation/bloc/children_state.dart';
+import '../bloc/auth_bloc.dart';
+import '../bloc/auth_event.dart';
+import '../bloc/auth_form_bloc.dart';
+import '../bloc/auth_form_event.dart';
+import '../bloc/auth_form_state.dart';
 
 class RegisterScreen extends StatelessWidget {
   const RegisterScreen({super.key});
@@ -21,7 +26,7 @@ class RegisterScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<RegisterCubit>(),
+      create: (_) => sl<AuthFormBloc>(),
       child: const _RegisterForm(),
     );
   }
@@ -52,11 +57,11 @@ class _RegisterFormState extends State<_RegisterForm> {
 
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
-      context.read<RegisterCubit>().submit(
+      context.read<AuthFormBloc>().add(RegisterSubmitted(
             fullName: _nameController.text,
             email: _emailController.text,
             password: _passwordController.text,
-          );
+          ));
     }
   }
 
@@ -70,11 +75,16 @@ class _RegisterFormState extends State<_RegisterForm> {
           onPressed: () => context.pop(),
         ),
       ),
-      body: BlocConsumer<RegisterCubit, AuthFormState>(
+      body: BlocConsumer<AuthFormBloc, AuthFormState>(
         listener: (context, state) async {
           if (state.status == SubmitStatus.success && state.user != null) {
-            context.read<AuthCubit>().authenticated(state.user!);
-            await context.read<ChildrenCubit>().load(state.user!.id);
+            context.read<AuthBloc>().add(AuthAuthenticated(state.user!));
+            final childrenBloc = context.read<ChildrenBloc>();
+            final childrenDone = childrenBloc.stream.firstWhere(
+              (s) => s.status == ChildrenStatus.loaded || s.status == ChildrenStatus.failure,
+            );
+            childrenBloc.add(ChildrenLoadRequested(state.user!.id));
+            await childrenDone;
             if (!context.mounted) return;
             // Immediate access: seamlessly prompt to add first child
             context.go(AppRoutes.addChildOnboarding);

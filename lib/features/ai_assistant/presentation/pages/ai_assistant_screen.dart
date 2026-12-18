@@ -2,19 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../app/router/routes.dart';
+import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/mb_avatar.dart';
 import '../../../../core/widgets/mb_badges.dart';
 import '../../../../core/widgets/mb_card.dart';
-import '../../../calendar/presentation/cubit/calendar_cubit.dart';
+import '../../../calendar/presentation/bloc/calendar_bloc.dart';
+import '../../../calendar/presentation/bloc/calendar_bloc_event.dart';
 import '../../../children/domain/entities/child.dart';
-import '../../../children/presentation/cubit/children_cubit.dart';
+import '../../../children/presentation/bloc/children_bloc.dart';
 import '../../domain/entities/ai_chat_entities.dart';
-import '../cubit/ai_assistant_cubit.dart';
-import '../cubit/ai_assistant_state.dart';
+import '../bloc/ai_assistant_bloc.dart';
+import '../bloc/ai_assistant_event.dart';
+import '../bloc/ai_assistant_state.dart';
 
 class AiAssistantScreen extends StatefulWidget {
   const AiAssistantScreen({super.key});
@@ -54,9 +56,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
   }
 
   void _initIfReady() {
-    final activeChild = context.read<ChildrenCubit>().state.activeChild;
+    final activeChild = context.read<ChildrenBloc>().state.activeChild;
     if (activeChild != null) {
-      context.read<AiAssistantCubit>().initChat(_buildChildContext(activeChild));
+      context.read<AiAssistantBloc>().add(AiChatInitialized(_buildChildContext(activeChild)));
     }
   }
 
@@ -74,13 +76,13 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
 
   void _sendCurrentMessage(String text) {
     if (text.trim().isEmpty) return;
-    final activeChild = context.read<ChildrenCubit>().state.activeChild;
+    final activeChild = context.read<ChildrenBloc>().state.activeChild;
     if (activeChild == null) return;
 
-    context.read<AiAssistantCubit>().sendMessage(
+    context.read<AiAssistantBloc>().add(AiMessageSent(
           text: text,
           context: _buildChildContext(activeChild),
-        );
+        ));
 
     _textController.clear();
     _scrollToBottom();
@@ -95,11 +97,11 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<AiAssistantCubit, AiAssistantState>(
+    return BlocConsumer<AiAssistantBloc, AiAssistantState>(
       listener: (context, state) {
         if (state.emergencyTriggered) {
           final extra = state.emergencyInfo ?? state.emergencyScenario;
-          context.read<AiAssistantCubit>().clearEmergencyFlag();
+          context.read<AiAssistantBloc>().add(const AiEmergencyCleared());
           context.push(AppRoutes.emergency, extra: extra);
         } else if (state.errorMessage != null) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -108,7 +110,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               backgroundColor: AppColors.error,
             ),
           );
-          context.read<AiAssistantCubit>().clearError();
+          context.read<AiAssistantBloc>().add(const AiErrorCleared());
         } else if (state.isTyping) {
           _scrollToBottom();
         }
@@ -120,7 +122,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               (latest.monitoringTasks.isNotEmpty ||
                   latest.monitoringPlan != null)) {
             try {
-              context.read<CalendarCubit>().loadEvents();
+              context.read<CalendarBloc>().add(const CalendarEventsLoaded());
             } catch (_) {}
           }
           _scrollToBottom();
@@ -129,7 +131,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
         }
       },
       builder: (context, state) {
-        final activeChild = context.watch<ChildrenCubit>().state.activeChild;
+        final activeChild = context.watch<ChildrenBloc>().state.activeChild;
 
         return Scaffold(
           backgroundColor: AppColors.background,
@@ -181,8 +183,8 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                 onPressed: activeChild == null
                     ? null
                     : () => context
-                        .read<AiAssistantCubit>()
-                        .resetChat(_buildChildContext(activeChild)),
+                        .read<AiAssistantBloc>()
+                        .add(AiChatReset(_buildChildContext(activeChild))),
               ),
               const SizedBox(width: AppSpacing.xs),
             ],

@@ -3,14 +3,19 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../app/router/routes.dart';
+import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/mb_logo.dart';
-import '../../../auth/presentation/cubit/auth_cubit.dart';
-import '../../../calendar/presentation/cubit/calendar_cubit.dart';
-import '../../../children/presentation/cubit/children_cubit.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_event.dart';
+import '../../../auth/presentation/bloc/auth_state.dart';
+import '../../../calendar/presentation/bloc/calendar_bloc.dart';
+import '../../../calendar/presentation/bloc/calendar_bloc_event.dart';
+import '../../../children/presentation/bloc/children_bloc.dart';
+import '../../../children/presentation/bloc/children_event.dart';
+import '../../../children/presentation/bloc/children_state.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -27,22 +32,30 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _bootstrap() async {
-    // Artificial minimum display time so the logo animation plays smoothly
+    final authBloc = context.read<AuthBloc>();
+    final authDone = authBloc.stream.firstWhere((s) => s.status != AuthStatus.unknown);
+    authBloc.add(const AuthRestoreSessionRequested());
+
     await Future.wait([
       Future<void>.delayed(const Duration(milliseconds: 1200)),
-      context.read<AuthCubit>().restoreSession(),
+      authDone,
     ]);
 
     if (!mounted) return;
 
-    final authState = context.read<AuthCubit>().state;
+    final authState = authBloc.state;
     if (authState.status == AuthStatus.authenticated && authState.user != null) {
-      await context.read<ChildrenCubit>().load(authState.user!.id);
+      final childrenBloc = context.read<ChildrenBloc>();
+      final childrenDone = childrenBloc.stream.firstWhere(
+        (s) => s.status == ChildrenStatus.loaded || s.status == ChildrenStatus.failure,
+      );
+      childrenBloc.add(ChildrenLoadRequested(authState.user!.id));
+      await childrenDone;
       if (!mounted) return;
       try {
-        context.read<CalendarCubit>().loadEvents();
+        context.read<CalendarBloc>().add(const CalendarEventsLoaded());
       } catch (_) {}
-      final childrenState = context.read<ChildrenCubit>().state;
+      final childrenState = childrenBloc.state;
       if (childrenState.hasChildren) {
         context.go(AppRoutes.home);
       } else {

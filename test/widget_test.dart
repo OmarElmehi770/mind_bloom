@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mommies_groub/core/domain/semantic_types.dart';
+import 'package:mommies_groub/core/utils/app_types.dart';
 import 'package:mommies_groub/core/theme/app_theme.dart';
 import 'package:mommies_groub/core/widgets/ai_disclaimer_banner.dart';
 import 'package:mommies_groub/core/widgets/mb_avatar.dart';

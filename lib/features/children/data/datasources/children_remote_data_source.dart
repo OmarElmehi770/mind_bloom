@@ -1,9 +1,8 @@
-import '../../../../core/error/exceptions.dart';
 import '../../../../core/mock/mock_database.dart';
 import '../../../../core/mock/mock_latency.dart';
 import '../models/child_model.dart';
 
-/// Remote children API contract (to be backed by Dio later).
+/// Remote children API contract.
 abstract interface class ChildrenRemoteDataSource {
   Future<List<ChildModel>> fetchChildren(String parentId);
   Future<ChildModel> createChild(ChildModel child);
@@ -36,7 +35,7 @@ class MockChildrenRemoteDataSource implements ChildrenRemoteDataSource {
   Future<ChildModel> updateChild(ChildModel child) async {
     await _latency();
     final row = await _db.update(_table, child.toJson());
-    if (row == null) throw const NotFoundException('This child profile no longer exists.');
+    if (row == null) throw Exception('This child profile no longer exists.');
     return ChildModel.fromJson(row);
   }
 
@@ -44,7 +43,7 @@ class MockChildrenRemoteDataSource implements ChildrenRemoteDataSource {
   Future<void> deleteChild(String childId) async {
     await _latency();
     if (!await _db.delete(_table, childId)) {
-      throw const NotFoundException('This child profile no longer exists.');
+      throw Exception('This child profile no longer exists.');
     }
   }
 }

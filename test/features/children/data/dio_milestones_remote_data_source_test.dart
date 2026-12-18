@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:mommies_groub/core/error/exceptions.dart';
 import 'package:mommies_groub/core/network/auth_interceptor.dart';
 import 'package:mommies_groub/core/network/dio_client.dart';
 import 'package:mommies_groub/core/utils/age_calculator.dart';
@@ -185,7 +184,7 @@ void main() {
     expect(unmarkRes.toEntity('child-1').isCompleted, isFalse);
   });
 
-  test('maps 404 NOT_FOUND to NotFoundException', () async {
+  test('maps 404 NOT_FOUND to Exception', () async {
     when(() => adapter.fetch(any(), any(), any())).thenAnswer((_) async {
       return _jsonResponse({
         'success': false,
@@ -196,7 +195,7 @@ void main() {
 
     await expectLater(
       () => dataSource.fetchMilestonesForChild('unknown-child'),
-      throwsA(isA<NotFoundException>()),
+      throwsA(isA<Exception>()),
     );
   });
 }

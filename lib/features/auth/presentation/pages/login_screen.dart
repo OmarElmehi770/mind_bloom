@@ -2,21 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../app/di/injection.dart';
-import '../../../../app/router/routes.dart';
 import '../../../../core/config/app_config.dart';
-import '../../../../core/presentation/submit_status.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/app_types.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/mb_button.dart';
 import '../../../../core/widgets/mb_card.dart';
 import '../../../../core/widgets/mb_text_field.dart';
-import '../../../calendar/presentation/cubit/calendar_cubit.dart';
-import '../../../children/presentation/cubit/children_cubit.dart';
-import '../cubit/auth_cubit.dart';
-import '../cubit/auth_form_cubits.dart';
+import '../../../calendar/presentation/bloc/calendar_bloc.dart';
+import '../../../calendar/presentation/bloc/calendar_bloc_event.dart';
+import '../../../children/presentation/bloc/children_bloc.dart';
+import '../../../children/presentation/bloc/children_event.dart';
+import '../../../children/presentation/bloc/children_state.dart';
+import '../bloc/auth_bloc.dart';
+import '../bloc/auth_event.dart';
+import '../bloc/auth_form_bloc.dart';
+import '../bloc/auth_form_event.dart';
+import '../bloc/auth_form_state.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -24,7 +30,7 @@ class LoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<LoginCubit>(),
+      create: (_) => sl<AuthFormBloc>(),
       child: const _LoginForm(),
     );
   }
@@ -62,10 +68,10 @@ class _LoginFormState extends State<_LoginForm> {
 
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
-      context.read<LoginCubit>().submit(
+      context.read<AuthFormBloc>().add(LoginSubmitted(
             email: _emailController.text,
             password: _passwordController.text,
-          );
+          ));
     }
   }
 
@@ -79,16 +85,21 @@ class _LoginFormState extends State<_LoginForm> {
           onPressed: () => context.pop(),
         ),
       ),
-      body: BlocConsumer<LoginCubit, AuthFormState>(
+      body: BlocConsumer<AuthFormBloc, AuthFormState>(
         listener: (context, state) async {
           if (state.status == SubmitStatus.success && state.user != null) {
-            context.read<AuthCubit>().authenticated(state.user!);
-            await context.read<ChildrenCubit>().load(state.user!.id);
+            context.read<AuthBloc>().add(AuthAuthenticated(state.user!));
+            final childrenBloc = context.read<ChildrenBloc>();
+            final childrenDone = childrenBloc.stream.firstWhere(
+              (s) => s.status == ChildrenStatus.loaded || s.status == ChildrenStatus.failure,
+            );
+            childrenBloc.add(ChildrenLoadRequested(state.user!.id));
+            await childrenDone;
             if (!context.mounted) return;
             try {
-              context.read<CalendarCubit>().loadEvents();
+              context.read<CalendarBloc>().add(const CalendarEventsLoaded());
             } catch (_) {}
-            final children = context.read<ChildrenCubit>().state.children;
+            final children = childrenBloc.state.children;
             if (children.isEmpty) {
               context.go(AppRoutes.addChildOnboarding);
             } else {

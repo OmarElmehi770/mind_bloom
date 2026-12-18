@@ -1,9 +1,8 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
-import 'package:mommies_groub/core/domain/semantic_types.dart';
 import 'package:mommies_groub/core/mock/mock_database.dart';
-import 'package:mommies_groub/core/result/result.dart';
+import 'package:mommies_groub/core/utils/app_types.dart';
 import '../../../children/domain/repositories/milestones_repository.dart';
 import '../../../children/domain/repositories/observations_repository.dart';
 import '../../domain/entities/ai_chat_entities.dart';
@@ -64,43 +63,33 @@ class AiAssistantRepositoryImpl implements AiAssistantRepository {
 
     if (milestonesRepository != null) {
       try {
-        final msRes =
+        final list =
             await milestonesRepository!.getMilestonesForChild(context.childId);
-        msRes.when(
-          success: (list) {
-            final done = <String>[];
-            final pending = <String>[];
-            for (final m in list) {
-              if (m.isCompleted) {
-                done.add(m.title);
-              } else {
-                pending.add(m.title);
-              }
-            }
-            achieved = done.take(40).toList();
-            notYet = pending.take(40).toList();
-            achievedCount = done.length;
-          },
-          failure: (_) {},
-        );
+        final done = <String>[];
+        final pending = <String>[];
+        for (final m in list) {
+          if (m.isCompleted) {
+            done.add(m.title);
+          } else {
+            pending.add(m.title);
+          }
+        }
+        achieved = done.take(40).toList();
+        notYet = pending.take(40).toList();
+        achievedCount = done.length;
       } catch (_) {}
     }
 
     if (observationsRepository != null) {
       try {
-        final obsRes = await observationsRepository!
+        final list = await observationsRepository!
             .getObservationsForChild(context.childId);
-        obsRes.when(
-          success: (list) {
-            obsList = list
-                .map((o) => o.note.trim())
-                .where((t) => t.isNotEmpty)
-                .take(20)
-                .toList();
-            obsCount = list.length;
-          },
-          failure: (_) {},
-        );
+        obsList = list
+            .map((o) => o.note.trim())
+            .where((t) => t.isNotEmpty)
+            .take(20)
+            .toList();
+        obsCount = list.length;
       } catch (_) {}
     }
 
@@ -114,60 +103,58 @@ class AiAssistantRepositoryImpl implements AiAssistantRepository {
   }
 
   @override
-  Future<Result<ChatMessage>> sendMessage({
+  Future<ChatMessage> sendMessage({
     required String userMessage,
     required ChildContext context,
-  }) {
-    return guard(() async {
-      final priorHistory =
-          List<ChatMessage>.from(_history[context.childId] ?? const []);
-      final savedConversationId = _getConversationId(context.childId);
-      final enrichedContext = await _enrichContext(context);
+  }) async {
+    final priorHistory =
+        List<ChatMessage>.from(_history[context.childId] ?? const []);
+    final savedConversationId = _getConversationId(context.childId);
+    final enrichedContext = await _enrichContext(context);
 
-      // 1. Record user message locally
-      final userMsg = ChatMessage(
-        id: 'msg_${uuid.v4().substring(0, 8)}',
-        text: userMessage,
-        isUser: true,
-        timestamp: DateTime.now(),
+    // 1. Record user message locally
+    final userMsg = ChatMessage(
+      id: 'msg_${uuid.v4().substring(0, 8)}',
+      text: userMessage,
+      isUser: true,
+      timestamp: DateTime.now(),
+    );
+    (_history[context.childId] ??= []).add(userMsg);
+
+    // 2. Dispatch to active data source (Dio FastAPI or Mock engine)
+    final aiResponse = await _dataSource.sendMessage(
+      text: userMessage,
+      context: enrichedContext,
+      conversationId: savedConversationId,
+      history: priorHistory,
+    );
+
+    // 3. Persist conversation_id per child
+    await _saveConversationId(context.childId, aiResponse.conversationId);
+
+    // 4. Sync monitoring tasks to local calendar & observations
+    if (aiResponse.monitoringTasks.isNotEmpty) {
+      await _syncAiMonitoringTasks(
+        childId: context.childId,
+        childName: context.childName,
+        tasks: aiResponse.monitoringTasks,
       );
-      (_history[context.childId] ??= []).add(userMsg);
-
-      // 2. Dispatch to active data source (Dio FastAPI or Mock engine)
-      final aiResponse = await _dataSource.sendMessage(
-        text: userMessage,
-        context: enrichedContext,
-        conversationId: savedConversationId,
-        history: priorHistory,
+    } else if (aiResponse.triageLevel == TriageLevel.orange &&
+        aiResponse.monitoringPlan != null) {
+      final plan = aiResponse.monitoringPlan!;
+      await scheduleMonitoringPlan(
+        childId: context.childId,
+        childName: context.childName,
+        planTitle: plan.planTitle,
+        taskTitle: plan.taskTitle,
+        gameTitle: plan.gameTitle,
+        scheduledDate: plan.scheduledDate,
       );
+    }
 
-      // 3. Persist conversation_id per child
-      await _saveConversationId(context.childId, aiResponse.conversationId);
-
-      // 4. Sync monitoring tasks to local Hybrid Calendar & Tasks
-      if (aiResponse.monitoringTasks.isNotEmpty) {
-        await _syncAiMonitoringTasks(
-          childId: context.childId,
-          childName: context.childName,
-          tasks: aiResponse.monitoringTasks,
-        );
-      } else if (aiResponse.triageLevel == TriageLevel.orange &&
-          aiResponse.monitoringPlan != null) {
-        final plan = aiResponse.monitoringPlan!;
-        await scheduleMonitoringPlan(
-          childId: context.childId,
-          childName: context.childName,
-          planTitle: plan.planTitle,
-          taskTitle: plan.taskTitle,
-          gameTitle: plan.gameTitle,
-          scheduledDate: plan.scheduledDate,
-        );
-      }
-
-      // 5. Record AI message locally
-      _history[context.childId]!.add(aiResponse);
-      return aiResponse;
-    });
+    // 5. Record AI message locally
+    _history[context.childId]!.add(aiResponse);
+    return aiResponse;
   }
 
   Future<void> _syncAiMonitoringTasks({
@@ -212,67 +199,61 @@ class AiAssistantRepositoryImpl implements AiAssistantRepository {
   }
 
   @override
-  Future<Result<List<ChatMessage>>> getHistory(String childId) {
-    return guard(() async {
-      return List<ChatMessage>.unmodifiable(_history[childId] ?? const []);
-    });
+  Future<List<ChatMessage>> getHistory(String childId) async {
+    return List<ChatMessage>.unmodifiable(_history[childId] ?? const []);
   }
 
   @override
-  Future<Result<void>> clearHistory(String childId) {
-    return guard(() async {
-      final convId = _getConversationId(childId);
-      if (convId != null && convId.isNotEmpty) {
-        try {
-          await _dataSource.clearConversation(convId);
-        } catch (_) {
-          // Local reset always succeeds even if the network/server is unreachable.
-        }
+  Future<void> clearHistory(String childId) async {
+    final convId = _getConversationId(childId);
+    if (convId != null && convId.isNotEmpty) {
+      try {
+        await _dataSource.clearConversation(convId);
+      } catch (_) {
+        // Local reset always succeeds even if the network/server is unreachable.
       }
-      _history[childId]?.clear();
-      _conversationIds.remove(childId);
-      await prefs?.remove(_convPrefKey(childId));
-    });
+    }
+    _history[childId]?.clear();
+    _conversationIds.remove(childId);
+    await prefs?.remove(_convPrefKey(childId));
   }
 
   @override
-  Future<Result<void>> scheduleMonitoringPlan({
+  Future<void> scheduleMonitoringPlan({
     required String childId,
     required String childName,
     required String planTitle,
     required String taskTitle,
     required String gameTitle,
     required DateTime scheduledDate,
-  }) {
-    return guard(() async {
-      // Add game session to calendar_events table
-      final eventId = 'evt_${uuid.v4().substring(0, 8)}';
-      await _db.insert('calendar_events', {
-        'id': eventId,
-        'childId': childId,
-        'childName': childName,
-        'type': CalendarEntryType.game.name,
-        'title': gameTitle,
-        'description':
-            'Diagnostic play session assigned by Bloom AI as part of "$planTitle".',
-        'startTime': scheduledDate.toIso8601String(),
-        'endTime': scheduledDate.add(const Duration(minutes: 15)).toIso8601String(),
-        'isCompleted': false,
-        'isReschedulePending': false,
-        'proposedNewTime': null,
-        'specialistName': null,
-        'locationOrMode': 'In-App Diagnostic Game',
-      });
+  }) async {
+    // Add game session to calendar_events table
+    final eventId = 'evt_${uuid.v4().substring(0, 8)}';
+    await _db.insert('calendar_events', {
+      'id': eventId,
+      'childId': childId,
+      'childName': childName,
+      'type': CalendarEntryType.game.name,
+      'title': gameTitle,
+      'description':
+          'Diagnostic play session assigned by Bloom AI as part of "$planTitle".',
+      'startTime': scheduledDate.toIso8601String(),
+      'endTime': scheduledDate.add(const Duration(minutes: 15)).toIso8601String(),
+      'isCompleted': false,
+      'isReschedulePending': false,
+      'proposedNewTime': null,
+      'specialistName': null,
+      'locationOrMode': 'In-App Diagnostic Game',
+    });
 
-      // Add observation note
-      final obsId = 'obs_${uuid.v4().substring(0, 8)}';
-      await _db.insert('observations', {
-        'id': obsId,
-        'childId': childId,
-        'text': 'Bloom AI established structured monitoring plan: $planTitle',
-        'category': 'Communication',
-        'timestamp': DateTime.now().toIso8601String(),
-      });
+    // Add observation note
+    final obsId = 'obs_${uuid.v4().substring(0, 8)}';
+    await _db.insert('observations', {
+      'id': obsId,
+      'childId': childId,
+      'text': 'Bloom AI established structured monitoring plan: $planTitle',
+      'category': 'Communication',
+      'timestamp': DateTime.now().toIso8601String(),
     });
   }
 }

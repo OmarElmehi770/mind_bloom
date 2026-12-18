@@ -1,11 +1,10 @@
 import 'package:uuid/uuid.dart';
 
-import '../../../../core/error/exceptions.dart';
 import '../../../../core/mock/mock_database.dart';
 import '../../../../core/mock/mock_latency.dart';
 import '../models/user_model.dart';
 
-/// Remote auth API contract (to be backed by Dio later).
+/// Remote auth API contract.
 abstract interface class AuthRemoteDataSource {
   Future<AuthResponseModel> login(String email, String password);
   Future<AuthResponseModel> register(String fullName, String email, String password);
@@ -29,7 +28,7 @@ class MockAuthRemoteDataSource implements AuthRemoteDataSource {
     await _latency();
     final matches = _db.where(_table, (u) => u['email'] == email);
     if (matches.isEmpty || matches.first['password'] != password) {
-      throw const AuthException('That email and password don\'t match our records.');
+      throw Exception('That email and password don\'t match our records.');
     }
     return _respond(matches.first);
   }
@@ -38,7 +37,7 @@ class MockAuthRemoteDataSource implements AuthRemoteDataSource {
   Future<AuthResponseModel> register(String fullName, String email, String password) async {
     await _latency();
     if (_db.where(_table, (u) => u['email'] == email).isNotEmpty) {
-      throw const AuthException('An account with this email already exists. Try logging in.');
+      throw Exception('An account with this email already exists. Try logging in.');
     }
     final row = await _db.insert(_table, {
       'id': 'u_${uuid.v4()}',
@@ -56,7 +55,7 @@ class MockAuthRemoteDataSource implements AuthRemoteDataSource {
   Future<UserModel> me(String token) async {
     final userId = _userIdFromToken(token);
     final row = userId == null ? null : _db.findById(_table, userId);
-    if (row == null) throw const AuthException('Your session has expired. Please log in again.');
+    if (row == null) throw Exception('Your session has expired. Please log in again.');
     return UserModel.fromJson(row);
   }
 

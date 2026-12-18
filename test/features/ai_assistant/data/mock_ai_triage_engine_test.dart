@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mommies_groub/core/domain/semantic_types.dart';
+import 'package:mommies_groub/core/utils/app_types.dart';
 import 'package:mommies_groub/core/mock/mock_database.dart';
 import 'package:mommies_groub/core/mock/mock_latency.dart';
 import 'package:mommies_groub/core/utils/age_calculator.dart';

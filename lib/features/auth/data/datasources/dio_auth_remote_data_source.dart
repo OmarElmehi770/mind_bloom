@@ -1,7 +1,5 @@
 import 'package:dio/dio.dart';
 
-import '../../../../core/error/exceptions.dart';
-import '../../../../core/network/api_exception_mapper.dart';
 import '../../../../core/network/auth_interceptor.dart';
 import '../../../../core/network/dio_client.dart';
 import '../models/user_model.dart';
@@ -24,13 +22,13 @@ class DioAuthRemoteDataSource implements AuthRemoteDataSource {
         },
         options: Options(extra: {AuthInterceptor.requiresAuthKey: false}),
       );
-      final data = ApiExceptionMapper.unwrapEnvelope(response.data);
+      final data = DioClient.unwrapData(response.data);
       if (data is! Map<String, dynamic>) {
-        throw const ServerException('Unexpected response format from server.');
+        throw Exception('Unexpected response format from server.');
       }
       return AuthResponseModel.fromJson(data);
     } on DioException catch (e) {
-      throw ApiExceptionMapper.fromDioException(e);
+      throw Exception(DioClient.errorMessage(e));
     }
   }
 
@@ -46,13 +44,13 @@ class DioAuthRemoteDataSource implements AuthRemoteDataSource {
         },
         options: Options(extra: {AuthInterceptor.requiresAuthKey: false}),
       );
-      final data = ApiExceptionMapper.unwrapEnvelope(response.data);
+      final data = DioClient.unwrapData(response.data);
       if (data is! Map<String, dynamic>) {
-        throw const ServerException('Unexpected response format from server.');
+        throw Exception('Unexpected response format from server.');
       }
       return AuthResponseModel.fromJson(data);
     } on DioException catch (e) {
-      throw ApiExceptionMapper.fromDioException(e);
+      throw Exception(DioClient.errorMessage(e));
     }
   }
 
@@ -63,19 +61,18 @@ class DioAuthRemoteDataSource implements AuthRemoteDataSource {
         '/auth/mother/me',
         options: Options(headers: {'Authorization': 'Bearer $token'}),
       );
-      final data = ApiExceptionMapper.unwrapEnvelope(response.data);
+      final data = DioClient.unwrapData(response.data);
       if (data is! Map<String, dynamic>) {
-        throw const ServerException('Unexpected response format from server.');
+        throw Exception('Unexpected response format from server.');
       }
       return UserModel.fromJson(data);
     } on DioException catch (e) {
-      throw ApiExceptionMapper.fromDioException(e);
+      throw Exception(DioClient.errorMessage(e));
     }
   }
 
   @override
   Future<void> sendPasswordReset(String email) async {
-    // Hybrid Mode: backend does not expose a password-reset endpoint yet.
     await Future<void>.delayed(const Duration(milliseconds: 250));
   }
 

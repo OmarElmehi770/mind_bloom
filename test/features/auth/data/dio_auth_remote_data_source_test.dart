@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:mommies_groub/core/error/exceptions.dart';
 import 'package:mommies_groub/core/network/auth_interceptor.dart';
 import 'package:mommies_groub/core/network/dio_client.dart';
 import 'package:mommies_groub/features/auth/data/datasources/auth_local_data_source.dart';
@@ -125,7 +124,7 @@ void main() {
     expect(user.email, 'nora.bennett@example.test');
   });
 
-  test('login throws AuthException on 401 INVALID_CREDENTIALS', () async {
+  test('login throws Exception on 401 INVALID_CREDENTIALS', () async {
     when(() => adapter.fetch(any(), any(), any())).thenAnswer((_) async {
       return _jsonResponse({
         'success': false,
@@ -136,11 +135,11 @@ void main() {
 
     await expectLater(
       () => dataSource.login('nora.bennett@example.test', 'wrong'),
-      throwsA(isA<AuthException>()),
+      throwsA(isA<Exception>()),
     );
   });
 
-  test('register throws AuthException on 409 EMAIL_IN_USE', () async {
+  test('register throws Exception on 409 EMAIL_IN_USE', () async {
     when(() => adapter.fetch(any(), any(), any())).thenAnswer((_) async {
       return _jsonResponse({
         'success': false,
@@ -151,7 +150,7 @@ void main() {
 
     await expectLater(
       () => dataSource.register('Nora', 'nora.bennett@example.test', 'Password123!'),
-      throwsA(isA<AuthException>()),
+      throwsA(isA<Exception>()),
     );
   });
 }

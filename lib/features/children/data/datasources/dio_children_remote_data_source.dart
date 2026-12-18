@@ -1,7 +1,5 @@
 import 'package:dio/dio.dart';
 
-import '../../../../core/error/exceptions.dart';
-import '../../../../core/network/api_exception_mapper.dart';
 import '../../../../core/network/dio_client.dart';
 import '../models/child_model.dart';
 import 'children_remote_data_source.dart';
@@ -16,15 +14,15 @@ class DioChildrenRemoteDataSource implements ChildrenRemoteDataSource {
   Future<List<ChildModel>> fetchChildren(String parentId) async {
     try {
       final response = await _client.dio.get<dynamic>('/mother/children');
-      final data = ApiExceptionMapper.unwrapEnvelope(response.data);
+      final data = DioClient.unwrapData(response.data);
       if (data is! List<dynamic>) {
-        throw const ServerException('Unexpected response format from server.');
+        throw Exception('Unexpected response format from server.');
       }
       return data
           .map((e) => ChildModel.fromJson(e as Map<String, dynamic>))
           .toList();
     } on DioException catch (e) {
-      throw ApiExceptionMapper.fromDioException(e);
+      throw Exception(DioClient.errorMessage(e));
     }
   }
 
@@ -35,13 +33,13 @@ class DioChildrenRemoteDataSource implements ChildrenRemoteDataSource {
         '/mother/children',
         data: child.toApiCreateJson(),
       );
-      final data = ApiExceptionMapper.unwrapEnvelope(response.data);
+      final data = DioClient.unwrapData(response.data);
       if (data is! Map<String, dynamic>) {
-        throw const ServerException('Unexpected response format from server.');
+        throw Exception('Unexpected response format from server.');
       }
       return ChildModel.fromJson(data);
     } on DioException catch (e) {
-      throw ApiExceptionMapper.fromDioException(e);
+      throw Exception(DioClient.errorMessage(e));
     }
   }
 
@@ -52,13 +50,13 @@ class DioChildrenRemoteDataSource implements ChildrenRemoteDataSource {
         '/mother/children/${child.id}',
         data: child.toApiUpdateJson(),
       );
-      final data = ApiExceptionMapper.unwrapEnvelope(response.data);
+      final data = DioClient.unwrapData(response.data);
       if (data is! Map<String, dynamic>) {
-        throw const ServerException('Unexpected response format from server.');
+        throw Exception('Unexpected response format from server.');
       }
       return ChildModel.fromJson(data);
     } on DioException catch (e) {
-      throw ApiExceptionMapper.fromDioException(e);
+      throw Exception(DioClient.errorMessage(e));
     }
   }
 
@@ -66,9 +64,9 @@ class DioChildrenRemoteDataSource implements ChildrenRemoteDataSource {
   Future<void> deleteChild(String childId) async {
     try {
       final response = await _client.dio.delete<dynamic>('/mother/children/$childId');
-      ApiExceptionMapper.unwrapEnvelope(response.data);
+      DioClient.unwrapData(response.data);
     } on DioException catch (e) {
-      throw ApiExceptionMapper.fromDioException(e);
+      throw Exception(DioClient.errorMessage(e));
     }
   }
 }
