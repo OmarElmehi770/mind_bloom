@@ -1,0 +1,47 @@
+[
+  {
+    "id": "te_1",
+    "childId": "c_adam",
+    "type": "game",
+    "title": "Shape Sorter Game",
+    "description": "Scored 92% accuracy in 45s. Excellent spatial recognition of triangles and circles.",
+    "score": 92,
+    "timestamp": "2026-11-18T16:00:00.000Z"
+  },
+  {
+    "id": "te_2",
+    "childId": "c_adam",
+    "type": "milestone",
+    "title": "Milestone Achieved: Stacks 4+ blocks",
+    "description": "Verified cognitive milestone in fine motor coordination.",
+    "score": null,
+    "timestamp": "2026-11-17T11:20:00.000Z"
+  },
+  {
+    "id": "te_3",
+    "childId": "c_adam",
+    "type": "activity",
+    "title": "Task Completed: Animal Sound Mimicry",
+    "description": "Practiced moo, baa, and quack sounds for 10 minutes.",
+    "score": null,
+    "timestamp": "2026-11-15T15:00:00.000Z"
+  },
+  {
+    "id": "te_4",
+    "childId": "c_adam",
+    "type": "assessment",
+    "title": "Toddler Communication Screener",
+    "description": "Triage Result: Green (Typical developmental progression for 23 months).",
+    "score": 88,
+    "timestamp": "2026-11-10T10:00:00.000Z"
+  },
+  {
+    "id": "te_5",
+    "childId": "c_lina",
+    "type": "milestone",
+    "title": "Milestone Achieved: Smiles at caregiver",
+    "description": "Verified social-emotional milestone at 9 months.",
+    "score": null,
+    "timestamp": "2026-11-12T10:00:00.000Z"
+  }
+]

@@ -1,0 +1,214 @@
+[
+  {
+    "id": "spec_1",
+    "name": "Dr. Mona El-Sayed",
+    "title": "Senior Speech-Language Pathologist",
+    "specialty": "Speech & Communication",
+    "rating": 4.9,
+    "reviewCount": 128,
+    "feeEgp": 650,
+    "isVerified": true,
+    "avatarInitials": "ME",
+    "clinicLocation": "Zamalek Clinic, Cairo",
+    "nextAvailable": "Tomorrow, 10:00 AM",
+    "bio": "12+ years experience in early language delays, phonological development, and bilingual Egyptian Arabic/English communication. Certified Hanen Parent Coach.",
+    "languages": ["Arabic", "English"],
+    "sessionFormats": ["telehealth", "in_person"],
+    "yearsExperience": 12,
+    "availableSlots": [
+      {
+        "id": "slot_1_1",
+        "dateTime": "2026-11-22T10:00:00.000Z",
+        "format": "telehealth"
+      },
+      {
+        "id": "slot_1_2",
+        "dateTime": "2026-11-22T11:30:00.000Z",
+        "format": "telehealth"
+      },
+      {
+        "id": "slot_1_3",
+        "dateTime": "2026-11-23T14:00:00.000Z",
+        "format": "in_person"
+      },
+      {
+        "id": "slot_1_4",
+        "dateTime": "2026-11-24T16:30:00.000Z",
+        "format": "telehealth"
+      }
+    ],
+    "reviews": [
+      {
+        "id": "rev_1_1",
+        "authorName": "Nour H.",
+        "rating": 5.0,
+        "comment": "Dr. Mona was incredible with our 2-year-old. After 3 sessions we noticed immediate progress in word combinations.",
+        "date": "2026-11-04"
+      },
+      {
+        "id": "rev_1_2",
+        "authorName": "Rania K.",
+        "rating": 4.8,
+        "comment": "Very patient, calm, and provided actionable home routine strategies for daily mealtime speech.",
+        "date": "2026-10-18"
+      }
+    ]
+  },
+  {
+    "id": "spec_2",
+    "name": "Dr. Tarek Mansour",
+    "title": "Child Behavioral Psychologist",
+    "specialty": "Behavior & Sensory",
+    "rating": 4.85,
+    "reviewCount": 94,
+    "feeEgp": 750,
+    "isVerified": true,
+    "avatarInitials": "TM",
+    "clinicLocation": "Degla Center, Maadi, Cairo",
+    "nextAvailable": "Monday, 2:30 PM",
+    "bio": "Specialized in emotional regulation, neurodivergence screenings, and co-regulation coaching for toddlers and early school age children.",
+    "languages": ["Arabic", "English"],
+    "sessionFormats": ["telehealth", "in_person"],
+    "yearsExperience": 14,
+    "availableSlots": [
+      {
+        "id": "slot_2_1",
+        "dateTime": "2026-11-23T14:30:00.000Z",
+        "format": "telehealth"
+      },
+      {
+        "id": "slot_2_2",
+        "dateTime": "2026-11-24T11:00:00.000Z",
+        "format": "in_person"
+      },
+      {
+        "id": "slot_2_3",
+        "dateTime": "2026-11-25T15:00:00.000Z",
+        "format": "telehealth"
+      }
+    ],
+    "reviews": [
+      {
+        "id": "rev_2_1",
+        "authorName": "Youssef M.",
+        "rating": 5.0,
+        "comment": "Helped us de-escalate bedtime meltdowns using sensory calming strategies. Highly recommended.",
+        "date": "2026-10-28"
+      }
+    ]
+  },
+  {
+    "id": "spec_3",
+    "name": "Dr. Nourhan Adel",
+    "title": "Pediatric Occupational Therapist",
+    "specialty": "Motor & Sensory Processing",
+    "rating": 4.92,
+    "reviewCount": 112,
+    "feeEgp": 600,
+    "isVerified": true,
+    "avatarInitials": "NA",
+    "clinicLocation": "5th Settlement Clinic, New Cairo",
+    "nextAvailable": "Tuesday, 10:00 AM",
+    "bio": "Expertise in sensory modulation, fine motor delays, and early developmental coordination. Passionate about empowering mothers through home sensory setups.",
+    "languages": ["Arabic", "English"],
+    "sessionFormats": ["telehealth", "in_person"],
+    "yearsExperience": 9,
+    "availableSlots": [
+      {
+        "id": "slot_3_1",
+        "dateTime": "2026-11-24T10:00:00.000Z",
+        "format": "telehealth"
+      },
+      {
+        "id": "slot_3_2",
+        "dateTime": "2026-11-25T12:00:00.000Z",
+        "format": "in_person"
+      }
+    ],
+    "reviews": [
+      {
+        "id": "rev_3_1",
+        "authorName": "Salma T.",
+        "rating": 5.0,
+        "comment": "Our son looked forward to every playful therapy exercise. Truly remarkable expertise.",
+        "date": "2026-11-12"
+      }
+    ]
+  },
+  {
+    "id": "spec_4",
+    "name": "Dr. Ahmed Wagdy",
+    "title": "Consultant Pediatric Neurologist",
+    "specialty": "Neurology & Developmental Assessment",
+    "rating": 4.95,
+    "reviewCount": 164,
+    "feeEgp": 850,
+    "isVerified": true,
+    "avatarInitials": "AW",
+    "clinicLocation": "Mohandessin Medical Tower, Giza",
+    "nextAvailable": "Wednesday, 1:00 PM",
+    "bio": "16+ years of clinical excellence in developmental regression evaluations, motor milestones tracking, and comprehensive neuro-developmental assessments.",
+    "languages": ["Arabic", "English", "French"],
+    "sessionFormats": ["telehealth", "in_person"],
+    "yearsExperience": 16,
+    "availableSlots": [
+      {
+        "id": "slot_4_1",
+        "dateTime": "2026-11-25T13:00:00.000Z",
+        "format": "telehealth"
+      },
+      {
+        "id": "slot_4_2",
+        "dateTime": "2026-11-26T16:00:00.000Z",
+        "format": "in_person"
+      }
+    ],
+    "reviews": [
+      {
+        "id": "rev_4_1",
+        "authorName": "Mariam S.",
+        "rating": 5.0,
+        "comment": "Very thorough and reassuring evaluation. Provided us with complete clarity on our toddler's motor milestones.",
+        "date": "2026-10-30"
+      }
+    ]
+  },
+  {
+    "id": "spec_5",
+    "name": "Dr. Salma Fathy",
+    "title": "Early Childhood Behavioral Analyst",
+    "specialty": "Behavior & Social Skills",
+    "rating": 4.8,
+    "reviewCount": 76,
+    "feeEgp": 550,
+    "isVerified": true,
+    "avatarInitials": "SF",
+    "clinicLocation": "Roxy Center, Heliopolis, Cairo",
+    "nextAvailable": "Thursday, 11:30 AM",
+    "bio": "Certified ABA & PRT specialist focusing on positive reinforcement, joint attention routines, and peer socialization for toddlers (ages 1–4).",
+    "languages": ["Arabic", "English"],
+    "sessionFormats": ["telehealth", "in_person"],
+    "yearsExperience": 8,
+    "availableSlots": [
+      {
+        "id": "slot_5_1",
+        "dateTime": "2026-11-26T11:30:00.000Z",
+        "format": "telehealth"
+      },
+      {
+        "id": "slot_5_2",
+        "dateTime": "2026-11-27T15:30:00.000Z",
+        "format": "telehealth"
+      }
+    ],
+    "reviews": [
+      {
+        "id": "rev_5_1",
+        "authorName": "Habiba A.",
+        "rating": 4.8,
+        "comment": "Practical steps that we could immediately apply during family routines. Adam bonded with her so fast.",
+        "date": "2026-11-01"
+      }
+    ]
+  }
+]

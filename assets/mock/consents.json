@@ -1,0 +1,50 @@
+[
+  {
+    "id": "cns_1",
+    "childId": "c_adam",
+    "childName": "Adam",
+    "specialistId": "spec_1",
+    "specialistName": "Dr. Mona El-Sayed",
+    "specialistTitle": "Senior Speech-Language Pathologist",
+    "specialistAvatarInitials": "ME",
+    "isGranted": true,
+    "scope": ["milestones", "diary", "assessments"],
+    "grantedAt": "2026-11-15T09:00:00.000Z",
+    "revokedAt": null,
+    "auditLog": [
+      {
+        "id": "aud_1_1",
+        "action": "GRANTED",
+        "timestamp": "2026-11-15T09:00:00.000Z",
+        "details": "Clinical record sharing granted during booking checkout (Milestones, Observations Diary, Assessment Scores)."
+      }
+    ]
+  },
+  {
+    "id": "cns_2",
+    "childId": "c_adam",
+    "childName": "Adam",
+    "specialistId": "spec_2",
+    "specialistName": "Dr. Tarek Mansour",
+    "specialistTitle": "Child Behavioral Psychologist",
+    "specialistAvatarInitials": "TM",
+    "isGranted": false,
+    "scope": ["milestones", "diary"],
+    "grantedAt": "2026-11-01T10:00:00.000Z",
+    "revokedAt": "2026-11-18T14:20:00.000Z",
+    "auditLog": [
+      {
+        "id": "aud_2_1",
+        "action": "GRANTED",
+        "timestamp": "2026-11-01T10:00:00.000Z",
+        "details": "Granted for behavioral observation tracking."
+      },
+      {
+        "id": "aud_2_2",
+        "action": "REVOKED",
+        "timestamp": "2026-11-18T14:20:00.000Z",
+        "details": "Mother revoked clinical record access via Privacy & Consent Manager (FR-07)."
+      }
+    ]
+  }
+]

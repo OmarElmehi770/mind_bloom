@@ -1,0 +1,209 @@
+# MINDBLOOM
+
+## CHAPTER 3
+
+Functional and Non-Functional Requirements
+
+**Project:** MindBloom — Child Development Support Platform
+**Document status:** Requirements draft for supervisor and team review
+**Sections:** 3.1 Functional Requirements | 3.2 Non-Functional Requirements | 3.3 Validation Notes | 3.4 Summary
+
+---
+
+## 3.1 Functional Requirements
+
+Functional requirements define the services and behaviors that MindBloom shall provide. Requirements are grouped by module and assigned unique identifiers to support implementation, review, and testing. In this document, "shall" indicates a required behavior within the proposed scope. Detailed rules, timings, and alternative flows for each requirement are specified in the use case descriptions.
+
+### 3.1.1 System Actors
+
+- **Mother / Parent:** Manages child profiles, observations, assessments, activities, games, progress, community participation, specialist booking, and marketplace purchases.
+- **Child:** Uses age-appropriate developmental and educational games or activities under the parent-managed account and supervision.
+- **Specialist:** Maintains a professional profile, submits credentials for verification, manages availability, and handles booking requests and consultations.
+- **Partner / Merchant:** Maintains an approved partner profile and marketplace listings, subject to platform rules.
+- **Administrator:** Manages users, roles, verification, moderation, and platform settings. Administrative roles and their permissions are configured dynamically through the role and permission system in the Admin dashboard.
+
+---
+
+### A. Account Management and Access
+
+| ID | Requirement | Primary actor | Priority | Verification |
+|---|---|---|---|---|
+| FR-01 | The system shall allow users to register accounts using the information required for their role, to log in and log out, and to recover a forgotten password. | All users | High | Functional test |
+| FR-02 | The system shall enforce role-based permissions for protected pages, records, and operations. | All roles | High | Authorization test |
+| FR-03 | The system shall record in an audit log security-sensitive actions, including administrative actions, consent changes, clinical-record access attempts, and moderation decisions, together with the actor and timestamp. | System / Administrator | High | Log review |
+
+### B. Child Profiles and Observations
+
+| ID | Requirement | Primary actor | Priority | Verification |
+|---|---|---|---|---|
+| FR-04 | The system shall allow a parent to create and manage one or more child profiles, including the information needed to determine each child's age group. | Parent | High | Functional test |
+| FR-05 | The system shall allow a parent to record developmental milestones, behavioral observations, and updates for each child, and shall associate each record with the correct child profile and timestamp. | Parent / System | High | Functional and data-integrity test |
+
+### C. Privacy and Consent Manager
+
+| ID | Requirement | Primary actor | Priority | Verification |
+|---|---|---|---|---|
+| FR-06 | The system shall provide a consent dashboard where a parent can view and grant consent per child and per specialist, and shall request this consent automatically during booking before the booking is confirmed. | Parent | High | Consent workflow test |
+| FR-07 | The system shall allow a parent to revoke a specialist's consent at any time, with the revocation taking effect immediately. | Parent | High | Consent and access test |
+| FR-08 | The system shall allow a specialist to access a child's clinical record only when both active parental consent and an active appointment exist, and shall enforce this at the data-access level and not only through the interface. | System | High | Authorization and API test |
+| FR-09 | If consent is revoked during an active video consultation, the system shall keep the call running while immediately locking access to the clinical record and the saving of clinical notes, and shall notify the specialist and the parent. | System | High | Scenario test |
+
+### D. Assessment and AI-Assisted Triage
+
+| ID | Requirement | Primary actor | Priority | Verification |
+|---|---|---|---|---|
+| FR-10 | The system shall present developmental assessment questions appropriate to the child's age group and store the completed responses and results under the relevant child profile. | Parent / System | High | Functional and database test |
+| FR-11 | The system shall provide AI-assisted preliminary triage using available and permitted information (such as age, milestones, observations, assessments, and game performance) and shall present the triage level: Green for general guidance, Orange for monitoring, and Red for recommending specialist support, with relevant verified specialist options displayed for Red when available. | Parent | High | Scenario-based and decision-path test |
+| FR-12 | The system shall clearly state that triage is preliminary guidance and not a medical or developmental diagnosis, and shall not autonomously diagnose a child, prescribe treatment, or replace a qualified specialist's professional judgment. | All users | High | Content and safety review |
+
+### E. Emergency Intercept
+
+| ID | Requirement | Primary actor | Priority | Verification |
+|---|---|---|---|---|
+| FR-13 | The system shall detect crisis-level keywords indicating an acute physical emergency (such as choking, seizure, or unresponsiveness) in AI chat input, immediately suspend the standard triage flow, and display a full-screen alert with the local emergency number and applicable first-aid guidance. This behavior shall be active in every AI chat session and take priority over all other triage logic. | System | High | Safety scenario test |
+
+### F. Activities, Games, and Progress
+
+| ID | Requirement | Primary actor | Priority | Verification |
+|---|---|---|---|---|
+| FR-14 | The system shall provide age-appropriate developmental activities and motor exercises from the available activity collection. | Parent / Child | High | Functional test |
+| FR-15 | The system shall provide interactive developmental or educational games accessible through the parent-managed child profile, and shall record game completion or scores when produced by a supported game. | Child / System | High | Functional and data-integrity test |
+| FR-16 | The system shall display progress over time using available milestone, assessment, activity, and game records. | Parent | High | Functional and data test |
+
+### G. Unified Calendar and Smart Reminders
+
+| ID | Requirement | Primary actor | Priority | Verification |
+|---|---|---|---|---|
+| FR-17 | The system shall provide a unified calendar that consolidates specialist appointments, scheduled activities, AI-assigned monitoring tasks, game sessions, and parent-created reminders in one color-coded view labeled by child, and shall reflect specialist-initiated changes and cancellations in real time. | Parent / System | High | Functional and workflow test |
+| FR-18 | The system shall allow a parent to create and delete personal reminders, and to snooze AI-assigned tasks, and shall send push and email reminders before scheduled events, falling back to email when push permission is denied. | Parent / System | High | Functional and event-based test |
+| FR-19 | The system shall support a "Pending Reschedule" status when a specialist proposes a new appointment time, allowing the parent to approve or decline it, and shall allow the parent to mark tasks and game sessions as completed and log the completion to the child profile. | Parent | High | Workflow test |
+
+### H. Mothers' Community and Moderation
+
+| ID | Requirement | Primary actor | Priority | Verification |
+|---|---|---|---|---|
+| FR-20 | The system shall allow eligible users to browse community categories, view permitted content, and create, edit, or remove their own community content according to platform rules. | Parent | Medium | Functional test |
+| FR-21 | The system shall scan all community content with an automated AI safety filter before publication and classify it as Clean (published), Auto-Block (rejected and logged), or Flagged (sent to human review), with filter thresholds configurable by the Administrator. | System / Administrator | High | Moderation test |
+| FR-22 | The system shall provide a human moderation queue where authorized moderators can review flagged content with the AI flag reason and the poster's history, and shall reveal the true author of anonymous posts only to authorized moderators and administrators. | Administrator | High | Workflow and privacy test |
+| FR-23 | The system shall allow a moderator to resolve flagged content by Approve, Reject, Strike + Reject, or Escalate, shall apply the strike system to repeat violations, and shall log every moderation decision. | Administrator | High | Workflow test |
+
+### I. Specialist Services and Booking
+
+| ID | Requirement | Primary actor | Priority | Verification |
+|---|---|---|---|---|
+| FR-24 | The system shall allow specialists to maintain professional profiles and submit required credentials for verification. | Specialist | High | Functional test |
+| FR-25 | The system shall provide an administrative workflow to review specialist credentials and update verification status, and shall show only verified specialists in public views and booking flows. | Administrator / System | High | Workflow and authorization test |
+| FR-26 | The system shall allow verified specialists to manage their available appointment slots. | Specialist | High | Scheduling test |
+| FR-27 | The system shall allow a parent to view specialist information and book an available appointment. | Parent | High | End-to-end test |
+| FR-28 | The system shall support booking-status updates (approve, reject, propose a new time) and cancellations, and shall notify the relevant users of each change. | Parent / Specialist | High | Workflow test |
+
+### J. Payment, Escrow, and Commission
+
+| ID | Requirement | Primary actor | Priority | Verification |
+|---|---|---|---|---|
+| FR-29 | The system shall process payment securely for specialist bookings and marketplace orders, shall hold the consultation fee in escrow until the session is completed and then release it to the specialist net of the platform commission, and shall calculate and record the commission on marketplace transactions. | Parent / System | High | Payment flow test |
+| FR-30 | The system shall automatically refund the parent when a booking is rejected, cancelled by the specialist, cancelled within the refund policy window, or cancelled due to an administrative ban. | System | High | Refund workflow test |
+| FR-31 | The system shall allow the Administrator to configure the platform commission rate, and shall show partners their earnings and pending payouts. | Administrator / Partner | Medium | Functional and data test |
+
+### K. Marketplace and Partners
+
+| ID | Requirement | Primary actor | Priority | Verification |
+|---|---|---|---|---|
+| FR-32 | The system shall allow authorized partners to maintain approved partner information and product listings. | Partner | Medium | Role-based test |
+| FR-33 | The system shall allow users to browse available marketplace listings and view their details, and shall hide listings of suspended or unapproved partners. | Parent / System | Medium | Functional and access test |
+| FR-34 | The system shall validate the cart and required order information before submitting an order. | Parent | High | Checkout test |
+
+### L. Notifications and Administration
+
+| ID | Requirement | Primary actor | Priority | Verification |
+|---|---|---|---|---|
+| FR-35 | The system shall generate in-platform notifications for supported events, such as reminders, verification updates, booking changes, and order updates. | Relevant users | Medium | Event-based test |
+| FR-36 | The system shall provide authorized administrators with tools to manage user status, create roles and assign their permissions, manage verification workflows, and configure permitted platform settings. | Administrator | High | Acceptance test |
+
+---
+
+## 3.2 Non-Functional Requirements
+
+Non-functional requirements define the quality attributes and operating constraints of MindBloom. Quantitative targets below are proposed acceptance criteria, not claims of current system performance; the supervisor and team should confirm them against the intended hosting and test environment.
+
+### A. Performance and Responsiveness
+
+| ID | Quality requirement / target | Verification method | Priority |
+|---|---|---|---|
+| NFR-01 | Under the agreed test environment and normal demonstration load, at least 95% of standard page/API requests should complete within 3 seconds, excluding external services and large file transfers. | Performance test with documented conditions | High |
+| NFR-02 | The interface should display a loading, progress, success, or error state for operations that do not complete immediately. | UI test | Medium |
+| NFR-03 | Long lists should use pagination or progressive loading rather than loading an unbounded number of records at once. | Functional/performance test | Medium |
+
+### B. Security and Access Control
+
+| ID | Quality requirement / target | Verification method | Priority |
+|---|---|---|---|
+| NFR-04 | Passwords shall never be stored in plaintext; a recognized password-hashing mechanism shall be used. | Code/configuration review | High |
+| NFR-05 | Protected data and operations shall enforce server-side authentication and role-based authorization; hiding a UI control alone is insufficient. | API/security test | High |
+| NFR-06 | HTTPS shall be used in deployed environments that handle real user information. | Deployment review | High |
+| NFR-07 | User input shall be validated and handled safely to reduce common risks such as injection and unauthorized access. | Security test/code review | High |
+| NFR-08 | Audit logs shall avoid recording passwords, authentication secrets, or unnecessary child information. | Log and privacy review | High |
+
+### C. Privacy, Consent, and Child Safety
+
+| ID | Quality requirement / target | Verification method | Priority |
+|---|---|---|---|
+| NFR-09 | Child records shall be accessible only to authorized users and services according to role permissions and applicable consent settings. | Privacy/access test | High |
+| NFR-10 | The system shall collect and expose only information necessary for the relevant feature and authorized purpose. | Data-flow review | High |
+| NFR-11 | Consent-dependent processing and sharing shall respect recorded parent choices, and applicable choices shall be reviewable by the parent. | Consent acceptance test | High |
+| NFR-12 | AI triage content shall use understandable, cautious language and shall not present an output as a definitive clinical conclusion. | Content and scenario review | High |
+| NFR-13 | Community and marketplace interfaces shall not expose private child records by default. | Privacy test | High |
+
+### D. Reliability and Data Integrity
+
+| ID | Quality requirement / target | Verification method | Priority |
+|---|---|---|---|
+| NFR-14 | Profile, assessment, booking, and order updates shall preserve data consistency; operations requiring transactions shall not leave partially committed records after failure. | Database/failure-path test | High |
+| NFR-15 | Error messages shall be understandable and shall not expose stack traces, secrets, or sensitive implementation details. | Error-handling test | High |
+| NFR-16 | The project shall document a backup and recovery approach appropriate to its selected database and hosting environment. | Deployment/recovery review | Medium |
+| NFR-17 | If a dependent service is unavailable, the system shall handle the failure gracefully and shall not report an unsuccessful operation as successful. | Integration/failure test | High |
+
+### E. Usability and Accessibility
+
+| ID | Quality requirement / target | Verification method | Priority |
+|---|---|---|---|
+| NFR-18 | Core workflows shall use consistent navigation, labels, validation messages, and status indicators. | Usability review | High |
+| NFR-19 | The web interface shall remain usable on common desktop, tablet, and mobile screen sizes without losing core functionality. | Responsive-layout test | High |
+| NFR-20 | Forms shall identify required fields and explain validation errors; valid input should be preserved after recoverable errors where practical. | Form usability test | Medium |
+| NFR-21 | Parent-facing content shall be understandable to non-technical users, and child-facing activities shall use age-appropriate instructions. | Usability/content review | High |
+| NFR-22 | Important controls shall have meaningful labels and core workflows should support keyboard navigation where applicable. | Accessibility review | Medium |
+
+### F. Compatibility and Maintainability
+
+| ID | Quality requirement / target | Verification method | Priority |
+|---|---|---|---|
+| NFR-23 | The application shall be tested on the current stable versions of the agreed target browsers, including at least Chrome and Edge, and on a representative mobile browser. | Cross-browser test | Medium |
+| NFR-24 | The codebase shall separate major concerns such as user interface, business logic, data access, and external-service integration according to the selected architecture. | Architecture/code review | Medium |
+| NFR-25 | API contracts and key data structures between frontend, backend, database, and AI components shall be documented. | Documentation/integration review | High |
+| NFR-26 | Core business rules and security-sensitive behavior shall have repeatable tests that can be run after changes. | Test-suite review | Medium |
+| NFR-27 | The team shall use version control and a documented integration process to track changes and coordinate contributions. | Repository/workflow review | Medium |
+
+### G. AI Transparency and Limitations
+
+| ID | Quality requirement / target | Verification method | Priority |
+|---|---|---|---|
+| NFR-28 | AI-generated guidance shall be identified as automated and shall not imply that the system is a licensed professional or a substitute for specialist assessment. | UI/content review | High |
+| NFR-29 | The system shall not generate definitive diagnoses, prescriptions, or autonomous clinical decisions from observations, assessments, or game data. | Safety scenario test | High |
+| NFR-30 | When input data is missing or insufficient, the triage workflow shall communicate the limitation or request more information rather than presenting unsupported certainty. | Incomplete-data tests | High |
+| NFR-31 | AI triage shall be evaluated against documented representative scenarios covering the Green, Orange, and Red guidance paths before acceptance. | Test-case/results review | High |
+
+---
+
+## 3.3 Validation Notes
+
+- **Scope confirmation:** Specialist booking and marketplace checkout are confirmed as in scope and are written as mandatory requirements.
+- **AI safety:** MindBloom is a developmental-support and preliminary-triage platform, not a diagnosis or treatment system. Professional assessment remains the responsibility of qualified specialists.
+- **Level of detail:** Requirements state what the system shall do. Specific rules, durations, and thresholds (for example reminder timings, reschedule timeout, refund window, and strike levels) are specified in the use case descriptions.
+- **Roles:** Administrative roles are managed dynamically through the role and permission system in the Admin dashboard. Requirements that mention moderators apply to any role granted the corresponding permission.
+- **Target values:** The response-time target and browser list are proposed acceptance criteria and should be confirmed against the actual hosting environment and expected demonstration load.
+- **Traceability:** Requirement IDs can be linked to use cases, design components, implementation tasks, and test cases.
+- **Final review:** Remove or mark as future scope any requirement that is not approved or planned for the delivered version.
+
+## 3.4 Summary
+
+This chapter defines the expected functional behavior and quality constraints of MindBloom through 36 functional requirements and 31 non-functional requirements. Functional requirements describe what the platform provides to parents, children, specialists, partners, and administrators, including consent management, emergency intercept, the unified calendar, escrow payments, and two-layer community moderation. Non-functional requirements define expectations for performance, security, privacy, reliability, usability, compatibility, maintainability, and safe AI behavior. Together, they provide a basis for system design, implementation planning, and acceptance testing.

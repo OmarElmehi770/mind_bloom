@@ -1,0 +1,98 @@
+[
+  {
+    "id": "m_inf_1",
+    "ageBand": "infant",
+    "domain": "physical",
+    "title": "Lifts head and chest when on tummy",
+    "description": "Pushes up on arms during tummy time with steady head control.",
+    "completedChildIds": ["c_lina"]
+  },
+  {
+    "id": "m_inf_2",
+    "ageBand": "infant",
+    "domain": "cognitive",
+    "title": "Follows moving objects with eyes",
+    "description": "Smoothly tracks high-contrast toys across midline.",
+    "completedChildIds": ["c_lina"]
+  },
+  {
+    "id": "m_inf_3",
+    "ageBand": "infant",
+    "domain": "speech",
+    "title": "Responds to sounds and coos",
+    "description": "Makes vowel sounds like 'ooh' and 'aah' in response to parent voice.",
+    "completedChildIds": []
+  },
+  {
+    "id": "m_inf_4",
+    "ageBand": "infant",
+    "domain": "social",
+    "title": "Spontaneous smiling at caregiver",
+    "description": "Smiles warmly in reciprocal response to smiles and playful talk.",
+    "completedChildIds": ["c_lina"]
+  },
+  {
+    "id": "m_tod_1",
+    "ageBand": "toddler",
+    "domain": "physical",
+    "title": "Walks steadily and kicks a small ball",
+    "description": "Moves forward smoothly without falling often, attempts running.",
+    "completedChildIds": ["c_adam"]
+  },
+  {
+    "id": "m_tod_2",
+    "ageBand": "toddler",
+    "domain": "cognitive",
+    "title": "Stacks 4 or more wooden blocks",
+    "description": "Builds small towers and experiments with balancing objects.",
+    "completedChildIds": ["c_adam"]
+  },
+  {
+    "id": "m_tod_3",
+    "ageBand": "toddler",
+    "domain": "speech",
+    "title": "Combines two words (e.g. 'more milk')",
+    "description": "Uses two-word phrases spontaneously to express desires or point things out.",
+    "completedChildIds": ["c_adam"]
+  },
+  {
+    "id": "m_tod_4",
+    "ageBand": "toddler",
+    "domain": "social",
+    "title": "Notices other children and joins parallel play",
+    "description": "Plays side by side with peers, imitating actions.",
+    "completedChildIds": []
+  },
+  {
+    "id": "m_tod_5",
+    "ageBand": "toddler",
+    "domain": "physical",
+    "title": "Drinks from an open cup with minimal spills",
+    "description": "Grasps cup with both hands and tilts gently.",
+    "completedChildIds": ["c_adam"]
+  },
+  {
+    "id": "m_pre_1",
+    "ageBand": "preschool",
+    "domain": "cognitive",
+    "title": "Identifies 4 colors and counts to 10",
+    "description": "Accurately names red, blue, green, yellow and counts objects.",
+    "completedChildIds": []
+  },
+  {
+    "id": "m_pre_2",
+    "ageBand": "preschool",
+    "domain": "speech",
+    "title": "Tells simple stories with beginning, middle, end",
+    "description": "Can recount daily activities or simple storybook plots.",
+    "completedChildIds": []
+  },
+  {
+    "id": "m_sch_1",
+    "ageBand": "earlySchool",
+    "domain": "social",
+    "title": "Understands rules and turns in group games",
+    "description": "Cooperates with peers in structured games and manages disappointment gracefully.",
+    "completedChildIds": []
+  }
+]

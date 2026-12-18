@@ -1,0 +1,38 @@
+[
+  {
+    "id": "notif_1",
+    "title": "Upcoming Consultation Tomorrow",
+    "message": "Your telehealth session with Dr. Mona El-Sayed for Adam is scheduled tomorrow at 10:00 AM.",
+    "type": "appointment",
+    "timestamp": "2026-11-21T08:30:00.000Z",
+    "isRead": false,
+    "targetRoute": "/telehealth/bk_1"
+  },
+  {
+    "id": "notif_2",
+    "title": "Marketplace Order Shipped!",
+    "message": "Order #ord_102 (Calming Weighted Lap Pad) is on the way with Mylerz Cairo courier.",
+    "type": "order",
+    "timestamp": "2026-11-21T09:20:00.000Z",
+    "isRead": false,
+    "targetRoute": "/me/orders/ord_102"
+  },
+  {
+    "id": "notif_3",
+    "title": "Specialist Reply in Community",
+    "message": "Dr. Mona El-Sayed answered your question about speech stimulation in #SpeechDelay.",
+    "type": "community",
+    "timestamp": "2026-11-20T17:16:00.000Z",
+    "isRead": true,
+    "targetRoute": "/community/post/post_1"
+  },
+  {
+    "id": "notif_4",
+    "title": "Consent Granted for Clinical Records",
+    "message": "Dr. Mona El-Sayed was granted view access to Adam's milestones and observation diary.",
+    "type": "consent",
+    "timestamp": "2026-11-19T10:00:00.000Z",
+    "isRead": true,
+    "targetRoute": "/me/consent"
+  }
+]

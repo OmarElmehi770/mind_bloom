@@ -1,0 +1,108 @@
+[
+  {
+    "id": "ord_101",
+    "createdAt": "2026-11-18T11:30:00.000Z",
+    "status": "delivered",
+    "deliveryDate": "2026-11-20T14:15:00.000Z",
+    "subtotalEgp": 830,
+    "shippingFeeEgp": 0,
+    "totalEgp": 830,
+    "paymentMethod": "Vodafone Cash",
+    "paymentStatus": "paid",
+    "deliveryAddress": {
+      "fullName": "Sara Ahmed",
+      "phoneNumber": "01012345678",
+      "governorate": "Cairo",
+      "cityArea": "New Cairo, Fifth Settlement",
+      "streetAddress": "Building 42, South Choueifat District, Apt 3B"
+    },
+    "items": [
+      {
+        "productId": "prod_1",
+        "productName": "Textured Sensory Chew & Grasp Ball Set",
+        "partnerName": "LittleSensory Egypt",
+        "priceEgp": 380,
+        "quantity": 1,
+        "iconName": "toys"
+      },
+      {
+        "productId": "prod_2",
+        "productName": "Arabic & English First Words Sound & Mirror Cards",
+        "partnerName": "BloomSpeak Studio",
+        "priceEgp": 450,
+        "quantity": 1,
+        "iconName": "record_voice_over"
+      }
+    ],
+    "trackingSteps": [
+      {
+        "title": "Order Placed",
+        "timestamp": "2026-11-18 11:30 AM",
+        "description": "Payment confirmed via Vodafone Cash mock escrow.",
+        "isDone": true
+      },
+      {
+        "title": "Shipped with Bosta Egypt",
+        "timestamp": "2026-11-19 02:45 PM",
+        "description": "Package handed to courier (Tracking #EG-774291).",
+        "isDone": true
+      },
+      {
+        "title": "Delivered to Doorstep",
+        "timestamp": "2026-11-20 02:15 PM",
+        "description": "Delivered and signed by Sara Ahmed.",
+        "isDone": true
+      }
+    ],
+    "isReviewed": false
+  },
+  {
+    "id": "ord_102",
+    "createdAt": "2026-11-21T09:15:00.000Z",
+    "status": "shipped",
+    "deliveryDate": null,
+    "subtotalEgp": 750,
+    "shippingFeeEgp": 40,
+    "totalEgp": 790,
+    "paymentMethod": "InstaPay",
+    "paymentStatus": "paid",
+    "deliveryAddress": {
+      "fullName": "Sara Ahmed",
+      "phoneNumber": "01012345678",
+      "governorate": "Cairo",
+      "cityArea": "New Cairo, Fifth Settlement",
+      "streetAddress": "Building 42, South Choueifat District, Apt 3B"
+    },
+    "items": [
+      {
+        "productId": "prod_3",
+        "productName": "Calming Weighted Lap Pad (1.5 kg, Washable Cover)",
+        "partnerName": "CalmKids Cairo",
+        "priceEgp": 750,
+        "quantity": 1,
+        "iconName": "spa"
+      }
+    ],
+    "trackingSteps": [
+      {
+        "title": "Order Placed",
+        "timestamp": "2026-11-21 09:15 AM",
+        "description": "Payment verified via InstaPay.",
+        "isDone": true
+      },
+      {
+        "title": "Out with Courier",
+        "timestamp": "2026-11-21 01:20 PM",
+        "description": "Dispatched with Mylerz Cairo hub.",
+        "isDone": true
+      },
+      {
+        "title": "Estimated Delivery",
+        "timestamp": "Tomorrow by 5:00 PM",
+        "description": "Package en route to New Cairo.",
+        "isDone": false
+      }
+    ],
+    "isReviewed": false
+  }
+]
