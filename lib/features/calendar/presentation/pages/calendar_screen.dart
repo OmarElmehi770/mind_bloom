@@ -482,9 +482,20 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   Row(
                     children: [
                       Expanded(
+                        flex: 3,
                         child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                          ),
                           icon: const Icon(Icons.calendar_today_rounded, size: 16),
-                          label: Text(DateFormat('MMM d, y').format(reminderDate)),
+                          label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              DateFormat('MMM d, y').format(reminderDate),
+                              maxLines: 1,
+                              softWrap: false,
+                            ),
+                          ),
                           onPressed: () async {
                             final picked = await showDatePicker(
                               context: ctx,
@@ -500,9 +511,20 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
+                        flex: 2,
                         child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                          ),
                           icon: const Icon(Icons.access_time_rounded, size: 16),
-                          label: Text(reminderTime.format(ctx)),
+                          label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              reminderTime.format(ctx),
+                              maxLines: 1,
+                              softWrap: false,
+                            ),
+                          ),
                           onPressed: () async {
                             final picked = await showTimePicker(
                               context: ctx,

@@ -1,11 +1,11 @@
 import '../../domain/entities/calendar_event.dart';
 import '../../domain/repositories/calendar_repository.dart';
-import '../datasources/calendar_remote_data_source.dart';
+import '../datasources/calendar_local_data_source.dart';
 
 class CalendarRepositoryImpl implements CalendarRepository {
   const CalendarRepositoryImpl(this._dataSource);
 
-  final CalendarRemoteDataSource _dataSource;
+  final CalendarLocalDataSource _dataSource;
 
   @override
   Future<List<CalendarEvent>> getEvents({String? childId, DateTime? date}) =>

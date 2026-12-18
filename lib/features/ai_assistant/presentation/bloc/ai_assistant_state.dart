@@ -8,6 +8,7 @@ enum AiAssistantStatus { initial, ready, busy, failure }
 class AiAssistantState extends Equatable {
   const AiAssistantState({
     this.status = AiAssistantStatus.initial,
+    this.activeChildId,
     this.messages = const [],
     this.isTyping = false,
     this.emergencyTriggered = false,
@@ -17,6 +18,7 @@ class AiAssistantState extends Equatable {
   });
 
   final AiAssistantStatus status;
+  final String? activeChildId;
   final List<ChatMessage> messages;
   final bool isTyping;
   final bool emergencyTriggered;
@@ -26,6 +28,7 @@ class AiAssistantState extends Equatable {
 
   AiAssistantState copyWith({
     AiAssistantStatus? status,
+    String? activeChildId,
     List<ChatMessage>? messages,
     bool? isTyping,
     bool? emergencyTriggered,
@@ -37,6 +40,7 @@ class AiAssistantState extends Equatable {
   }) {
     return AiAssistantState(
       status: status ?? this.status,
+      activeChildId: activeChildId ?? this.activeChildId,
       messages: messages ?? this.messages,
       isTyping: isTyping ?? this.isTyping,
       emergencyTriggered: emergencyTriggered ?? this.emergencyTriggered,
@@ -50,6 +54,7 @@ class AiAssistantState extends Equatable {
   @override
   List<Object?> get props => [
         status,
+        activeChildId,
         messages,
         isTyping,
         emergencyTriggered,

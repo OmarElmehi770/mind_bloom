@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/config/app_config.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
@@ -343,8 +342,7 @@ class _ObservationCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (!AppConfig.useRealBackend)
-                  PopupMenuButton<String>(
+                PopupMenuButton<String>(
                     icon: const Icon(Icons.more_vert_rounded, size: 20, color: AppColors.neutral500),
                     onSelected: (val) {
                       if (val == 'edit') onEdit();

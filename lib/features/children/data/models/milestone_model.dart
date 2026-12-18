@@ -91,6 +91,12 @@ class MilestoneModel {
         'title': title,
         'description': description,
         'completedChildIds': completedChildIds,
+        if (childMilestoneId != null) 'childMilestoneId': childMilestoneId,
+        if (completedAt != null) 'completedAt': completedAt!.toIso8601String(),
+        if (notes != null) 'notes': notes,
+        if (minAgeMonths != null) 'minAgeMonths': minAgeMonths,
+        if (maxAgeMonths != null) 'maxAgeMonths': maxAgeMonths,
+        if (achieved != null) 'achieved': achieved,
       };
 
   Milestone toEntity(String childId) => Milestone(

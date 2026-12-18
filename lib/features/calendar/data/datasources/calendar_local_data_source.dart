@@ -1,12 +1,11 @@
 import 'package:uuid/uuid.dart';
 
-import 'package:mommies_groub/core/mock/mock_database.dart';
-import 'package:mommies_groub/core/mock/mock_latency.dart';
+import 'package:mommies_groub/core/storage/local_storage_service.dart';
 import 'package:mommies_groub/core/utils/app_types.dart';
 import '../../domain/entities/calendar_event.dart';
 import '../models/calendar_event_model.dart';
 
-abstract interface class CalendarRemoteDataSource {
+abstract interface class CalendarLocalDataSource {
   Future<List<CalendarEventModel>> getEvents({String? childId, DateTime? date});
   Future<CalendarEventModel> addReminder(NewCalendarReminder reminder);
   Future<void> deleteReminder(String eventId);
@@ -17,20 +16,16 @@ abstract interface class CalendarRemoteDataSource {
   Future<CalendarEventModel> scheduleEvent(CalendarEvent event);
 }
 
-class CalendarRemoteDataSourceImpl implements CalendarRemoteDataSource {
-  CalendarRemoteDataSourceImpl(this._db, [MockLatency? latency, this.uuid = const Uuid()])
-      : _latency = latency ?? MockLatency.none();
+class CalendarLocalDataSourceImpl implements CalendarLocalDataSource {
+  CalendarLocalDataSourceImpl(this._storage, {this.uuid = const Uuid()});
 
-  final MockDatabase _db;
-  final MockLatency _latency;
+  final LocalStorageService _storage;
   final Uuid uuid;
-
-  static const _table = 'calendar_events';
 
   @override
   Future<List<CalendarEventModel>> getEvents({String? childId, DateTime? date}) async {
-    await _latency();
-    final rows = _db.where(_table, (row) {
+    final rows = _storage.getCalendarEvents();
+    final filtered = rows.where((row) {
       if (childId != null && row['childId'] != childId) {
         return false;
       }
@@ -44,14 +39,13 @@ class CalendarRemoteDataSourceImpl implements CalendarRemoteDataSource {
       return true;
     });
 
-    final events = rows.map(CalendarEventModel.fromJson).toList();
+    final events = filtered.map(CalendarEventModel.fromJson).toList();
     events.sort((a, b) => a.startTime.compareTo(b.startTime));
     return events;
   }
 
   @override
   Future<CalendarEventModel> addReminder(NewCalendarReminder reminder) async {
-    await _latency();
     if (reminder.title.trim().isEmpty) {
       throw Exception('Reminder title cannot be empty.');
     }
@@ -72,26 +66,26 @@ class CalendarRemoteDataSourceImpl implements CalendarRemoteDataSource {
       locationOrMode: reminder.locationOrMode,
     );
 
-    await _db.insert(_table, newEvent.toJson());
+    final rows = _storage.getCalendarEvents();
+    rows.add(newEvent.toJson());
+    await _storage.saveCalendarEvents(rows);
     return newEvent;
   }
 
   @override
   Future<void> deleteReminder(String eventId) async {
-    await _latency();
-    final row = _db.findById(_table, eventId);
-    if (row == null) {
+    final rows = _storage.getCalendarEvents();
+    final index = rows.indexWhere((r) => r['id'] == eventId);
+    if (index < 0) {
       throw Exception('Calendar event not found.');
     }
 
-    if (row['type'] != CalendarEntryType.reminder.name) {
+    if (rows[index]['type'] != CalendarEntryType.reminder.name) {
       throw Exception('Only personal reminders can be deleted from the calendar.');
     }
 
-    final deleted = await _db.delete(_table, eventId);
-    if (!deleted) {
-      throw Exception('Could not delete calendar event.');
-    }
+    rows.removeAt(index);
+    await _storage.saveCalendarEvents(rows);
   }
 
   @override
@@ -99,27 +93,26 @@ class CalendarRemoteDataSourceImpl implements CalendarRemoteDataSource {
     required String eventId,
     required Duration duration,
   }) async {
-    await _latency();
-    final row = _db.findById(_table, eventId);
-    if (row == null) {
+    final rows = _storage.getCalendarEvents();
+    final index = rows.indexWhere((r) => r['id'] == eventId);
+    if (index < 0) {
       throw Exception('Task not found.');
     }
 
-    final currentEvent = CalendarEventModel.fromJson(row);
+    final currentEvent = CalendarEventModel.fromJson(rows[index]);
     if (currentEvent.type != CalendarEntryType.aiTask) {
       throw Exception('Only AI-assigned tasks can be snoozed.');
     }
 
-    final snoozedEvent = currentEvent.copyWith(
-      startTime: currentEvent.startTime.add(duration),
-      endTime: currentEvent.endTime.add(duration),
+    final snoozed = CalendarEventModel.fromEntity(
+      currentEvent.copyWith(
+        startTime: currentEvent.startTime.add(duration),
+        endTime: currentEvent.endTime.add(duration),
+      ),
     );
-
-    final updated = await _db.update(_table, CalendarEventModel.fromEntity(snoozedEvent).toJson());
-    if (updated == null) {
-      throw Exception('Failed to snooze task.');
-    }
-    return CalendarEventModel.fromJson(updated);
+    rows[index] = snoozed.toJson();
+    await _storage.saveCalendarEvents(rows);
+    return snoozed;
   }
 
   @override
@@ -127,81 +120,75 @@ class CalendarRemoteDataSourceImpl implements CalendarRemoteDataSource {
     required String eventId,
     required String childId,
   }) async {
-    await _latency();
-    final row = _db.findById(_table, eventId);
-    if (row == null) {
+    final rows = _storage.getCalendarEvents();
+    final index = rows.indexWhere((r) => r['id'] == eventId);
+    if (index < 0) {
       throw Exception('Event not found.');
     }
 
-    final currentEvent = CalendarEventModel.fromJson(row);
-    final nextStatus = !currentEvent.isCompleted;
-
-    final updatedEvent = currentEvent.copyWith(isCompleted: nextStatus);
-    final updated = await _db.update(_table, CalendarEventModel.fromEntity(updatedEvent).toJson());
-    if (updated == null) {
-      throw Exception('Failed to update event status.');
-    }
-
-    return CalendarEventModel.fromJson(updated);
+    final currentEvent = CalendarEventModel.fromJson(rows[index]);
+    final updated = CalendarEventModel.fromEntity(
+      currentEvent.copyWith(isCompleted: !currentEvent.isCompleted),
+    );
+    rows[index] = updated.toJson();
+    await _storage.saveCalendarEvents(rows);
+    return updated;
   }
 
   @override
   Future<CalendarEventModel> approveReschedule(String eventId) async {
-    await _latency();
-    final row = _db.findById(_table, eventId);
-    if (row == null) {
+    final rows = _storage.getCalendarEvents();
+    final index = rows.indexWhere((r) => r['id'] == eventId);
+    if (index < 0) {
       throw Exception('Event not found.');
     }
 
-    final currentEvent = CalendarEventModel.fromJson(row);
+    final currentEvent = CalendarEventModel.fromJson(rows[index]);
     if (!currentEvent.isReschedulePending || currentEvent.proposedNewTime == null) {
       throw Exception('No pending reschedule request for this event.');
     }
 
     final duration = currentEvent.endTime.difference(currentEvent.startTime);
     final newStart = currentEvent.proposedNewTime!;
-    final newEnd = newStart.add(duration);
-
-    final approvedEvent = currentEvent.copyWith(
-      startTime: newStart,
-      endTime: newEnd,
-      isReschedulePending: false,
-      proposedNewTime: null,
+    final approved = CalendarEventModel.fromEntity(
+      currentEvent.copyWith(
+        startTime: newStart,
+        endTime: newStart.add(duration),
+        isReschedulePending: false,
+        proposedNewTime: null,
+      ),
     );
-
-    final updated = await _db.update(_table, CalendarEventModel.fromEntity(approvedEvent).toJson());
-    if (updated == null) {
-      throw Exception('Failed to approve reschedule.');
-    }
-    return CalendarEventModel.fromJson(updated);
+    rows[index] = approved.toJson();
+    await _storage.saveCalendarEvents(rows);
+    return approved;
   }
 
   @override
   Future<CalendarEventModel> declineReschedule(String eventId) async {
-    await _latency();
-    final row = _db.findById(_table, eventId);
-    if (row == null) {
+    final rows = _storage.getCalendarEvents();
+    final index = rows.indexWhere((r) => r['id'] == eventId);
+    if (index < 0) {
       throw Exception('Event not found.');
     }
 
-    final currentEvent = CalendarEventModel.fromJson(row);
-    final declinedEvent = currentEvent.copyWith(
-      isReschedulePending: false,
-      proposedNewTime: null,
+    final currentEvent = CalendarEventModel.fromJson(rows[index]);
+    final declined = CalendarEventModel.fromEntity(
+      currentEvent.copyWith(
+        isReschedulePending: false,
+        proposedNewTime: null,
+      ),
     );
-
-    final updated = await _db.update(_table, CalendarEventModel.fromEntity(declinedEvent).toJson());
-    if (updated == null) {
-      throw Exception('Failed to decline reschedule.');
-    }
-    return CalendarEventModel.fromJson(updated);
+    rows[index] = declined.toJson();
+    await _storage.saveCalendarEvents(rows);
+    return declined;
   }
 
   @override
   Future<CalendarEventModel> scheduleEvent(CalendarEvent event) async {
-    await _latency();
     final model = CalendarEventModel.fromEntity(event);
-    await _db.insert(_table, model.toJson());
+    final rows = _storage.getCalendarEvents();
+    rows.add(model.toJson());
+    await _storage.saveCalendarEvents(rows);
     return model;
   }
 }

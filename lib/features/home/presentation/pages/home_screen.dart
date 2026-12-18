@@ -22,6 +22,9 @@ import '../../../children/presentation/bloc/children_state.dart';
 import '../../../children/presentation/bloc/milestones_bloc.dart';
 import '../../../children/presentation/bloc/milestones_event.dart';
 import '../../../children/presentation/bloc/milestones_state.dart';
+import '../../../children/presentation/bloc/observations_bloc.dart';
+import '../../../children/presentation/bloc/observations_event.dart';
+import '../../../children/presentation/bloc/observations_state.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -31,6 +34,7 @@ class HomeScreen extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => sl<MilestonesBloc>()),
+        BlocProvider(create: (_) => sl<ObservationsBloc>()),
       ],
       child: const _HomeView(),
     );
@@ -52,6 +56,7 @@ class _HomeViewState extends State<_HomeView> {
     if (activeChild.id != _lastLoadedChildId) {
       _lastLoadedChildId = activeChild.id;
       context.read<MilestonesBloc>().add(MilestonesLoadRequested(activeChild.id));
+      context.read<ObservationsBloc>().add(ObservationsLoadRequested(activeChild.id));
     }
   }
 
@@ -79,81 +84,6 @@ class _HomeViewState extends State<_HomeView> {
                 children: [
                   const SizedBox(height: AppSpacing.md),
 
-                  // // Greeting & Active Child Highlight Card
-                  // if (activeChild != null)
-                  //   MbCard(
-                  //     onTap: () => ChildSwitcherSheet.show(context),
-                  //     gradient: const LinearGradient(
-                  //       colors: [Color(0xFFE8F5F3), Color(0xFFFDEEE6)],
-                  //       begin: Alignment.topLeft,
-                  //       end: Alignment.bottomRight,
-                  //     ),
-                  //     child: Row(
-                  //       children: [
-                  //         MbAvatar.fromName(
-                  //           name: activeChild.name,
-                  //           photoBytes: activeChild.photoBytes,
-                  //           colorIndex: activeChild.avatarColorIndex,
-                  //           radius: 27,
-                  //         ),
-                  //         const SizedBox(width: AppSpacing.md),
-                  //         Expanded(
-                  //           child: Column(
-                  //             crossAxisAlignment: CrossAxisAlignment.start,
-                  //             children: [
-                  //               Row(
-                  //                 children: [
-                  //                   Flexible(
-                  //                     child: Text(
-                  //                       activeChild.name,
-                  //                       style: AppTypography.h2.copyWith(fontSize: 20),
-                  //                       overflow: TextOverflow.ellipsis,
-                  //                     ),
-                  //                   ),
-                  //                   const SizedBox(width: AppSpacing.xs),
-                  //                   const Icon(
-                  //                     Icons.keyboard_arrow_down_rounded,
-                  //                     color: AppColors.primary,
-                  //                   ),
-                  //                 ],
-                  //               ),
-                  //               const SizedBox(height: 2),
-                  //               Text(
-                  //                 '${activeChild.ageBand.displayName} • ${activeChild.sex.displayName}',
-                  //                 style: AppTypography.caption.copyWith(
-                  //                   color: AppColors.textSecondary,
-                  //                   fontWeight: FontWeight.w600,
-                  //                 ),
-                  //               ),
-                  //             ],
-                  //           ),
-                  //         ),
-                  //         Container(
-                  //           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  //           decoration: BoxDecoration(
-                  //             color: Colors.white,
-                  //             borderRadius: BorderRadius.circular(AppRadii.pill),
-                  //           ),
-                  //           child: Row(
-                  //             mainAxisSize: MainAxisSize.min,
-                  //             children: [
-                  //               const Icon(Icons.swap_horiz_rounded, size: 14, color: AppColors.primary),
-                  //               const SizedBox(width: 4),
-                  //               Text(
-                  //                 'Switch',
-                  //                 style: AppTypography.caption.copyWith(
-                  //                   color: AppColors.primaryDark,
-                  //                   fontWeight: FontWeight.w700,
-                  //                 ),
-                  //               ),
-                  //             ],
-                  //           ),
-                  //         ),
-                  //       ],
-                  //     ),
-                  //   ),
-                  // const SizedBox(height: AppSpacing.lg),
-
                   // Welcome note
                   Text(
                     'Good day, $userName 👋',
@@ -166,13 +96,20 @@ class _HomeViewState extends State<_HomeView> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
 
-                  // Milestone Progress Card (Connected to MilestonesCubit)
+                  // Milestone Progress Card (Connected to MilestonesBloc)
                   if (activeChild != null)
                     BlocBuilder<MilestonesBloc, MilestonesState>(
                       builder: (context, milestoneState) {
-                        final progress = milestoneState.progressForAgeBand(activeChild.ageBand);
-                        final completed = milestoneState.completedForAgeBand(activeChild.ageBand);
-                        final total = milestoneState.totalForAgeBand(activeChild.ageBand);
+                        final ageBandMilestones =
+                            milestoneState.forAgeBand(activeChild.ageBand);
+                        final showingAllFallback =
+                            ageBandMilestones.isEmpty && milestoneState.milestones.isNotEmpty;
+                        final activeMilestones =
+                            showingAllFallback ? milestoneState.milestones : ageBandMilestones;
+                        final total = activeMilestones.length;
+                        final completed =
+                            activeMilestones.where((m) => m.isCompleted).length;
+                        final progress = total == 0 ? 0.0 : completed / total;
 
                         return MbCard(
                           padding: const EdgeInsets.all(AppSpacing.md),
@@ -217,7 +154,9 @@ class _HomeViewState extends State<_HomeView> {
                                         ),
                                         const SizedBox(height: 2),
                                         Text(
-                                          '$completed of $total achieved for ${activeChild.ageBand.displayName}',
+                                          showingAllFallback
+                                              ? '$completed of $total developmental goals achieved'
+                                              : '$completed of $total achieved for ${activeChild.ageBand.displayName}',
                                           style: AppTypography.caption,
                                         ),
                                       ],
@@ -385,6 +324,157 @@ class _HomeViewState extends State<_HomeView> {
                         }).toList(),
                       );
                     },
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+
+                  // Recent Observations Diary preview
+                  if (activeChild != null) ...[
+                    SectionHeader(
+                      'Recent Observations',
+                      actionLabel: 'View Diary',
+                      onAction: () => context.push('/children/${activeChild.id}/observations'),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    BlocBuilder<ObservationsBloc, ObservationsState>(
+                      builder: (context, obsState) {
+                        final recent = obsState.observations.take(2).toList();
+                        if (recent.isEmpty) {
+                          return MbCard(
+                            padding: const EdgeInsets.all(AppSpacing.md),
+                            onTap: () => context.push('/children/${activeChild.id}/observations'),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 40,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.secondary600.withValues(alpha: 0.12),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.menu_book_rounded,
+                                    color: AppColors.secondary600,
+                                    size: 20,
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.md),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text('Start ${activeChild.name}\'s Diary', style: AppTypography.label),
+                                      Text(
+                                        'Tap to record sleep, speech, or sensory notes.',
+                                        style: AppTypography.caption,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const Icon(
+                                  Icons.arrow_forward_ios_rounded,
+                                  size: 14,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+
+                        return Column(
+                          children: recent.map((obs) {
+                            final dateLabel = obs.timestamp.toLocal().toString().split(' ').first;
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                              child: MbCard(
+                                padding: const EdgeInsets.all(AppSpacing.md),
+                                onTap: () => context.push('/children/${activeChild.id}/observations'),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.primary100,
+                                            borderRadius: BorderRadius.circular(AppRadius.xs),
+                                          ),
+                                          child: Text(
+                                            obs.category,
+                                            style: AppTypography.caption.copyWith(
+                                              color: AppColors.primary700,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: AppSpacing.sm),
+                                        Expanded(
+                                          child: Text(
+                                            dateLabel,
+                                            style: AppTypography.caption.copyWith(color: AppColors.neutral500),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: AppSpacing.xs),
+                                    Text(
+                                      obs.note,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTypography.bodyMedium.copyWith(color: AppColors.neutral800),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
+
+                  // Ask Bloom AI Quick Prompt Card
+                  MbCard(
+                    color: AppColors.tertiaryContainer.withValues(alpha: 0.45),
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    onTap: () => context.go(AppRoutes.aiAssistant),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: const BoxDecoration(
+                            color: AppColors.tertiary,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.auto_awesome_rounded,
+                            color: Colors.white,
+                            size: 22,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Ask Bloom AI', style: AppTypography.h3),
+                              Text(
+                                'Ask about milestones, routines, or behaviors anytime',
+                                style: AppTypography.caption,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 14,
+                          color: AppColors.tertiaryDark,
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.xl),
 

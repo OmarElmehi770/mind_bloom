@@ -132,6 +132,15 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       },
       builder: (context, state) {
         final activeChild = context.watch<ChildrenBloc>().state.activeChild;
+        if (activeChild != null && activeChild.id != state.activeChildId) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              context.read<AiAssistantBloc>().add(
+                    AiChatInitialized(_buildChildContext(activeChild)),
+                  );
+            }
+          });
+        }
 
         return Scaffold(
           backgroundColor: AppColors.background,

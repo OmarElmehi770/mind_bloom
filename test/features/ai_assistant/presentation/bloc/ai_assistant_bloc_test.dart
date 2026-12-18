@@ -29,6 +29,7 @@ void main() {
 
   setUp(() {
     mockRepo = MockAiAssistantRepository();
+    when(() => mockRepo.getHistory(any())).thenAnswer((_) async => const []);
     bloc = AiAssistantBloc(
       repository: mockRepo,
       detector: const EmergencyKeywordDetector(),
@@ -44,15 +45,42 @@ void main() {
       expect(bloc.state.emergencyTriggered, isFalse);
     });
 
-    test('AiChatInitialized populates personalized greeting for active child', () async {
+    test('AiChatInitialized populates personalized greeting when no history is saved', () async {
       final done = bloc.stream.first;
       bloc.add(const AiChatInitialized(testContext));
       await done;
 
       expect(bloc.state.messages.length, 1);
+      expect(bloc.state.activeChildId, 'c_adam');
       expect(bloc.state.messages.first.text, contains('Adam'));
       expect(bloc.state.messages.first.isUser, isFalse);
       expect(bloc.state.status, AiAssistantStatus.ready);
+    });
+
+    test('AiChatInitialized restores persisted history when available', () async {
+      final saved = [
+        ChatMessage(
+          id: 'm1',
+          text: 'Saved user question',
+          isUser: true,
+          timestamp: DateTime(2026, 12, 1),
+        ),
+        ChatMessage(
+          id: 'm2',
+          text: 'Saved AI reply',
+          isUser: false,
+          timestamp: DateTime(2026, 12, 1),
+        ),
+      ];
+      when(() => mockRepo.getHistory('c_adam')).thenAnswer((_) async => saved);
+
+      final done = bloc.stream.first;
+      bloc.add(const AiChatInitialized(testContext));
+      await done;
+
+      expect(bloc.state.messages.length, 2);
+      expect(bloc.state.messages.first.text, 'Saved user question');
+      expect(bloc.state.activeChildId, 'c_adam');
     });
 
     test('client-side emergency intercept immediately raises emergencyTriggered', () async {

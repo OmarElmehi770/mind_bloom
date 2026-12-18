@@ -70,11 +70,14 @@ class ProfileScreen extends StatelessWidget {
                           children: [
                             const Icon(Icons.location_on_outlined, size: 14, color: AppColors.primary),
                             const SizedBox(width: 4),
-                            Text(
-                              'Cairo, Egypt (EGP)',
-                              style: AppTypography.caption.copyWith(
-                                color: AppColors.primary,
-                                fontWeight: FontWeight.w600,
+                            Expanded(
+                              child: Text(
+                                'Cairo, Egypt (EGP)',
+                                style: AppTypography.caption.copyWith(
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                           ],
@@ -88,27 +91,43 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: AppSpacing.xl),
 
             // Children Section
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('My Children', style: AppTypography.h3),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (childrenState.children.length > 1)
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: AppSpacing.xs,
+                runSpacing: 4,
+                children: [
+                  Text('My Children', style: AppTypography.h3),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (childrenState.children.length > 1)
+                        TextButton.icon(
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            visualDensity: VisualDensity.compact,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          icon: const Icon(Icons.swap_horiz_rounded, size: 16),
+                          label: const Text('Switch'),
+                          onPressed: () => ChildSwitcherSheet.show(context),
+                        ),
                       TextButton.icon(
-                        icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-                        label: const Text('Switch'),
-                        onPressed: () => ChildSwitcherSheet.show(context),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          visualDensity: VisualDensity.compact,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        icon: const Icon(Icons.add, size: 16),
+                        label: const Text('Add Child'),
+                        onPressed: () => context.push(AppRoutes.childrenNew),
                       ),
-                    TextButton.icon(
-                      icon: const Icon(Icons.add, size: 18),
-                      label: const Text('Add Child'),
-                      onPressed: () => context.push(AppRoutes.childrenNew),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: AppSpacing.sm),
 
@@ -154,10 +173,13 @@ class ProfileScreen extends StatelessWidget {
                               children: [
                                 Row(
                                   children: [
-                                    Text(
-                                      child.name,
-                                      style: AppTypography.body.copyWith(
-                                        fontWeight: FontWeight.bold,
+                                    Flexible(
+                                      child: Text(
+                                        child.name,
+                                        style: AppTypography.body.copyWith(
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
                                     if (isSelected) ...[

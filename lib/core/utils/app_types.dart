@@ -1,4 +1,4 @@
-/// Cross-feature semantic types, form status, and error formatting helpers.
+/// Cross-feature semantic types, form status, and error helpers.
 library;
 
 /// AI triage outcome (FR-11).
@@ -38,4 +38,15 @@ String cleanErrorMessage(Object error) {
   const prefix = 'Exception: ';
   final msg = raw.startsWith(prefix) ? raw.substring(prefix.length).trim() : raw;
   return msg.isEmpty ? 'Something went wrong. Please try again.' : msg;
+}
+
+/// Returns true when [error] looks like a connectivity/timeout failure.
+bool isNetworkError(Object error) {
+  final msg = error.toString().toLowerCase();
+  return msg.contains('unable to connect') ||
+      msg.contains('cannot reach') ||
+      msg.contains('socketexception') ||
+      msg.contains('timed out') ||
+      msg.contains('failed host lookup') ||
+      msg.contains('network is unreachable');
 }

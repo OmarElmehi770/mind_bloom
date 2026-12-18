@@ -47,6 +47,8 @@ dependencies:
   table_calendar: ^3.3.0
   dio: ^5.11.1
   url_launcher: ^6.3.2
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
 
 dev_dependencies:
   flutter_test:
@@ -79,9 +81,6 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
-
-  assets:
-    - assets/mock/
 
   fonts:
     - family: Nunito

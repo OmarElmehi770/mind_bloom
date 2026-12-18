@@ -3,7 +3,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/ai_assistant/data/datasources/ai_assistant_remote_data_source.dart';
 import '../../features/ai_assistant/data/datasources/dio_ai_assistant_remote_data_source.dart';
-import '../../features/ai_assistant/data/datasources/mock_ai_triage_engine.dart';
 import '../../features/ai_assistant/data/repositories/ai_assistant_repository_impl.dart';
 import '../../features/ai_assistant/domain/repositories/ai_assistant_repository.dart';
 import '../../features/ai_assistant/domain/services/emergency_keyword_detector.dart';
@@ -15,7 +14,7 @@ import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/bloc/auth_form_bloc.dart';
-import '../../features/calendar/data/datasources/calendar_remote_data_source.dart';
+import '../../features/calendar/data/datasources/calendar_local_data_source.dart';
 import '../../features/calendar/data/repositories/calendar_repository_impl.dart';
 import '../../features/calendar/domain/repositories/calendar_repository.dart';
 import '../../features/calendar/presentation/bloc/calendar_bloc.dart';
@@ -36,31 +35,23 @@ import '../../features/children/presentation/bloc/children_bloc.dart';
 import '../../features/children/presentation/bloc/milestones_bloc.dart';
 import '../../features/children/presentation/bloc/observations_bloc.dart';
 import '../config/app_config.dart';
-import '../mock/fixtures_loader.dart';
-import '../mock/mock_database.dart';
-import '../mock/mock_latency.dart';
 import '../network/ai_dio_client.dart';
 import '../network/auth_interceptor.dart';
 import '../network/dio_client.dart';
+import '../storage/local_storage_service.dart';
 
 final sl = GetIt.instance;
 final getIt = sl;
 
-/// Configures dependency injection.
-///
-/// Designed with abstract repository contracts so Mock data sources can be
-/// swapped with Dio REST implementations in a single line here.
+/// Configures dependency injection with live Dio APIs and Hive offline caching.
 Future<void> configureDependencies() async {
-  // External
+  // Local Storage (SharedPreferences + Hive)
   final prefs = await SharedPreferences.getInstance();
   sl.registerSingleton<SharedPreferences>(prefs);
 
-  // Mock Database & Latency (mock-only)
-  sl.registerLazySingleton<FixturesLoader>(() => const FixturesLoader());
-  final mockDb = MockDatabase(loader: sl<FixturesLoader>());
-  await mockDb.init();
-  sl.registerSingleton<MockDatabase>(mockDb);
-  sl.registerLazySingleton<MockLatency>(() => MockLatency());
+  final storage = LocalStorageService();
+  await storage.init();
+  sl.registerSingleton<LocalStorageService>(storage);
 
   // Auth - Local Data Source & Networking
   sl.registerLazySingleton<AuthLocalDataSource>(
@@ -73,9 +64,7 @@ Future<void> configureDependencies() async {
     () => DioClient(authInterceptor: sl<AuthInterceptor>()),
   );
   sl.registerLazySingleton<AuthRemoteDataSource>(
-    () => AppConfig.useRealBackend
-        ? DioAuthRemoteDataSource(sl<DioClient>())
-        : MockAuthRemoteDataSource(sl<MockDatabase>(), sl<MockLatency>()),
+    () => DioAuthRemoteDataSource(sl<DioClient>()),
   );
 
   // Auth - Repository & BLoCs
@@ -83,6 +72,7 @@ Future<void> configureDependencies() async {
     () => AuthRepositoryImpl(
       remote: sl<AuthRemoteDataSource>(),
       local: sl<AuthLocalDataSource>(),
+      storage: sl<LocalStorageService>(),
     ),
   );
   sl.registerSingleton<AuthBloc>(AuthBloc(sl<AuthRepository>()));
@@ -90,63 +80,62 @@ Future<void> configureDependencies() async {
 
   // Children - Data Sources, Repository & BLoCs
   sl.registerLazySingleton<ChildrenRemoteDataSource>(
-    () => AppConfig.useRealBackend
-        ? DioChildrenRemoteDataSource(sl<DioClient>())
-        : MockChildrenRemoteDataSource(sl<MockDatabase>(), sl<MockLatency>()),
+    () => DioChildrenRemoteDataSource(sl<DioClient>()),
   );
   sl.registerLazySingleton<ChildrenRepository>(
-    () => ChildrenRepositoryImpl(sl<ChildrenRemoteDataSource>()),
+    () => ChildrenRepositoryImpl(
+      sl<ChildrenRemoteDataSource>(),
+      sl<LocalStorageService>(),
+    ),
   );
   sl.registerSingleton<ChildrenBloc>(ChildrenBloc(sl<ChildrenRepository>()));
   sl.registerFactory(() => AddChildBloc(sl<ChildrenRepository>()));
 
   // Milestones
   sl.registerLazySingleton<MilestonesRemoteDataSource>(
-    () => AppConfig.useRealBackend
-        ? DioMilestonesRemoteDataSource(sl<DioClient>())
-        : MockMilestonesRemoteDataSource(sl<MockDatabase>(), sl<MockLatency>()),
+    () => DioMilestonesRemoteDataSource(sl<DioClient>()),
   );
   sl.registerLazySingleton<MilestonesRepository>(
-    () => MilestonesRepositoryImpl(sl<MilestonesRemoteDataSource>()),
+    () => MilestonesRepositoryImpl(
+      sl<MilestonesRemoteDataSource>(),
+      sl<LocalStorageService>(),
+    ),
   );
   sl.registerFactory(() => MilestonesBloc(sl<MilestonesRepository>()));
 
   // Observations
   sl.registerLazySingleton<ObservationsRemoteDataSource>(
-    () => AppConfig.useRealBackend
-        ? DioObservationsRemoteDataSource(sl<DioClient>())
-        : MockObservationsRemoteDataSource(sl<MockDatabase>(), sl<MockLatency>()),
+    () => DioObservationsRemoteDataSource(sl<DioClient>()),
   );
   sl.registerLazySingleton<ObservationsRepository>(
-    () => ObservationsRepositoryImpl(sl<ObservationsRemoteDataSource>()),
+    () => ObservationsRepositoryImpl(
+      sl<ObservationsRemoteDataSource>(),
+      sl<LocalStorageService>(),
+    ),
   );
   sl.registerFactory(() => ObservationsBloc(sl<ObservationsRepository>()));
 
-  // Calendar
-  sl.registerLazySingleton<CalendarRemoteDataSource>(
-    () => CalendarRemoteDataSourceImpl(sl<MockDatabase>(), sl<MockLatency>()),
+  // Calendar (Persistent Hive Local Storage)
+  sl.registerLazySingleton<CalendarLocalDataSource>(
+    () => CalendarLocalDataSourceImpl(sl<LocalStorageService>()),
   );
   sl.registerLazySingleton<CalendarRepository>(
-    () => CalendarRepositoryImpl(sl<CalendarRemoteDataSource>()),
+    () => CalendarRepositoryImpl(sl<CalendarLocalDataSource>()),
   );
   sl.registerLazySingleton(() => CalendarBloc(sl<CalendarRepository>()));
 
   // AI Assistant
   sl.registerLazySingleton(() => AiDioClient(baseUrl: AppConfig.aiBaseUrl));
   sl.registerLazySingleton(() => const EmergencyKeywordDetector());
-  sl.registerLazySingleton(
-    () => MockAiTriageEngine(sl<MockDatabase>(), sl<MockLatency>()),
-  );
   sl.registerLazySingleton<AiAssistantRemoteDataSource>(
-    () => AppConfig.useRealBackend
-        ? DioAiAssistantRemoteDataSource(sl<AiDioClient>())
-        : sl<MockAiTriageEngine>(),
+    () => DioAiAssistantRemoteDataSource(sl<AiDioClient>()),
   );
   sl.registerLazySingleton<AiAssistantRepository>(
     () => AiAssistantRepositoryImpl(
       sl<AiAssistantRemoteDataSource>(),
-      sl<MockDatabase>(),
+      sl<LocalStorageService>(),
       prefs: sl<SharedPreferences>(),
+      calendarRepository: sl<CalendarRepository>(),
       milestonesRepository: sl<MilestonesRepository>(),
       observationsRepository: sl<ObservationsRepository>(),
     ),

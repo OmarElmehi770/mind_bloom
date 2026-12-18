@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/config/app_config.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -56,13 +55,8 @@ class _LoginFormState extends State<_LoginForm> {
   }
 
   void _fillDemoAccount() {
-    if (AppConfig.useRealBackend) {
-      _emailController.text = 'nora.bennett@example.test';
-      _passwordController.text = 'Password123!';
-    } else {
-      _emailController.text = 'sara@mindbloom.app';
-      _passwordController.text = 'Bloom2026';
-    }
+    _emailController.text = 'nora.bennett@example.test';
+    _passwordController.text = 'Password123!';
     setState(() {});
   }
 
@@ -140,9 +134,7 @@ class _LoginFormState extends State<_LoginForm> {
                           const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: Text(
-                              AppConfig.useRealBackend
-                                  ? 'Tap to autofill demo account (Nora — Live API)'
-                                  : 'Tap to autofill demo account (Sara)',
+                              'Tap to autofill demo account (Nora)',
                               style: AppTypography.caption.copyWith(
                                 color: AppColors.primaryDark,
                                 fontWeight: FontWeight.w700,

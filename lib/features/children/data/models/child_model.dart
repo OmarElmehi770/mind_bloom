@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import '../../domain/entities/child.dart';
 
-/// Wire format for a child profile across both MockDatabase and the REST backend.
+/// Wire format for a child profile stored in Hive and synced with the REST backend.
 class ChildModel {
   const ChildModel({
     required this.id,

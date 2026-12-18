@@ -26,11 +26,25 @@ class AiAssistantBloc extends Bloc<AiAssistantEvent, AiAssistantState> {
   final EmergencyKeywordDetector detector;
   final Uuid uuid;
 
-  void _onInitialized(
+  Future<void> _onInitialized(
     AiChatInitialized event,
     Emitter<AiAssistantState> emit,
-  ) {
-    if (state.messages.isNotEmpty) return;
+  ) async {
+    if (state.activeChildId == event.context.childId && state.messages.isNotEmpty) {
+      return;
+    }
+
+    try {
+      final saved = await _repo.getHistory(event.context.childId);
+      if (saved.isNotEmpty) {
+        emit(state.copyWith(
+          status: AiAssistantStatus.ready,
+          activeChildId: event.context.childId,
+          messages: saved,
+        ));
+        return;
+      }
+    } catch (_) {}
 
     final initialGreeting = ChatMessage(
       id: 'msg_welcome',
@@ -42,6 +56,7 @@ class AiAssistantBloc extends Bloc<AiAssistantEvent, AiAssistantState> {
 
     emit(state.copyWith(
       status: AiAssistantStatus.ready,
+      activeChildId: event.context.childId,
       messages: [initialGreeting],
     ));
   }
@@ -72,6 +87,7 @@ class AiAssistantBloc extends Bloc<AiAssistantEvent, AiAssistantState> {
       );
 
       emit(state.copyWith(
+        activeChildId: event.context.childId,
         messages: [...state.messages, userMsg, emergencyMsg],
         emergencyTriggered: true,
         emergencyScenario: emergencyResult.scenario,
@@ -89,6 +105,7 @@ class AiAssistantBloc extends Bloc<AiAssistantEvent, AiAssistantState> {
     );
 
     emit(state.copyWith(
+      activeChildId: event.context.childId,
       messages: [...state.messages, userMsg],
       isTyping: true,
       status: AiAssistantStatus.busy,
@@ -105,6 +122,7 @@ class AiAssistantBloc extends Bloc<AiAssistantEvent, AiAssistantState> {
       emit(state.copyWith(
         isTyping: false,
         status: AiAssistantStatus.ready,
+        activeChildId: event.context.childId,
         messages: [...state.messages, aiResponse],
         emergencyTriggered: isBackendEmergency,
         emergencyScenario: isBackendEmergency
