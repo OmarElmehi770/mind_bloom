@@ -6,18 +6,18 @@ import '../../features/ai_assistant/data/datasources/dio_ai_assistant_remote_dat
 import '../../features/ai_assistant/data/repositories/ai_assistant_repository_impl.dart';
 import '../../features/ai_assistant/domain/repositories/ai_assistant_repository.dart';
 import '../../features/ai_assistant/domain/services/emergency_keyword_detector.dart';
-import '../../features/ai_assistant/presentation/bloc/ai_assistant_bloc.dart';
+import '../../features/ai_assistant/presentation/cubit/ai_assistant_cubit.dart';
 import '../../features/auth/data/datasources/auth_local_data_source.dart';
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/datasources/dio_auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
-import '../../features/auth/presentation/bloc/auth_bloc.dart';
-import '../../features/auth/presentation/bloc/auth_form_bloc.dart';
+import '../../features/auth/presentation/cubit/auth_cubit.dart';
+import '../../features/auth/presentation/cubit/auth_form_cubit.dart';
 import '../../features/calendar/data/datasources/calendar_local_data_source.dart';
 import '../../features/calendar/data/repositories/calendar_repository_impl.dart';
 import '../../features/calendar/domain/repositories/calendar_repository.dart';
-import '../../features/calendar/presentation/bloc/calendar_bloc.dart';
+import '../../features/calendar/presentation/cubit/calendar_cubit.dart';
 import '../../features/children/data/datasources/children_remote_data_source.dart';
 import '../../features/children/data/datasources/dio_children_remote_data_source.dart';
 import '../../features/children/data/datasources/dio_milestones_remote_data_source.dart';
@@ -30,10 +30,10 @@ import '../../features/children/data/repositories/observations_repository_impl.d
 import '../../features/children/domain/repositories/children_repository.dart';
 import '../../features/children/domain/repositories/milestones_repository.dart';
 import '../../features/children/domain/repositories/observations_repository.dart';
-import '../../features/children/presentation/bloc/add_child_bloc.dart';
-import '../../features/children/presentation/bloc/children_bloc.dart';
-import '../../features/children/presentation/bloc/milestones_bloc.dart';
-import '../../features/children/presentation/bloc/observations_bloc.dart';
+import '../../features/children/presentation/cubit/add_child_cubit.dart';
+import '../../features/children/presentation/cubit/children_cubit.dart';
+import '../../features/children/presentation/cubit/milestones_cubit.dart';
+import '../../features/children/presentation/cubit/observations_cubit.dart';
 import '../config/app_config.dart';
 import '../network/ai_dio_client.dart';
 import '../network/auth_interceptor.dart';
@@ -67,7 +67,7 @@ Future<void> configureDependencies() async {
     () => DioAuthRemoteDataSource(sl<DioClient>()),
   );
 
-  // Auth - Repository & BLoCs
+  // Auth - Repository & Cubits
   sl.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(
       remote: sl<AuthRemoteDataSource>(),
@@ -75,10 +75,10 @@ Future<void> configureDependencies() async {
       storage: sl<LocalStorageService>(),
     ),
   );
-  sl.registerSingleton<AuthBloc>(AuthBloc(sl<AuthRepository>()));
-  sl.registerFactory(() => AuthFormBloc(sl<AuthRepository>()));
+  sl.registerSingleton<AuthCubit>(AuthCubit(sl<AuthRepository>()));
+  sl.registerFactory(() => AuthFormCubit(sl<AuthRepository>()));
 
-  // Children - Data Sources, Repository & BLoCs
+  // Children - Data Sources, Repository & Cubits
   sl.registerLazySingleton<ChildrenRemoteDataSource>(
     () => DioChildrenRemoteDataSource(sl<DioClient>()),
   );
@@ -88,8 +88,8 @@ Future<void> configureDependencies() async {
       sl<LocalStorageService>(),
     ),
   );
-  sl.registerSingleton<ChildrenBloc>(ChildrenBloc(sl<ChildrenRepository>()));
-  sl.registerFactory(() => AddChildBloc(sl<ChildrenRepository>()));
+  sl.registerSingleton<ChildrenCubit>(ChildrenCubit(sl<ChildrenRepository>()));
+  sl.registerFactory(() => AddChildCubit(sl<ChildrenRepository>()));
 
   // Milestones
   sl.registerLazySingleton<MilestonesRemoteDataSource>(
@@ -101,7 +101,7 @@ Future<void> configureDependencies() async {
       sl<LocalStorageService>(),
     ),
   );
-  sl.registerFactory(() => MilestonesBloc(sl<MilestonesRepository>()));
+  sl.registerFactory(() => MilestonesCubit(sl<MilestonesRepository>()));
 
   // Observations
   sl.registerLazySingleton<ObservationsRemoteDataSource>(
@@ -113,7 +113,7 @@ Future<void> configureDependencies() async {
       sl<LocalStorageService>(),
     ),
   );
-  sl.registerFactory(() => ObservationsBloc(sl<ObservationsRepository>()));
+  sl.registerFactory(() => ObservationsCubit(sl<ObservationsRepository>()));
 
   // Calendar (Persistent Hive Local Storage)
   sl.registerLazySingleton<CalendarLocalDataSource>(
@@ -122,7 +122,7 @@ Future<void> configureDependencies() async {
   sl.registerLazySingleton<CalendarRepository>(
     () => CalendarRepositoryImpl(sl<CalendarLocalDataSource>()),
   );
-  sl.registerLazySingleton(() => CalendarBloc(sl<CalendarRepository>()));
+  sl.registerLazySingleton(() => CalendarCubit(sl<CalendarRepository>()));
 
   // AI Assistant
   sl.registerLazySingleton(() => AiDioClient(baseUrl: AppConfig.aiBaseUrl));
@@ -141,7 +141,7 @@ Future<void> configureDependencies() async {
     ),
   );
   sl.registerLazySingleton(
-    () => AiAssistantBloc(
+    () => AiAssistantCubit(
       repository: sl<AiAssistantRepository>(),
       detector: sl<EmergencyKeywordDetector>(),
     ),

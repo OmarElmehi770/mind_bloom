@@ -6,13 +6,11 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/utils/app_types.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/mb_button.dart';
 import '../../../../core/widgets/mb_text_field.dart';
-import '../bloc/auth_form_bloc.dart';
-import '../bloc/auth_form_event.dart';
-import '../bloc/auth_form_state.dart';
+import '../cubit/auth_form_cubit.dart';
+import '../cubit/auth_form_state.dart';
 
 class ForgotPasswordScreen extends StatelessWidget {
   const ForgotPasswordScreen({super.key});
@@ -20,7 +18,7 @@ class ForgotPasswordScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<AuthFormBloc>(),
+      create: (_) => sl<AuthFormCubit>(),
       child: const _ForgotPasswordForm(),
     );
   }
@@ -45,7 +43,7 @@ class _ForgotPasswordFormState extends State<_ForgotPasswordForm> {
 
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
-      context.read<AuthFormBloc>().add(ForgotPasswordSubmitted(_emailController.text));
+      context.read<AuthFormCubit>().sendPasswordReset(_emailController.text);
     }
   }
 
@@ -59,9 +57,9 @@ class _ForgotPasswordFormState extends State<_ForgotPasswordForm> {
           onPressed: () => context.pop(),
         ),
       ),
-      body: BlocBuilder<AuthFormBloc, AuthFormState>(
+      body: BlocBuilder<AuthFormCubit, AuthFormState>(
         builder: (context, state) {
-          final isSuccess = state.status == SubmitStatus.success;
+          final isSuccess = state is AuthFormSuccess;
 
           return SafeArea(
             child: SingleChildScrollView(
@@ -113,7 +111,7 @@ class _ForgotPasswordFormState extends State<_ForgotPasswordForm> {
                           ),
                           const SizedBox(height: AppSpacing.xl),
 
-                          if (state.errorMessage != null) ...[
+                          if (state is AuthFormError) ...[
                             Container(
                               padding: const EdgeInsets.all(AppSpacing.md),
                               decoration: BoxDecoration(
@@ -121,7 +119,7 @@ class _ForgotPasswordFormState extends State<_ForgotPasswordForm> {
                                 borderRadius: BorderRadius.circular(AppRadii.chip),
                               ),
                               child: Text(
-                                state.errorMessage!,
+                                state.message,
                                 style: AppTypography.caption.copyWith(color: AppColors.error),
                               ),
                             ),
@@ -143,7 +141,7 @@ class _ForgotPasswordFormState extends State<_ForgotPasswordForm> {
 
                           MbButton(
                             label: 'Send Reset Link',
-                            isLoading: state.status.isSubmitting,
+                            isLoading: state is AuthFormLoading,
                             onPressed: _submit,
                           ),
                         ],

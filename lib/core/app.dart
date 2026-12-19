@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../features/ai_assistant/presentation/bloc/ai_assistant_bloc.dart';
-import '../features/auth/presentation/bloc/auth_bloc.dart';
-import '../features/calendar/presentation/bloc/calendar_bloc.dart';
-import '../features/calendar/presentation/bloc/calendar_bloc_event.dart';
-import '../features/children/presentation/bloc/children_bloc.dart';
+import '../features/ai_assistant/presentation/cubit/ai_assistant_cubit.dart';
+import '../features/auth/presentation/cubit/auth_cubit.dart';
+import '../features/calendar/presentation/cubit/calendar_cubit.dart';
+import '../features/children/presentation/cubit/children_cubit.dart';
 import 'di/injection.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
@@ -31,12 +30,12 @@ class _MindBloomAppState extends State<MindBloomApp> {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider<AuthBloc>.value(value: sl<AuthBloc>()),
-        BlocProvider<ChildrenBloc>.value(value: sl<ChildrenBloc>()),
-        BlocProvider<CalendarBloc>.value(
-          value: sl<CalendarBloc>()..add(const CalendarEventsLoaded()),
+        BlocProvider<AuthCubit>.value(value: sl<AuthCubit>()),
+        BlocProvider<ChildrenCubit>.value(value: sl<ChildrenCubit>()),
+        BlocProvider<CalendarCubit>.value(
+          value: sl<CalendarCubit>()..loadEvents(),
         ),
-        BlocProvider<AiAssistantBloc>.value(value: sl<AiAssistantBloc>()),
+        BlocProvider<AiAssistantCubit>.value(value: sl<AiAssistantCubit>()),
       ],
       child: MaterialApp.router(
         title: 'MindBloom',

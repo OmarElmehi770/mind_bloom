@@ -11,10 +11,10 @@ import '../../../../core/widgets/mb_states.dart';
 import '../../../../core/widgets/mb_text_field.dart';
 import '../../domain/entities/child.dart';
 import '../../domain/entities/observation.dart';
-import '../bloc/children_bloc.dart';
-import '../bloc/observations_bloc.dart';
-import '../bloc/observations_event.dart';
-import '../bloc/observations_state.dart';
+import '../cubit/children_cubit.dart';
+import '../cubit/children_state.dart';
+import '../cubit/observations_cubit.dart';
+import '../cubit/observations_state.dart';
 
 const _kObservationCategories = [
   'Behavioral',
@@ -34,7 +34,7 @@ class ObservationsDiaryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<ObservationsBloc>()..add(ObservationsLoadRequested(childId)),
+      create: (_) => sl<ObservationsCubit>()..loadObservations(childId),
       child: _ObservationsView(childId: childId),
     );
   }
@@ -47,8 +47,11 @@ class _ObservationsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final childrenState = context.watch<ChildrenBloc>().state;
-    final child = childrenState.children.cast<Child?>().firstWhere(
+    final childrenState = context.watch<ChildrenCubit>().state;
+    final children = childrenState is ChildrenSuccess
+        ? childrenState.children
+        : const <Child>[];
+    final child = children.cast<Child?>().firstWhere(
           (c) => c?.id == childId,
           orElse: () => null,
         );
@@ -66,33 +69,34 @@ class _ObservationsView extends StatelessWidget {
         label: const Text('Add Observation'),
         onPressed: () => _openObservationSheet(context),
       ),
-      body: BlocConsumer<ObservationsBloc, ObservationsState>(
+      body: BlocConsumer<ObservationsCubit, ObservationsState>(
         listener: (context, state) {
-          if (state.errorMessage != null) {
+          if (state is ObservationsSuccess && state.errorMessage != null) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(state.errorMessage!)),
             );
           }
         },
         builder: (context, state) {
-          if (state.status == ObservationsStatus.loading && state.observations.isEmpty) {
+          if (state is ObservationsInitial || state is ObservationsLoading) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (state.status == ObservationsStatus.failure && state.observations.isEmpty) {
+          if (state is ObservationsError) {
             return Center(
               child: MbEmptyState(
                 icon: Icons.error_outline_rounded,
                 title: 'Unable to Load Diary',
-                message: state.errorMessage ?? 'Please check your connection.',
+                message: state.message,
                 actionLabel: 'Retry',
                 onAction: () =>
-                    context.read<ObservationsBloc>().add(ObservationsLoadRequested(childId)),
+                    context.read<ObservationsCubit>().loadObservations(childId),
               ),
             );
           }
 
-          final observations = state.filteredObservations;
+          final successState = state as ObservationsSuccess;
+          final observations = successState.filteredObservations;
 
           return CustomScrollView(
             slivers: [
@@ -105,10 +109,10 @@ class _ObservationsView extends StatelessWidget {
                     children: [
                       MbChoiceChip(
                         label: 'All',
-                        selected: state.selectedCategory == 'All',
+                        selected: successState.selectedCategory == 'All',
                         onSelected: (_) => context
-                            .read<ObservationsBloc>()
-                            .add(const ObservationsCategoryFiltered('All')),
+                            .read<ObservationsCubit>()
+                            .filterByCategory('All'),
                       ),
                       const SizedBox(width: AppSpacing.xs),
                       ..._kObservationCategories.map((cat) {
@@ -116,10 +120,10 @@ class _ObservationsView extends StatelessWidget {
                           padding: const EdgeInsets.only(right: AppSpacing.xs),
                           child: MbChoiceChip(
                             label: cat,
-                            selected: state.selectedCategory == cat,
+                            selected: successState.selectedCategory == cat,
                             onSelected: (_) => context
-                                .read<ObservationsBloc>()
-                                .add(ObservationsCategoryFiltered(cat)),
+                                .read<ObservationsCubit>()
+                                .filterByCategory(cat),
                           ),
                         );
                       }),
@@ -240,17 +244,17 @@ class _ObservationsView extends StatelessWidget {
                         final note = noteController.text.trim();
                         if (note.isEmpty) return;
 
-                        final bloc = context.read<ObservationsBloc>();
+                        final cubit = context.read<ObservationsCubit>();
                         if (existing == null) {
-                          bloc.add(ObservationAdded(
+                          cubit.addObservation(
                             childId: childId,
                             category: selectedCat,
                             note: note,
-                          ));
+                          );
                         } else {
-                          bloc.add(ObservationUpdated(
+                          cubit.updateObservation(
                             existing.copyWith(category: selectedCat, note: note),
-                          ));
+                          );
                         }
                         Navigator.of(sheetCtx).pop();
                       },
@@ -281,7 +285,7 @@ class _ObservationsView extends StatelessWidget {
               style: FilledButton.styleFrom(backgroundColor: AppColors.error500),
               onPressed: () {
                 Navigator.of(dialogCtx).pop();
-                context.read<ObservationsBloc>().add(ObservationDeleted(observation.id));
+                context.read<ObservationsCubit>().deleteObservation(observation.id);
               },
               child: const Text('Delete'),
             ),

@@ -7,18 +7,13 @@ import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/utils/app_types.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/mb_button.dart';
 import '../../../../core/widgets/mb_text_field.dart';
-import '../../../children/presentation/bloc/children_bloc.dart';
-import '../../../children/presentation/bloc/children_event.dart';
-import '../../../children/presentation/bloc/children_state.dart';
-import '../bloc/auth_bloc.dart';
-import '../bloc/auth_event.dart';
-import '../bloc/auth_form_bloc.dart';
-import '../bloc/auth_form_event.dart';
-import '../bloc/auth_form_state.dart';
+import '../../../children/presentation/cubit/children_cubit.dart';
+import '../cubit/auth_cubit.dart';
+import '../cubit/auth_form_cubit.dart';
+import '../cubit/auth_form_state.dart';
 
 class RegisterScreen extends StatelessWidget {
   const RegisterScreen({super.key});
@@ -26,7 +21,7 @@ class RegisterScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<AuthFormBloc>(),
+      create: (_) => sl<AuthFormCubit>(),
       child: const _RegisterForm(),
     );
   }
@@ -57,11 +52,11 @@ class _RegisterFormState extends State<_RegisterForm> {
 
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
-      context.read<AuthFormBloc>().add(RegisterSubmitted(
+      context.read<AuthFormCubit>().register(
             fullName: _nameController.text,
             email: _emailController.text,
             password: _passwordController.text,
-          ));
+          );
     }
   }
 
@@ -75,16 +70,11 @@ class _RegisterFormState extends State<_RegisterForm> {
           onPressed: () => context.pop(),
         ),
       ),
-      body: BlocConsumer<AuthFormBloc, AuthFormState>(
+      body: BlocConsumer<AuthFormCubit, AuthFormState>(
         listener: (context, state) async {
-          if (state.status == SubmitStatus.success && state.user != null) {
-            context.read<AuthBloc>().add(AuthAuthenticated(state.user!));
-            final childrenBloc = context.read<ChildrenBloc>();
-            final childrenDone = childrenBloc.stream.firstWhere(
-              (s) => s.status == ChildrenStatus.loaded || s.status == ChildrenStatus.failure,
-            );
-            childrenBloc.add(ChildrenLoadRequested(state.user!.id));
-            await childrenDone;
+          if (state is AuthFormSuccess && state.user != null) {
+            context.read<AuthCubit>().setAuthenticated(state.user!);
+            await context.read<ChildrenCubit>().loadChildren(state.user!.id);
             if (!context.mounted) return;
             // Immediate access: seamlessly prompt to add first child
             context.go(AppRoutes.addChildOnboarding);
@@ -108,7 +98,7 @@ class _RegisterFormState extends State<_RegisterForm> {
                     ),
                     const SizedBox(height: AppSpacing.xl),
 
-                    if (state.errorMessage != null) ...[
+                    if (state is AuthFormError) ...[
                       Container(
                         padding: const EdgeInsets.all(AppSpacing.md),
                         decoration: BoxDecoration(
@@ -121,7 +111,7 @@ class _RegisterFormState extends State<_RegisterForm> {
                             const SizedBox(width: AppSpacing.sm),
                             Expanded(
                               child: Text(
-                                state.errorMessage!,
+                                state.message,
                                 style: AppTypography.caption.copyWith(
                                   color: AppColors.error,
                                   fontWeight: FontWeight.w600,
@@ -185,7 +175,7 @@ class _RegisterFormState extends State<_RegisterForm> {
 
                     MbButton(
                       label: 'Create Account & Continue',
-                      isLoading: state.status.isSubmitting,
+                      isLoading: state is AuthFormLoading,
                       onPressed: _submit,
                     ),
                     const SizedBox(height: AppSpacing.md),

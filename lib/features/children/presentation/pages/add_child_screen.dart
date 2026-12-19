@@ -10,19 +10,17 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/age_calculator.dart';
-import '../../../../core/utils/app_types.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/mb_avatar.dart';
 import '../../../../core/widgets/mb_button.dart';
 import '../../../../core/widgets/mb_choice_chip.dart';
 import '../../../../core/widgets/mb_text_field.dart';
-import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/cubit/auth_cubit.dart';
+import '../../../auth/presentation/cubit/auth_state.dart';
 import '../../domain/entities/child.dart';
-import '../bloc/add_child_bloc.dart';
-import '../bloc/add_child_event.dart';
-import '../bloc/add_child_state.dart';
-import '../bloc/children_bloc.dart';
-import '../bloc/children_event.dart';
+import '../cubit/add_child_cubit.dart';
+import '../cubit/add_child_state.dart';
+import '../cubit/children_cubit.dart';
 
 class AddChildScreen extends StatelessWidget {
   const AddChildScreen({super.key, this.isFirstChild = true});
@@ -32,7 +30,7 @@ class AddChildScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<AddChildBloc>(),
+      create: (_) => sl<AddChildCubit>(),
       child: _AddChildForm(isFirstChild: isFirstChild),
     );
   }
@@ -69,7 +67,7 @@ class _AddChildFormState extends State<_AddChildForm> {
       if (image != null) {
         final bytes = await image.readAsBytes();
         if (mounted) {
-          context.read<AddChildBloc>().add(AddChildPhotoChanged(bytes));
+          context.read<AddChildCubit>().setPhoto(bytes);
         }
       }
     } catch (_) {
@@ -101,17 +99,18 @@ class _AddChildFormState extends State<_AddChildForm> {
     );
 
     if (picked != null && mounted) {
-      context.read<AddChildBloc>().add(AddChildDobChanged(picked));
+      context.read<AddChildCubit>().setDateOfBirth(picked);
     }
   }
 
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
-      final parentId = context.read<AuthBloc>().state.user?.id ?? 'u_demo_sara';
-      context.read<AddChildBloc>().add(AddChildSubmitted(
+      final authState = context.read<AuthCubit>().state;
+      final parentId = authState is AuthSuccess ? authState.user.id : 'u_demo_sara';
+      context.read<AddChildCubit>().submit(
             parentId: parentId,
             name: _nameController.text,
-          ));
+          );
     }
   }
 
@@ -128,10 +127,10 @@ class _AddChildFormState extends State<_AddChildForm> {
               ),
         title: Text(widget.isFirstChild ? 'Welcome to MindBloom' : 'Add Child Profile'),
       ),
-      body: BlocConsumer<AddChildBloc, AddChildState>(
+      body: BlocConsumer<AddChildCubit, AddChildState>(
         listener: (context, state) {
-          if (state.status == SubmitStatus.success && state.createdChild != null) {
-            context.read<ChildrenBloc>().add(ChildAdded(state.createdChild!));
+          if (state is AddChildSuccess) {
+            context.read<ChildrenCubit>().addChildToList(state.child);
             if (widget.isFirstChild) {
               context.go(AppRoutes.home);
             } else {
@@ -140,12 +139,13 @@ class _AddChildFormState extends State<_AddChildForm> {
           }
         },
         builder: (context, state) {
-          final dobLabel = state.dateOfBirth == null
+          final cubit = context.read<AddChildCubit>();
+          final dobLabel = cubit.dateOfBirth == null
               ? 'Select date of birth'
-              : DateFormat('MMMM d, yyyy').format(state.dateOfBirth!);
+              : DateFormat('MMMM d, yyyy').format(cubit.dateOfBirth!);
 
-          final ageDescription = state.dateOfBirth != null
-              ? '${AgeCalculator.describe(state.dateOfBirth!)} (${AgeCalculator.bandFor(state.dateOfBirth!).label})'
+          final ageDescription = cubit.dateOfBirth != null
+              ? '${AgeCalculator.describe(cubit.dateOfBirth!)} (${AgeCalculator.bandFor(cubit.dateOfBirth!).label})'
               : null;
 
           return SafeArea(
@@ -180,7 +180,7 @@ class _AddChildFormState extends State<_AddChildForm> {
                                   initial: _nameController.text.trim().isEmpty
                                       ? '?'
                                       : _nameController.text.trim().characters.first.toUpperCase(),
-                                  photoBytes: state.photoBytes,
+                                  photoBytes: cubit.photoBytes,
                                   size: 96,
                                   colorIndex: 0,
                                 ),
@@ -206,7 +206,7 @@ class _AddChildFormState extends State<_AddChildForm> {
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           Text(
-                            state.photoBytes != null ? 'Change photo' : 'Add photo (optional)',
+                            cubit.photoBytes != null ? 'Change photo' : 'Add photo (optional)',
                             style: AppTypography.caption.copyWith(color: AppColors.primaryDark),
                           ),
                         ],
@@ -214,7 +214,7 @@ class _AddChildFormState extends State<_AddChildForm> {
                     ),
                     const SizedBox(height: AppSpacing.xl),
 
-                    if (state.errorMessage != null) ...[
+                    if (state is AddChildError) ...[
                       Container(
                         padding: const EdgeInsets.all(AppSpacing.md),
                         decoration: BoxDecoration(
@@ -222,7 +222,7 @@ class _AddChildFormState extends State<_AddChildForm> {
                           borderRadius: BorderRadius.circular(AppRadii.chip),
                         ),
                         child: Text(
-                          state.errorMessage!,
+                          state.message,
                           style: AppTypography.caption.copyWith(color: AppColors.error),
                         ),
                       ),
@@ -246,7 +246,7 @@ class _AddChildFormState extends State<_AddChildForm> {
                     const SizedBox(height: AppSpacing.sm),
                     InkWell(
                       borderRadius: BorderRadius.circular(AppRadii.input),
-                      onTap: () => _pickDob(state.dateOfBirth),
+                      onTap: () => _pickDob(cubit.dateOfBirth),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.lg,
@@ -272,7 +272,7 @@ class _AddChildFormState extends State<_AddChildForm> {
                                   Text(
                                     dobLabel,
                                     style: AppTypography.bodyLarge.copyWith(
-                                      color: state.dateOfBirth == null
+                                      color: cubit.dateOfBirth == null
                                           ? AppColors.textSecondary
                                           : AppColors.textPrimary,
                                     ),
@@ -314,9 +314,9 @@ class _AddChildFormState extends State<_AddChildForm> {
                           child: MbChoiceChip(
                             label: 'Boy',
                             icon: Icons.male_rounded,
-                            selected: state.sex == BiologicalSex.male,
+                            selected: cubit.sex == BiologicalSex.male,
                             onSelected: (_) =>
-                                context.read<AddChildBloc>().add(const AddChildSexChanged(BiologicalSex.male)),
+                                context.read<AddChildCubit>().setSex(BiologicalSex.male),
                           ),
                         ),
                         const SizedBox(width: AppSpacing.md),
@@ -324,9 +324,9 @@ class _AddChildFormState extends State<_AddChildForm> {
                           child: MbChoiceChip(
                             label: 'Girl',
                             icon: Icons.female_rounded,
-                            selected: state.sex == BiologicalSex.female,
+                            selected: cubit.sex == BiologicalSex.female,
                             onSelected: (_) =>
-                                context.read<AddChildBloc>().add(const AddChildSexChanged(BiologicalSex.female)),
+                                context.read<AddChildCubit>().setSex(BiologicalSex.female),
                           ),
                         ),
                       ],
@@ -335,7 +335,7 @@ class _AddChildFormState extends State<_AddChildForm> {
 
                     MbButton(
                       label: widget.isFirstChild ? 'Complete & Start Exploring' : 'Save Profile',
-                      isLoading: state.status.isSubmitting,
+                      isLoading: state is AddChildLoading,
                       onPressed: _submit,
                     ),
                     const SizedBox(height: AppSpacing.xl),

@@ -1,11 +1,9 @@
 import 'dart:typed_data';
 
-import 'package:equatable/equatable.dart';
-
 import '../entities/child.dart';
 
 /// Input for creating a child profile.
-class NewChild extends Equatable {
+class NewChild {
   const NewChild({
     required this.parentId,
     required this.name,
@@ -19,9 +17,6 @@ class NewChild extends Equatable {
   final DateTime? dateOfBirth;
   final BiologicalSex? sex;
   final Uint8List? photoBytes;
-
-  @override
-  List<Object?> get props => [parentId, name, dateOfBirth, sex, photoBytes];
 }
 
 abstract interface class ChildrenRepository {

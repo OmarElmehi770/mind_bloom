@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/auth/presentation/bloc/auth_bloc.dart';
-import '../../features/auth/presentation/bloc/auth_event.dart';
-import '../../features/auth/presentation/bloc/auth_state.dart';
-import '../../features/children/presentation/bloc/children_bloc.dart';
-import '../../features/children/presentation/bloc/children_event.dart';
-import '../../features/children/presentation/bloc/children_state.dart';
+import '../../features/auth/presentation/cubit/auth_cubit.dart';
+import '../../features/auth/presentation/cubit/auth_state.dart';
+import '../../features/children/presentation/cubit/children_cubit.dart';
+import '../../features/children/presentation/cubit/children_state.dart';
 import '../../features/children/presentation/widgets/child_switcher_sheet.dart';
 import '../router/routes.dart';
 import '../theme/app_colors.dart';
@@ -28,7 +26,8 @@ class MainShell extends StatelessWidget {
   }
 
   void _showProfileMenu(BuildContext context) {
-    final user = context.read<AuthBloc>().state.user;
+    final authState = context.read<AuthCubit>().state;
+    final user = authState is AuthSuccess ? authState.user : null;
 
     showModalBottomSheet(
       context: context,
@@ -88,15 +87,11 @@ class MainShell extends StatelessWidget {
                 title: const Text('Log Out', style: TextStyle(color: AppColors.error)),
                 onTap: () async {
                   Navigator.of(sheetContext).pop();
-                  final authBloc = context.read<AuthBloc>();
-                  final childrenBloc = context.read<ChildrenBloc>();
-                  final done = authBloc.stream.firstWhere(
-                    (s) => s.status == AuthStatus.unauthenticated,
-                  );
-                  authBloc.add(const AuthLogoutRequested());
-                  await done;
+                  final authCubit = context.read<AuthCubit>();
+                  final childrenCubit = context.read<ChildrenCubit>();
+                  await authCubit.logout();
                   if (context.mounted) {
-                    childrenBloc.add(const ChildrenCleared());
+                    childrenCubit.clear();
                     context.go(AppRoutes.welcome);
                   }
                 },
@@ -110,9 +105,10 @@ class MainShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ChildrenBloc, ChildrenState>(
+    return BlocBuilder<ChildrenCubit, ChildrenState>(
       builder: (context, childrenState) {
-        final activeChild = childrenState.activeChild;
+        final activeChild =
+            childrenState is ChildrenSuccess ? childrenState.activeChild : null;
 
         return PopScope(
           canPop: navigationShell.currentIndex == 0,

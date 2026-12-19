@@ -22,16 +22,6 @@ enum CalendarEntryType {
   final String label;
 }
 
-/// Lifecycle of a one-shot form submission.
-enum SubmitStatus {
-  idle,
-  submitting,
-  success,
-  failure;
-
-  bool get isSubmitting => this == SubmitStatus.submitting;
-}
-
 /// Formats thrown exceptions into a clean user-facing message.
 String cleanErrorMessage(Object error) {
   final raw = error.toString().trim();

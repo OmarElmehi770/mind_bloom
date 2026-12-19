@@ -9,14 +9,13 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/mb_avatar.dart';
 import '../../../../core/widgets/mb_badges.dart';
 import '../../../../core/widgets/mb_card.dart';
-import '../../../calendar/presentation/bloc/calendar_bloc.dart';
-import '../../../calendar/presentation/bloc/calendar_bloc_event.dart';
+import '../../../calendar/presentation/cubit/calendar_cubit.dart';
 import '../../../children/domain/entities/child.dart';
-import '../../../children/presentation/bloc/children_bloc.dart';
+import '../../../children/presentation/cubit/children_cubit.dart';
+import '../../../children/presentation/cubit/children_state.dart';
 import '../../domain/entities/ai_chat_entities.dart';
-import '../bloc/ai_assistant_bloc.dart';
-import '../bloc/ai_assistant_event.dart';
-import '../bloc/ai_assistant_state.dart';
+import '../cubit/ai_assistant_cubit.dart';
+import '../cubit/ai_assistant_state.dart';
 
 class AiAssistantScreen extends StatefulWidget {
   const AiAssistantScreen({super.key});
@@ -56,9 +55,11 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
   }
 
   void _initIfReady() {
-    final activeChild = context.read<ChildrenBloc>().state.activeChild;
+    final childrenState = context.read<ChildrenCubit>().state;
+    final activeChild =
+        childrenState is ChildrenSuccess ? childrenState.activeChild : null;
     if (activeChild != null) {
-      context.read<AiAssistantBloc>().add(AiChatInitialized(_buildChildContext(activeChild)));
+      context.read<AiAssistantCubit>().initChat(_buildChildContext(activeChild));
     }
   }
 
@@ -76,13 +77,15 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
 
   void _sendCurrentMessage(String text) {
     if (text.trim().isEmpty) return;
-    final activeChild = context.read<ChildrenBloc>().state.activeChild;
+    final childrenState = context.read<ChildrenCubit>().state;
+    final activeChild =
+        childrenState is ChildrenSuccess ? childrenState.activeChild : null;
     if (activeChild == null) return;
 
-    context.read<AiAssistantBloc>().add(AiMessageSent(
+    context.read<AiAssistantCubit>().sendMessage(
           text: text,
           context: _buildChildContext(activeChild),
-        ));
+        );
 
     _textController.clear();
     _scrollToBottom();
@@ -97,11 +100,22 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<AiAssistantBloc, AiAssistantState>(
+    return BlocConsumer<AiAssistantCubit, AiAssistantState>(
       listener: (context, state) {
+        if (state is AiAssistantError) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.message),
+              backgroundColor: AppColors.error,
+            ),
+          );
+          return;
+        }
+        if (state is! AiAssistantSuccess) return;
+
         if (state.emergencyTriggered) {
           final extra = state.emergencyInfo ?? state.emergencyScenario;
-          context.read<AiAssistantBloc>().add(const AiEmergencyCleared());
+          context.read<AiAssistantCubit>().clearEmergency();
           context.push(AppRoutes.emergency, extra: extra);
         } else if (state.errorMessage != null) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -110,7 +124,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               backgroundColor: AppColors.error,
             ),
           );
-          context.read<AiAssistantBloc>().add(const AiErrorCleared());
+          context.read<AiAssistantCubit>().clearError();
         } else if (state.isTyping) {
           _scrollToBottom();
         }
@@ -122,7 +136,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               (latest.monitoringTasks.isNotEmpty ||
                   latest.monitoringPlan != null)) {
             try {
-              context.read<CalendarBloc>().add(const CalendarEventsLoaded());
+              context.read<CalendarCubit>().loadEvents();
             } catch (_) {}
           }
           _scrollToBottom();
@@ -131,13 +145,18 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
         }
       },
       builder: (context, state) {
-        final activeChild = context.watch<ChildrenBloc>().state.activeChild;
-        if (activeChild != null && activeChild.id != state.activeChildId) {
+        final childrenState = context.watch<ChildrenCubit>().state;
+        final activeChild =
+            childrenState is ChildrenSuccess ? childrenState.activeChild : null;
+        if (activeChild != null &&
+            (state is AiAssistantInitial ||
+                (state is AiAssistantSuccess &&
+                    activeChild.id != state.activeChildId))) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) {
-              context.read<AiAssistantBloc>().add(
-                    AiChatInitialized(_buildChildContext(activeChild)),
-                  );
+              context
+                  .read<AiAssistantCubit>()
+                  .initChat(_buildChildContext(activeChild));
             }
           });
         }
@@ -192,8 +211,8 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                 onPressed: activeChild == null
                     ? null
                     : () => context
-                        .read<AiAssistantBloc>()
-                        .add(AiChatReset(_buildChildContext(activeChild))),
+                        .read<AiAssistantCubit>()
+                        .resetChat(_buildChildContext(activeChild)),
               ),
               const SizedBox(width: AppSpacing.xs),
             ],
@@ -268,26 +287,44 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
 
                 // Messages Feed
                 Expanded(
-                  child: ListView.builder(
-                    controller: _scrollController,
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.md,
-                      AppSpacing.sm,
-                      AppSpacing.md,
-                      AppSpacing.md,
-                    ),
-                    itemCount: state.messages.length + (state.isTyping ? 1 : 0),
-                    itemBuilder: (context, index) {
-                      if (index == state.messages.length && state.isTyping) {
-                        return const _TypingIndicatorBubble();
-                      }
-                      final msg = state.messages[index];
-                      return _ChatMessageItem(
-                        message: msg,
-                        onFollowUpTap: _sendCurrentMessage,
-                      );
-                    },
-                  ),
+                  child: state is AiAssistantLoading
+                      ? const Center(child: CircularProgressIndicator())
+                      : state is AiAssistantError
+                          ? Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(AppSpacing.lg),
+                                child: Text(
+                                  state.message,
+                                  textAlign: TextAlign.center,
+                                  style: AppTypography.bodyMedium
+                                      .copyWith(color: AppColors.error),
+                                ),
+                              ),
+                            )
+                          : state is AiAssistantSuccess
+                              ? ListView.builder(
+                                  controller: _scrollController,
+                                  padding: const EdgeInsets.fromLTRB(
+                                    AppSpacing.md,
+                                    AppSpacing.sm,
+                                    AppSpacing.md,
+                                    AppSpacing.md,
+                                  ),
+                                  itemCount: state.messages.length +
+                                      (state.isTyping ? 1 : 0),
+                                  itemBuilder: (context, index) {
+                                    if (index == state.messages.length &&
+                                        state.isTyping) {
+                                      return const _TypingIndicatorBubble();
+                                    }
+                                    final msg = state.messages[index];
+                                    return _ChatMessageItem(
+                                      message: msg,
+                                      onFollowUpTap: _sendCurrentMessage,
+                                    );
+                                  },
+                                )
+                              : const SizedBox.shrink(),
                 ),
 
                 // Chat Input Bar

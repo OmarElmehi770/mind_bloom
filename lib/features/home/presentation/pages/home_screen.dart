@@ -12,19 +12,20 @@ import '../../../../core/widgets/ai_disclaimer_banner.dart';
 import '../../../../core/widgets/mb_badges.dart';
 import '../../../../core/widgets/mb_card.dart';
 import '../../../../core/widgets/mb_states.dart';
-import '../../../auth/presentation/bloc/auth_bloc.dart';
-import '../../../calendar/presentation/bloc/calendar_bloc.dart';
-import '../../../calendar/presentation/bloc/calendar_bloc_event.dart';
-import '../../../calendar/presentation/bloc/calendar_state.dart';
+import '../../../auth/presentation/cubit/auth_cubit.dart';
+import '../../../auth/presentation/cubit/auth_state.dart';
+import '../../../calendar/domain/entities/calendar_event.dart';
+import '../../../calendar/presentation/cubit/calendar_cubit.dart';
+import '../../../calendar/presentation/cubit/calendar_state.dart';
 import '../../../children/domain/entities/child.dart';
-import '../../../children/presentation/bloc/children_bloc.dart';
-import '../../../children/presentation/bloc/children_state.dart';
-import '../../../children/presentation/bloc/milestones_bloc.dart';
-import '../../../children/presentation/bloc/milestones_event.dart';
-import '../../../children/presentation/bloc/milestones_state.dart';
-import '../../../children/presentation/bloc/observations_bloc.dart';
-import '../../../children/presentation/bloc/observations_event.dart';
-import '../../../children/presentation/bloc/observations_state.dart';
+import '../../../children/domain/entities/milestone.dart';
+import '../../../children/domain/entities/observation.dart';
+import '../../../children/presentation/cubit/children_cubit.dart';
+import '../../../children/presentation/cubit/children_state.dart';
+import '../../../children/presentation/cubit/milestones_cubit.dart';
+import '../../../children/presentation/cubit/milestones_state.dart';
+import '../../../children/presentation/cubit/observations_cubit.dart';
+import '../../../children/presentation/cubit/observations_state.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -33,8 +34,8 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => sl<MilestonesBloc>()),
-        BlocProvider(create: (_) => sl<ObservationsBloc>()),
+        BlocProvider(create: (_) => sl<MilestonesCubit>()),
+        BlocProvider(create: (_) => sl<ObservationsCubit>()),
       ],
       child: const _HomeView(),
     );
@@ -55,19 +56,22 @@ class _HomeViewState extends State<_HomeView> {
     if (activeChild == null) return;
     if (activeChild.id != _lastLoadedChildId) {
       _lastLoadedChildId = activeChild.id;
-      context.read<MilestonesBloc>().add(MilestonesLoadRequested(activeChild.id));
-      context.read<ObservationsBloc>().add(ObservationsLoadRequested(activeChild.id));
+      context.read<MilestonesCubit>().loadMilestones(activeChild.id);
+      context.read<ObservationsCubit>().loadObservations(activeChild.id);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<ChildrenBloc, ChildrenState>(
-      listener: (context, state) => _syncChildData(state.activeChild),
+    return BlocConsumer<ChildrenCubit, ChildrenState>(
+      listener: (context, state) =>
+          _syncChildData(state is ChildrenSuccess ? state.activeChild : null),
       builder: (context, childrenState) {
-        final activeChild = childrenState.activeChild;
-        final authState = context.watch<AuthBloc>().state;
-        final userName = authState.user?.firstName ?? 'Mama';
+        final activeChild =
+            childrenState is ChildrenSuccess ? childrenState.activeChild : null;
+        final authState = context.watch<AuthCubit>().state;
+        final userName =
+            authState is AuthSuccess ? authState.user.firstName : 'Mama';
 
         // Trigger initial data load if needed
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -96,16 +100,21 @@ class _HomeViewState extends State<_HomeView> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
 
-                  // Milestone Progress Card (Connected to MilestonesBloc)
+                  // Milestone Progress Card (Connected to MilestonesCubit)
                   if (activeChild != null)
-                    BlocBuilder<MilestonesBloc, MilestonesState>(
+                    BlocBuilder<MilestonesCubit, MilestonesState>(
                       builder: (context, milestoneState) {
+                        final allMilestones = milestoneState is MilestonesSuccess
+                            ? milestoneState.milestones
+                            : const <Milestone>[];
                         final ageBandMilestones =
-                            milestoneState.forAgeBand(activeChild.ageBand);
+                            milestoneState is MilestonesSuccess
+                                ? milestoneState.forAgeBand(activeChild.ageBand)
+                                : const <Milestone>[];
                         final showingAllFallback =
-                            ageBandMilestones.isEmpty && milestoneState.milestones.isNotEmpty;
+                            ageBandMilestones.isEmpty && allMilestones.isNotEmpty;
                         final activeMilestones =
-                            showingAllFallback ? milestoneState.milestones : ageBandMilestones;
+                            showingAllFallback ? allMilestones : ageBandMilestones;
                         final total = activeMilestones.length;
                         final completed =
                             activeMilestones.where((m) => m.isCompleted).length;
@@ -213,10 +222,13 @@ class _HomeViewState extends State<_HomeView> {
                     onAction: () => context.go(AppRoutes.calendar),
                   ),
                   const SizedBox(height: AppSpacing.xs),
-                  BlocBuilder<CalendarBloc, CalendarState>(
+                  BlocBuilder<CalendarCubit, CalendarState>(
                     builder: (context, calState) {
+                      final allEvents = calState is CalendarSuccess
+                          ? calState.events
+                          : const <CalendarEvent>[];
                       final today = DateTime.now();
-                      final todayEvents = calState.events.where((e) {
+                      final todayEvents = allEvents.where((e) {
                         final forChild = activeChild == null || e.childId == activeChild.id;
                         final sameDay = e.startTime.year == today.year &&
                             e.startTime.month == today.month &&
@@ -309,11 +321,9 @@ class _HomeViewState extends State<_HomeView> {
                                       size: 24,
                                     ),
                                     onPressed: () {
-                                      context.read<CalendarBloc>().add(
-                                            CalendarEventCompletionToggled(
-                                              evt.id,
-                                              evt.childId,
-                                            ),
+                                      context.read<CalendarCubit>().toggleComplete(
+                                            evt.id,
+                                            evt.childId,
                                           );
                                     },
                                   ),
@@ -335,9 +345,12 @@ class _HomeViewState extends State<_HomeView> {
                       onAction: () => context.push('/children/${activeChild.id}/observations'),
                     ),
                     const SizedBox(height: AppSpacing.xs),
-                    BlocBuilder<ObservationsBloc, ObservationsState>(
+                    BlocBuilder<ObservationsCubit, ObservationsState>(
                       builder: (context, obsState) {
-                        final recent = obsState.observations.take(2).toList();
+                        final allObservations = obsState is ObservationsSuccess
+                            ? obsState.observations
+                            : const <Observation>[];
+                        final recent = allObservations.take(2).toList();
                         if (recent.isEmpty) {
                           return MbCard(
                             padding: const EdgeInsets.all(AppSpacing.md),

@@ -1,6 +1,4 @@
-import 'package:equatable/equatable.dart';
-
-class Observation extends Equatable {
+class Observation {
   const Observation({
     required this.id,
     required this.childId,
@@ -28,7 +26,4 @@ class Observation extends Equatable {
         note: note ?? this.note,
         createdAt: createdAt,
       );
-
-  @override
-  List<Object?> get props => [id, childId, category, note, createdAt];
 }

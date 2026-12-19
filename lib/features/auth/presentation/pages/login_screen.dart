@@ -7,21 +7,16 @@ import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/utils/app_types.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/mb_button.dart';
 import '../../../../core/widgets/mb_card.dart';
 import '../../../../core/widgets/mb_text_field.dart';
-import '../../../calendar/presentation/bloc/calendar_bloc.dart';
-import '../../../calendar/presentation/bloc/calendar_bloc_event.dart';
-import '../../../children/presentation/bloc/children_bloc.dart';
-import '../../../children/presentation/bloc/children_event.dart';
-import '../../../children/presentation/bloc/children_state.dart';
-import '../bloc/auth_bloc.dart';
-import '../bloc/auth_event.dart';
-import '../bloc/auth_form_bloc.dart';
-import '../bloc/auth_form_event.dart';
-import '../bloc/auth_form_state.dart';
+import '../../../calendar/presentation/cubit/calendar_cubit.dart';
+import '../../../children/presentation/cubit/children_cubit.dart';
+import '../../../children/presentation/cubit/children_state.dart';
+import '../cubit/auth_cubit.dart';
+import '../cubit/auth_form_cubit.dart';
+import '../cubit/auth_form_state.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -29,7 +24,7 @@ class LoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<AuthFormBloc>(),
+      create: (_) => sl<AuthFormCubit>(),
       child: const _LoginForm(),
     );
   }
@@ -62,10 +57,10 @@ class _LoginFormState extends State<_LoginForm> {
 
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
-      context.read<AuthFormBloc>().add(LoginSubmitted(
+      context.read<AuthFormCubit>().login(
             email: _emailController.text,
             password: _passwordController.text,
-          ));
+          );
     }
   }
 
@@ -79,25 +74,22 @@ class _LoginFormState extends State<_LoginForm> {
           onPressed: () => context.pop(),
         ),
       ),
-      body: BlocConsumer<AuthFormBloc, AuthFormState>(
+      body: BlocConsumer<AuthFormCubit, AuthFormState>(
         listener: (context, state) async {
-          if (state.status == SubmitStatus.success && state.user != null) {
-            context.read<AuthBloc>().add(AuthAuthenticated(state.user!));
-            final childrenBloc = context.read<ChildrenBloc>();
-            final childrenDone = childrenBloc.stream.firstWhere(
-              (s) => s.status == ChildrenStatus.loaded || s.status == ChildrenStatus.failure,
-            );
-            childrenBloc.add(ChildrenLoadRequested(state.user!.id));
-            await childrenDone;
+          if (state is AuthFormSuccess && state.user != null) {
+            context.read<AuthCubit>().setAuthenticated(state.user!);
+            final childrenCubit = context.read<ChildrenCubit>();
+            await childrenCubit.loadChildren(state.user!.id);
             if (!context.mounted) return;
             try {
-              context.read<CalendarBloc>().add(const CalendarEventsLoaded());
+              context.read<CalendarCubit>().loadEvents();
             } catch (_) {}
-            final children = childrenBloc.state.children;
-            if (children.isEmpty) {
-              context.go(AppRoutes.addChildOnboarding);
-            } else {
+            final childrenState = childrenCubit.state;
+            if (childrenState is ChildrenSuccess &&
+                childrenState.children.isNotEmpty) {
               context.go(AppRoutes.home);
+            } else {
+              context.go(AppRoutes.addChildOnboarding);
             }
           }
         },
@@ -147,7 +139,7 @@ class _LoginFormState extends State<_LoginForm> {
                     ),
                     const SizedBox(height: AppSpacing.lg),
 
-                    if (state.errorMessage != null) ...[
+                    if (state is AuthFormError) ...[
                       Container(
                         padding: const EdgeInsets.all(AppSpacing.md),
                         decoration: BoxDecoration(
@@ -160,7 +152,7 @@ class _LoginFormState extends State<_LoginForm> {
                             const SizedBox(width: AppSpacing.sm),
                             Expanded(
                               child: Text(
-                                state.errorMessage!,
+                                state.message,
                                 style: AppTypography.caption.copyWith(
                                   color: AppColors.error,
                                   fontWeight: FontWeight.w600,
@@ -209,7 +201,7 @@ class _LoginFormState extends State<_LoginForm> {
 
                     MbButton(
                       label: 'Log In',
-                      isLoading: state.status.isSubmitting,
+                      isLoading: state is AuthFormLoading,
                       onPressed: _submit,
                     ),
                     const SizedBox(height: AppSpacing.md),

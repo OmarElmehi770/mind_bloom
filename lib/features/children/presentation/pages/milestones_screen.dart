@@ -12,10 +12,10 @@ import '../../../../core/widgets/mb_choice_chip.dart';
 import '../../../../core/widgets/mb_states.dart';
 import '../../domain/entities/child.dart';
 import '../../domain/entities/milestone.dart';
-import '../bloc/children_bloc.dart';
-import '../bloc/milestones_bloc.dart';
-import '../bloc/milestones_event.dart';
-import '../bloc/milestones_state.dart';
+import '../cubit/children_cubit.dart';
+import '../cubit/children_state.dart';
+import '../cubit/milestones_cubit.dart';
+import '../cubit/milestones_state.dart';
 
 class MilestonesScreen extends StatelessWidget {
   const MilestonesScreen({super.key, this.childId});
@@ -25,7 +25,7 @@ class MilestonesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<MilestonesBloc>(),
+      create: (_) => sl<MilestonesCubit>(),
       child: _MilestonesView(childId: childId),
     );
   }
@@ -48,14 +48,19 @@ class _MilestonesViewState extends State<_MilestonesView> {
     if (effectiveChildId == null) return;
     if (effectiveChildId != _lastLoadedChildId) {
       _lastLoadedChildId = effectiveChildId;
-      context.read<MilestonesBloc>().add(MilestonesLoadRequested(effectiveChildId));
+      context.read<MilestonesCubit>().loadMilestones(effectiveChildId);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final childrenState = context.watch<ChildrenBloc>().state;
-    final effectiveChildId = widget.childId ?? childrenState.activeChild?.id;
+    final childrenState = context.watch<ChildrenCubit>().state;
+    final children = childrenState is ChildrenSuccess
+        ? childrenState.children
+        : const <Child>[];
+    final activeChild =
+        childrenState is ChildrenSuccess ? childrenState.activeChild : null;
+    final effectiveChildId = widget.childId ?? activeChild?.id;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -81,7 +86,7 @@ class _MilestonesViewState extends State<_MilestonesView> {
       );
     }
 
-    final child = childrenState.children.cast<Child?>().firstWhere(
+    final child = children.cast<Child?>().firstWhere(
           (c) => c?.id == effectiveChildId,
           orElse: () => null,
         );
@@ -95,37 +100,38 @@ class _MilestonesViewState extends State<_MilestonesView> {
         automaticallyImplyLeading: widget.childId != null,
         title: Text('$childName\'s Milestones'),
       ),
-      body: BlocConsumer<MilestonesBloc, MilestonesState>(
+      body: BlocConsumer<MilestonesCubit, MilestonesState>(
         listener: (context, state) {
-          if (state.errorMessage != null) {
+          if (state is MilestonesSuccess && state.errorMessage != null) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(state.errorMessage!)),
             );
           }
         },
         builder: (context, state) {
-          if (state.status == MilestonesStatus.loading && state.milestones.isEmpty) {
+          if (state is MilestonesInitial || state is MilestonesLoading) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (state.status == MilestonesStatus.failure && state.milestones.isEmpty) {
+          if (state is MilestonesError) {
             return Center(
               child: MbEmptyState(
                 icon: Icons.error_outline_rounded,
                 title: 'Unable to Load Milestones',
-                message: state.errorMessage ?? 'Please check your connection.',
+                message: state.message,
                 actionLabel: 'Retry',
                 onAction: () =>
-                    context.read<MilestonesBloc>().add(MilestonesLoadRequested(effectiveChildId)),
+                    context.read<MilestonesCubit>().loadMilestones(effectiveChildId),
               ),
             );
           }
 
-          final ageBandMilestones = state.forAgeBand(ageBand);
+          final successState = state as MilestonesSuccess;
+          final ageBandMilestones = successState.forAgeBand(ageBand);
           final showingAllFallback =
-              ageBandMilestones.isEmpty && state.milestones.isNotEmpty;
+              ageBandMilestones.isEmpty && successState.milestones.isNotEmpty;
           final activeMilestones =
-              showingAllFallback ? state.milestones : ageBandMilestones;
+              showingAllFallback ? successState.milestones : ageBandMilestones;
           final total = activeMilestones.length;
           final completed =
               activeMilestones.where((m) => m.isCompleted).length;
@@ -253,11 +259,11 @@ class _MilestonesViewState extends State<_MilestonesView> {
                           milestone: item,
                           onToggle: (bool? val) {
                             if (val != null) {
-                              context.read<MilestonesBloc>().add(MilestoneToggled(
+                              context.read<MilestonesCubit>().toggleMilestone(
                                     milestoneId: item.id,
                                     childId: effectiveChildId,
                                     completed: val,
-                                  ));
+                                  );
                             }
                           },
                         );

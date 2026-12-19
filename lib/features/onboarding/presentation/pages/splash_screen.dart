@@ -8,14 +8,11 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/mb_logo.dart';
-import '../../../auth/presentation/bloc/auth_bloc.dart';
-import '../../../auth/presentation/bloc/auth_event.dart';
-import '../../../auth/presentation/bloc/auth_state.dart';
-import '../../../calendar/presentation/bloc/calendar_bloc.dart';
-import '../../../calendar/presentation/bloc/calendar_bloc_event.dart';
-import '../../../children/presentation/bloc/children_bloc.dart';
-import '../../../children/presentation/bloc/children_event.dart';
-import '../../../children/presentation/bloc/children_state.dart';
+import '../../../auth/presentation/cubit/auth_cubit.dart';
+import '../../../auth/presentation/cubit/auth_state.dart';
+import '../../../calendar/presentation/cubit/calendar_cubit.dart';
+import '../../../children/presentation/cubit/children_cubit.dart';
+import '../../../children/presentation/cubit/children_state.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -32,31 +29,25 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _bootstrap() async {
-    final authBloc = context.read<AuthBloc>();
-    final authDone = authBloc.stream.firstWhere((s) => s.status != AuthStatus.unknown);
-    authBloc.add(const AuthRestoreSessionRequested());
+    final authCubit = context.read<AuthCubit>();
 
     await Future.wait([
       Future<void>.delayed(const Duration(milliseconds: 1200)),
-      authDone,
+      authCubit.restoreSession(),
     ]);
 
     if (!mounted) return;
 
-    final authState = authBloc.state;
-    if (authState.status == AuthStatus.authenticated && authState.user != null) {
-      final childrenBloc = context.read<ChildrenBloc>();
-      final childrenDone = childrenBloc.stream.firstWhere(
-        (s) => s.status == ChildrenStatus.loaded || s.status == ChildrenStatus.failure,
-      );
-      childrenBloc.add(ChildrenLoadRequested(authState.user!.id));
-      await childrenDone;
+    final authState = authCubit.state;
+    if (authState is AuthSuccess) {
+      final childrenCubit = context.read<ChildrenCubit>();
+      await childrenCubit.loadChildren(authState.user.id);
       if (!mounted) return;
       try {
-        context.read<CalendarBloc>().add(const CalendarEventsLoaded());
+        context.read<CalendarCubit>().loadEvents();
       } catch (_) {}
-      final childrenState = childrenBloc.state;
-      if (childrenState.hasChildren) {
+      final childrenState = childrenCubit.state;
+      if (childrenState is ChildrenSuccess && childrenState.hasChildren) {
         context.go(AppRoutes.home);
       } else {
         context.go(AppRoutes.addChildOnboarding);

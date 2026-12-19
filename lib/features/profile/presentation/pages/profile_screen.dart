@@ -7,11 +7,11 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/mb_card.dart';
-import '../../../auth/presentation/bloc/auth_bloc.dart';
-import '../../../auth/presentation/bloc/auth_event.dart';
-import '../../../auth/presentation/bloc/auth_state.dart';
-import '../../../children/presentation/bloc/children_bloc.dart';
-import '../../../children/presentation/bloc/children_event.dart';
+import '../../../auth/presentation/cubit/auth_cubit.dart';
+import '../../../auth/presentation/cubit/auth_state.dart';
+import '../../../children/domain/entities/child.dart';
+import '../../../children/presentation/cubit/children_cubit.dart';
+import '../../../children/presentation/cubit/children_state.dart';
 import '../../../children/presentation/widgets/child_switcher_sheet.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -19,9 +19,14 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authState = context.watch<AuthBloc>().state;
-    final user = authState.user;
-    final childrenState = context.watch<ChildrenBloc>().state;
+    final authState = context.watch<AuthCubit>().state;
+    final user = authState is AuthSuccess ? authState.user : null;
+    final childrenState = context.watch<ChildrenCubit>().state;
+    final children = childrenState is ChildrenSuccess
+        ? childrenState.children
+        : const <Child>[];
+    final activeChild =
+        childrenState is ChildrenSuccess ? childrenState.activeChild : null;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -103,7 +108,7 @@ class ProfileScreen extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (childrenState.children.length > 1)
+                      if (children.length > 1)
                         TextButton.icon(
                           style: TextButton.styleFrom(
                             padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -131,7 +136,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
 
-            if (childrenState.children.isEmpty)
+            if (children.isEmpty)
               MbCard(
                 padding: const EdgeInsets.all(AppSpacing.md),
                 child: Text(
@@ -140,8 +145,8 @@ class ProfileScreen extends StatelessWidget {
                 ),
               )
             else
-              ...childrenState.children.map((child) {
-                final isSelected = child.id == childrenState.activeChild?.id;
+              ...children.map((child) {
+                final isSelected = child.id == activeChild?.id;
                 return Container(
                   margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                   child: InkWell(
@@ -282,15 +287,11 @@ class ProfileScreen extends StatelessWidget {
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () async {
               Navigator.of(ctx).pop();
-              final authBloc = context.read<AuthBloc>();
-              final childrenBloc = context.read<ChildrenBloc>();
-              final done = authBloc.stream.firstWhere(
-                (s) => s.status == AuthStatus.unauthenticated,
-              );
-              authBloc.add(const AuthLogoutRequested());
-              await done;
+              final authCubit = context.read<AuthCubit>();
+              final childrenCubit = context.read<ChildrenCubit>();
+              await authCubit.logout();
               if (context.mounted) {
-                childrenBloc.add(const ChildrenCleared());
+                childrenCubit.clear();
                 context.go(AppRoutes.welcome);
               }
             },

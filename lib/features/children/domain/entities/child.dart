@@ -1,7 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:equatable/equatable.dart';
-
 import '../../../../core/utils/age_calculator.dart';
 
 enum BiologicalSex {
@@ -35,7 +33,7 @@ enum BiologicalSex {
 }
 
 /// A child profile managed by the parent (FR-04).
-class Child extends Equatable {
+class Child {
   const Child({
     required this.id,
     required this.parentId,
@@ -83,8 +81,4 @@ class Child extends Equatable {
         avatarColorIndex: avatarColorIndex,
         createdAt: createdAt,
       );
-
-  @override
-  List<Object?> get props =>
-      [id, parentId, name, dateOfBirth, sex, photoBytes, photoUrl, avatarColorIndex, createdAt];
 }

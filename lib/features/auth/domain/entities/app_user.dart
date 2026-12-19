@@ -1,7 +1,5 @@
-import 'package:equatable/equatable.dart';
-
 /// The signed-in mother / parent.
-class AppUser extends Equatable {
+class AppUser {
   const AppUser({
     required this.id,
     required this.fullName,
@@ -17,7 +15,4 @@ class AppUser extends Equatable {
   final DateTime createdAt;
 
   String get firstName => fullName.trim().split(RegExp(r'\s+')).first;
-
-  @override
-  List<Object?> get props => [id, fullName, email, phone, createdAt];
 }

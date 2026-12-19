@@ -1,5 +1,3 @@
-import 'package:equatable/equatable.dart';
-
 import '../../../../core/utils/age_calculator.dart';
 
 enum MilestoneDomain {
@@ -36,7 +34,7 @@ enum MilestoneDomain {
   }
 }
 
-class Milestone extends Equatable {
+class Milestone {
   const Milestone({
     required this.id,
     required this.ageBand,
@@ -92,19 +90,4 @@ class Milestone extends Equatable {
         minAgeMonths: minAgeMonths ?? this.minAgeMonths,
         maxAgeMonths: maxAgeMonths ?? this.maxAgeMonths,
       );
-
-  @override
-  List<Object?> get props => [
-        id,
-        ageBand,
-        domain,
-        title,
-        description,
-        isCompleted,
-        completedAt,
-        childMilestoneId,
-        notes,
-        minAgeMonths,
-        maxAgeMonths,
-      ];
 }

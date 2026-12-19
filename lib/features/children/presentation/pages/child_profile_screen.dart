@@ -11,9 +11,8 @@ import '../../../../core/widgets/mb_button.dart';
 import '../../../../core/widgets/mb_card.dart';
 import '../../../../core/widgets/mb_text_field.dart';
 import '../../domain/entities/child.dart';
-import '../bloc/children_bloc.dart';
-import '../bloc/children_event.dart';
-import '../bloc/children_state.dart';
+import '../cubit/children_cubit.dart';
+import '../cubit/children_state.dart';
 
 class ChildProfileScreen extends StatefulWidget {
   const ChildProfileScreen({super.key, required this.childId});
@@ -29,8 +28,9 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<ChildrenBloc, ChildrenState>(
+    return BlocConsumer<ChildrenCubit, ChildrenState>(
       listener: (context, state) {
+        if (state is! ChildrenSuccess) return;
         if (state.errorMessage != null) {
           if (_isDeleting) {
             setState(() => _isDeleting = false);
@@ -56,7 +56,9 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
         }
       },
       builder: (context, state) {
-        final child = state.children.cast<Child?>().firstWhere(
+        final children =
+            state is ChildrenSuccess ? state.children : const <Child>[];
+        final child = children.cast<Child?>().firstWhere(
               (c) => c?.id == widget.childId,
               orElse: () => null,
             );
@@ -268,7 +270,7 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                       sex: selectedSex,
                     );
                     Navigator.of(dialogCtx).pop();
-                    this.context.read<ChildrenBloc>().add(ChildUpdated(updated));
+                    this.context.read<ChildrenCubit>().updateChild(updated);
                   },
                   child: const Text('Save Changes'),
                 ),
@@ -330,7 +332,7 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
               onPressed: () {
                 Navigator.of(dialogCtx).pop();
                 setState(() => _isDeleting = true);
-                this.context.read<ChildrenBloc>().add(ChildDeleted(child.id));
+                this.context.read<ChildrenCubit>().deleteChild(child.id);
               },
               child: const Text('Delete Profile'),
             ),
