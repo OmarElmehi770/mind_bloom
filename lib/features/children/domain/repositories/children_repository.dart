@@ -2,7 +2,6 @@ import 'dart:typed_data';
 
 import '../entities/child.dart';
 
-/// Input for creating a child profile.
 class NewChild {
   const NewChild({
     required this.parentId,

@@ -1,8 +1,3 @@
-/// Application-level environment configuration.
-///
-/// Can be overridden at build/run time using `--dart-define`:
-/// - `API_BASE_URL`: Override backend base URL (e.g., local server).
-/// - `AI_BASE_URL`: Override MindBloom AI FastAPI base URL.
 abstract final class AppConfig {
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',

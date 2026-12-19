@@ -7,7 +7,6 @@ import '../../domain/entities/child.dart';
 import '../../domain/repositories/children_repository.dart';
 import 'add_child_state.dart';
 
-/// Drives the "Add your child" form.
 class AddChildCubit extends Cubit<AddChildState> {
   AddChildCubit(this._repo) : super(AddChildInitial());
 
@@ -32,20 +31,19 @@ class AddChildCubit extends Cubit<AddChildState> {
     emit(AddChildInitial());
   }
 
-  Future<void> submit({
-    required String parentId,
-    required String name,
-  }) async {
+  Future<void> submit({required String parentId, required String name}) async {
     if (state is AddChildLoading) return;
     emit(AddChildLoading());
     try {
-      final child = await _repo.addChild(NewChild(
-        parentId: parentId,
-        name: name,
-        dateOfBirth: dateOfBirth,
-        sex: sex,
-        photoBytes: photoBytes,
-      ));
+      final child = await _repo.addChild(
+        NewChild(
+          parentId: parentId,
+          name: name,
+          dateOfBirth: dateOfBirth,
+          sex: sex,
+          photoBytes: photoBytes,
+        ),
+      );
       emit(AddChildSuccess(child: child));
     } catch (e) {
       emit(AddChildError(message: cleanErrorMessage(e)));

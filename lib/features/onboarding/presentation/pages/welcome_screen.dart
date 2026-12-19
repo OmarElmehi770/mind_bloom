@@ -19,27 +19,27 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
-  final List<({String title, String subtitle, IconData icon, Color color, Color bg})> _slides = [
+  final List<
+    ({String title, String subtitle, IconData icon, Color color, Color bg})
+  >
+  _slides = [
     (
       title: 'Gentle, Science-Backed Growth Tracking',
-      subtitle:
-          'Monitor milestones, log daily behaviors, and celebrate every unique step of your child\'s early journey (0–8 years).',
+      subtitle: 'Monitor milestones, log daily behaviors, and celebrate every unique step of your child\'s early journey (0–8 years).',
       icon: Icons.child_care_rounded,
       color: AppColors.primary,
       bg: AppColors.primaryContainer,
     ),
     (
       title: 'Bloom AI Assistant & Smart Triage',
-      subtitle:
-          'Ask parenting questions 24/7 with preliminary safety triage and instant emergency intercept protection.',
+      subtitle: 'Ask parenting questions 24/7 with preliminary safety triage and instant emergency intercept protection.',
       icon: Icons.auto_awesome_rounded,
       color: AppColors.tertiary,
       bg: AppColors.tertiaryContainer,
     ),
     (
       title: 'Unified Care, Telehealth & Community',
-      subtitle:
-          'Seamlessly connect with verified developmental specialists, track appointments, and share stories with fellow mothers.',
+      subtitle: 'Seamlessly connect with verified developmental specialists, track appointments, and share stories with fellow mothers.',
       icon: Icons.diversity_1_rounded,
       color: AppColors.secondaryDark,
       bg: AppColors.secondaryContainer,
@@ -62,7 +62,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           child: Column(
             children: [
               const SizedBox(height: AppSpacing.lg),
-              // App Brand Header
               const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -80,7 +79,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 ],
               ),
               const SizedBox(height: AppSpacing.lg),
-              // Slides PageView
               Expanded(
                 child: PageView.builder(
                   controller: _pageController,
@@ -130,7 +128,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   },
                 ),
               ),
-              // Page Indicators
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(
@@ -141,14 +138,15 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     width: _currentPage == i ? 24 : 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: _currentPage == i ? AppColors.primary : AppColors.outline,
+                      color: _currentPage == i
+                          ? AppColors.primary
+                          : AppColors.outline,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
-              // Action Buttons
               MbButton(
                 label: 'Get Started',
                 onPressed: () => context.push(AppRoutes.register),

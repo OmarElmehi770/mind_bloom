@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 
-/// Rounded surface with a soft warm shadow. Tappable when [onTap] is set.
 class MbCard extends StatelessWidget {
   const MbCard({
     required this.child,

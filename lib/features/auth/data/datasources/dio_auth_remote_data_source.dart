@@ -5,7 +5,6 @@ import '../../../../core/network/dio_client.dart';
 import '../models/user_model.dart';
 import 'auth_remote_data_source.dart';
 
-/// Real REST implementation of [AuthRemoteDataSource] backed by [DioClient].
 class DioAuthRemoteDataSource implements AuthRemoteDataSource {
   const DioAuthRemoteDataSource(this._client);
 
@@ -16,10 +15,7 @@ class DioAuthRemoteDataSource implements AuthRemoteDataSource {
     try {
       final response = await _client.dio.post<dynamic>(
         '/auth/mother/login',
-        data: {
-          'email': email.trim(),
-          'password': password,
-        },
+        data: {'email': email.trim(), 'password': password},
         options: Options(extra: {AuthInterceptor.requiresAuthKey: false}),
       );
       final data = DioClient.unwrapData(response.data);
@@ -33,7 +29,11 @@ class DioAuthRemoteDataSource implements AuthRemoteDataSource {
   }
 
   @override
-  Future<AuthResponseModel> register(String fullName, String email, String password) async {
+  Future<AuthResponseModel> register(
+    String fullName,
+    String email,
+    String password,
+  ) async {
     try {
       final response = await _client.dio.post<dynamic>(
         '/auth/mother/register',
@@ -77,7 +77,5 @@ class DioAuthRemoteDataSource implements AuthRemoteDataSource {
   }
 
   @override
-  Future<void> logout(String token) async {
-    // Stateless JWT on backend; local token is cleared by AuthRepositoryImpl.
-  }
+  Future<void> logout(String token) async {}
 }

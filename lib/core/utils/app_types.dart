@@ -1,7 +1,5 @@
-/// Cross-feature semantic types, form status, and error helpers.
 library;
 
-/// AI triage outcome (FR-11).
 enum TriageLevel {
   green('Guidance'),
   orange('Monitor'),
@@ -11,7 +9,6 @@ enum TriageLevel {
   final String label;
 }
 
-/// Unified calendar entry categories (FR-17).
 enum CalendarEntryType {
   appointment('Specialist appointment'),
   aiTask('AI-assigned task'),
@@ -22,15 +19,15 @@ enum CalendarEntryType {
   final String label;
 }
 
-/// Formats thrown exceptions into a clean user-facing message.
 String cleanErrorMessage(Object error) {
   final raw = error.toString().trim();
   const prefix = 'Exception: ';
-  final msg = raw.startsWith(prefix) ? raw.substring(prefix.length).trim() : raw;
+  final msg = raw.startsWith(prefix)
+      ? raw.substring(prefix.length).trim()
+      : raw;
   return msg.isEmpty ? 'Something went wrong. Please try again.' : msg;
 }
 
-/// Returns true when [error] looks like a connectivity/timeout failure.
 bool isNetworkError(Object error) {
   final msg = error.toString().toLowerCase();
   return msg.contains('unable to connect') ||

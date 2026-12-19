@@ -23,15 +23,13 @@ class CalendarRepositoryImpl implements CalendarRepository {
   Future<CalendarEvent> snoozeAiTask({
     required String eventId,
     required Duration duration,
-  }) =>
-      _dataSource.snoozeAiTask(eventId: eventId, duration: duration);
+  }) => _dataSource.snoozeAiTask(eventId: eventId, duration: duration);
 
   @override
   Future<CalendarEvent> completeEvent({
     required String eventId,
     required String childId,
-  }) =>
-      _dataSource.completeEvent(eventId: eventId, childId: childId);
+  }) => _dataSource.completeEvent(eventId: eventId, childId: childId);
 
   @override
   Future<CalendarEvent> approveReschedule(String eventId) =>

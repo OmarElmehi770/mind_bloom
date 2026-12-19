@@ -52,16 +52,14 @@ class _ObservationsView extends StatelessWidget {
         ? childrenState.children
         : const <Child>[];
     final child = children.cast<Child?>().firstWhere(
-          (c) => c?.id == childId,
-          orElse: () => null,
-        );
+      (c) => c?.id == childId,
+      orElse: () => null,
+    );
 
     final childName = child?.name ?? 'Child';
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('$childName\'s Diary'),
-      ),
+      appBar: AppBar(title: Text('$childName\'s Diary')),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.primary600,
         foregroundColor: Colors.white,
@@ -72,9 +70,8 @@ class _ObservationsView extends StatelessWidget {
       body: BlocConsumer<ObservationsCubit, ObservationsState>(
         listener: (context, state) {
           if (state is ObservationsSuccess && state.errorMessage != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.errorMessage!)),
-            );
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(state.errorMessage!)));
           }
         },
         builder: (context, state) {
@@ -100,7 +97,6 @@ class _ObservationsView extends StatelessWidget {
 
           return CustomScrollView(
             slivers: [
-              // Category Filter Bar
               SliverToBoxAdapter(
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
@@ -145,19 +141,19 @@ class _ObservationsView extends StatelessWidget {
                 )
               else
                 SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                  ),
                   sliver: SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final item = observations[index];
-                        return _ObservationCard(
-                          observation: item,
-                          onEdit: () => _openObservationSheet(context, existing: item),
-                          onDelete: () => _confirmDelete(context, item),
-                        );
-                      },
-                      childCount: observations.length,
-                    ),
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final item = observations[index];
+                      return _ObservationCard(
+                        observation: item,
+                        onEdit: () =>
+                            _openObservationSheet(context, existing: item),
+                        onDelete: () => _confirmDelete(context, item),
+                      );
+                    }, childCount: observations.length),
                   ),
                 ),
 
@@ -198,10 +194,11 @@ class _ObservationsView extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                          existing == null ? 'New Observation' : 'Edit Observation',
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
+                          existing == null
+                              ? 'New Observation'
+                              : 'Edit Observation',
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.bold),
                         ),
                         const Spacer(),
                         IconButton(
@@ -214,9 +211,9 @@ class _ObservationsView extends StatelessWidget {
                     Text(
                       'Category',
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.neutral700,
-                          ),
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.neutral700,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Wrap(
@@ -226,7 +223,8 @@ class _ObservationsView extends StatelessWidget {
                         return MbChoiceChip(
                           label: cat,
                           selected: selectedCat == cat,
-                          onSelected: (_) => setSheetState(() => selectedCat = cat),
+                          onSelected: (_) =>
+                              setSheetState(() => selectedCat = cat),
                         );
                       }).toList(),
                     ),
@@ -239,7 +237,9 @@ class _ObservationsView extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     MbButton.primary(
-                      label: existing == null ? 'Save Observation' : 'Update Observation',
+                      label: existing == null
+                          ? 'Save Observation'
+                          : 'Update Observation',
                       onPressed: () {
                         final note = noteController.text.trim();
                         if (note.isEmpty) return;
@@ -253,7 +253,10 @@ class _ObservationsView extends StatelessWidget {
                           );
                         } else {
                           cubit.updateObservation(
-                            existing.copyWith(category: selectedCat, note: note),
+                            existing.copyWith(
+                              category: selectedCat,
+                              note: note,
+                            ),
                           );
                         }
                         Navigator.of(sheetCtx).pop();
@@ -275,17 +278,23 @@ class _ObservationsView extends StatelessWidget {
       builder: (dialogCtx) {
         return AlertDialog(
           title: const Text('Delete Observation?'),
-          content: const Text('This entry will be permanently removed from the diary.'),
+          content: const Text(
+            'This entry will be permanently removed from the diary.',
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogCtx).pop(),
               child: const Text('Cancel'),
             ),
             FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: AppColors.error500),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.error500,
+              ),
               onPressed: () {
                 Navigator.of(dialogCtx).pop();
-                context.read<ObservationsCubit>().deleteObservation(observation.id);
+                context.read<ObservationsCubit>().deleteObservation(
+                  observation.id,
+                );
               },
               child: const Text('Delete'),
             ),
@@ -322,7 +331,10 @@ class _ObservationCard extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.primary100,
                     borderRadius: BorderRadius.circular(AppRadius.xs),
@@ -347,34 +359,45 @@ class _ObservationCard extends StatelessWidget {
                   ),
                 ),
                 PopupMenuButton<String>(
-                    icon: const Icon(Icons.more_vert_rounded, size: 20, color: AppColors.neutral500),
-                    onSelected: (val) {
-                      if (val == 'edit') onEdit();
-                      if (val == 'delete') onDelete();
-                    },
-                    itemBuilder: (context) => [
-                      const PopupMenuItem(
-                        value: 'edit',
-                        child: Row(
-                          children: [
-                            Icon(Icons.edit_outlined, size: 18),
-                            SizedBox(width: 8),
-                            Text('Edit'),
-                          ],
-                        ),
-                      ),
-                      const PopupMenuItem(
-                        value: 'delete',
-                        child: Row(
-                          children: [
-                            Icon(Icons.delete_outline, size: 18, color: AppColors.error500),
-                            SizedBox(width: 8),
-                            Text('Delete', style: TextStyle(color: AppColors.error500)),
-                          ],
-                        ),
-                      ),
-                    ],
+                  icon: const Icon(
+                    Icons.more_vert_rounded,
+                    size: 20,
+                    color: AppColors.neutral500,
                   ),
+                  onSelected: (val) {
+                    if (val == 'edit') onEdit();
+                    if (val == 'delete') onDelete();
+                  },
+                  itemBuilder: (context) => [
+                    const PopupMenuItem(
+                      value: 'edit',
+                      child: Row(
+                        children: [
+                          Icon(Icons.edit_outlined, size: 18),
+                          SizedBox(width: 8),
+                          Text('Edit'),
+                        ],
+                      ),
+                    ),
+                    const PopupMenuItem(
+                      value: 'delete',
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.delete_outline,
+                            size: 18,
+                            color: AppColors.error500,
+                          ),
+                          SizedBox(width: 8),
+                          Text(
+                            'Delete',
+                            style: TextStyle(color: AppColors.error500),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
             const SizedBox(height: AppSpacing.sm),

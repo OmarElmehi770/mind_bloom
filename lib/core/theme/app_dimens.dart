@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
-/// 4-pt spacing grid.
 abstract final class AppSpacing {
   static const xxs = 2.0;
   static const xs = 4.0;
@@ -13,7 +12,6 @@ abstract final class AppSpacing {
   static const xxl = 32.0;
   static const xxxl = 48.0;
 
-  /// Default horizontal page padding.
   static const page = EdgeInsets.symmetric(horizontal: lg);
 }
 
@@ -46,7 +44,6 @@ abstract final class AppRadius {
 }
 
 abstract final class AppShadows {
-  /// Soft, warm, low-opacity elevation.
   static final soft = [
     BoxShadow(
       color: AppColors.shadow.withValues(alpha: 0.06),

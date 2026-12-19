@@ -72,7 +72,9 @@ class _SplashScreenState extends State<SplashScreen> {
             const SizedBox(height: AppSpacing.md),
             Text(
               'Early Childhood Development Companion',
-              style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
+              style: AppTypography.caption.copyWith(
+                color: AppColors.textSecondary,
+              ),
             ).animate().fadeIn(delay: 300.ms, duration: 400.ms),
             const SizedBox(height: AppSpacing.xxl),
             const SizedBox(

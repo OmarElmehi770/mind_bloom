@@ -56,10 +56,13 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
 
   void _initIfReady() {
     final childrenState = context.read<ChildrenCubit>().state;
-    final activeChild =
-        childrenState is ChildrenSuccess ? childrenState.activeChild : null;
+    final activeChild = childrenState is ChildrenSuccess
+        ? childrenState.activeChild
+        : null;
     if (activeChild != null) {
-      context.read<AiAssistantCubit>().initChat(_buildChildContext(activeChild));
+      context.read<AiAssistantCubit>().initChat(
+        _buildChildContext(activeChild),
+      );
     }
   }
 
@@ -78,14 +81,15 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
   void _sendCurrentMessage(String text) {
     if (text.trim().isEmpty) return;
     final childrenState = context.read<ChildrenCubit>().state;
-    final activeChild =
-        childrenState is ChildrenSuccess ? childrenState.activeChild : null;
+    final activeChild = childrenState is ChildrenSuccess
+        ? childrenState.activeChild
+        : null;
     if (activeChild == null) return;
 
     context.read<AiAssistantCubit>().sendMessage(
-          text: text,
-          context: _buildChildContext(activeChild),
-        );
+      text: text,
+      context: _buildChildContext(activeChild),
+    );
 
     _textController.clear();
     _scrollToBottom();
@@ -146,17 +150,18 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       },
       builder: (context, state) {
         final childrenState = context.watch<ChildrenCubit>().state;
-        final activeChild =
-            childrenState is ChildrenSuccess ? childrenState.activeChild : null;
+        final activeChild = childrenState is ChildrenSuccess
+            ? childrenState.activeChild
+            : null;
         if (activeChild != null &&
             (state is AiAssistantInitial ||
                 (state is AiAssistantSuccess &&
                     activeChild.id != state.activeChildId))) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) {
-              context
-                  .read<AiAssistantCubit>()
-                  .initChat(_buildChildContext(activeChild));
+              context.read<AiAssistantCubit>().initChat(
+                _buildChildContext(activeChild),
+              );
             }
           });
         }
@@ -210,9 +215,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                 label: const Text('New Chat'),
                 onPressed: activeChild == null
                     ? null
-                    : () => context
-                        .read<AiAssistantCubit>()
-                        .resetChat(_buildChildContext(activeChild)),
+                    : () => context.read<AiAssistantCubit>().resetChat(
+                        _buildChildContext(activeChild),
+                      ),
               ),
               const SizedBox(width: AppSpacing.xs),
             ],
@@ -220,114 +225,48 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           body: SafeArea(
             child: Column(
               children: [
-                // Child Context Banner
-                // if (activeChild != null)
-                //   Container(
-                //     padding: const EdgeInsets.symmetric(
-                //       horizontal: AppSpacing.md,
-                //       vertical: 8,
-                //     ),
-                //     color: AppColors.surface,
-                //     child: Row(
-                //       children: [
-                //         MbAvatar(
-                //           initial:
-                //               activeChild.name.characters.first.toUpperCase(),
-                //           size: 26,
-                //           colorIndex: 0,
-                //         ),
-                //         const SizedBox(width: AppSpacing.xs),
-                //         Expanded(
-                //           child: Text(
-                //             'Active Child Context: ${activeChild.name} (${activeChild.ageBand.displayName})',
-                //             style: AppTypography.caption.copyWith(
-                //               fontWeight: FontWeight.w700,
-                //               color: AppColors.primaryDark,
-                //             ),
-                //             overflow: TextOverflow.ellipsis,
-                //           ),
-                //         ),
-                //         Container(
-                //           padding: const EdgeInsets.symmetric(
-                //             horizontal: 6,
-                //             vertical: 2,
-                //           ),
-                //           decoration: BoxDecoration(
-                //             color: AppColors.primaryContainer,
-                //             borderRadius: BorderRadius.circular(AppRadii.pill),
-                //           ),
-                //           child: Text(
-                //             'Calibrated',
-                //             style: AppTypography.caption.copyWith(
-                //               fontSize: 10,
-                //               fontWeight: FontWeight.w700,
-                //               color: AppColors.primaryDark,
-                //             ),
-                //           ),
-                //         ),
-                //       ],
-                //     ),
-                //   ),
-
-                // Persistent statutory disclaimer (FR-12)
-                // const Padding(
-                //   padding: EdgeInsets.fromLTRB(
-                //     AppSpacing.md,
-                //     AppSpacing.xs,
-                //     AppSpacing.md,
-                //     AppSpacing.xs,
-                //   ),
-                //   child: AiDisclaimerBanner(compact: true),
-                // ),
-
-                // // Quick Demo Starter Pills
-                // SliverPillBar(
-                //   onSelected: _sendCurrentMessage,
-                // ),
-
-                // Messages Feed
                 Expanded(
                   child: state is AiAssistantLoading
                       ? const Center(child: CircularProgressIndicator())
                       : state is AiAssistantError
-                          ? Center(
-                              child: Padding(
-                                padding: const EdgeInsets.all(AppSpacing.lg),
-                                child: Text(
-                                  state.message,
-                                  textAlign: TextAlign.center,
-                                  style: AppTypography.bodyMedium
-                                      .copyWith(color: AppColors.error),
-                                ),
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(AppSpacing.lg),
+                            child: Text(
+                              state.message,
+                              textAlign: TextAlign.center,
+                              style: AppTypography.bodyMedium.copyWith(
+                                color: AppColors.error,
                               ),
-                            )
-                          : state is AiAssistantSuccess
-                              ? ListView.builder(
-                                  controller: _scrollController,
-                                  padding: const EdgeInsets.fromLTRB(
-                                    AppSpacing.md,
-                                    AppSpacing.sm,
-                                    AppSpacing.md,
-                                    AppSpacing.md,
-                                  ),
-                                  itemCount: state.messages.length +
-                                      (state.isTyping ? 1 : 0),
-                                  itemBuilder: (context, index) {
-                                    if (index == state.messages.length &&
-                                        state.isTyping) {
-                                      return const _TypingIndicatorBubble();
-                                    }
-                                    final msg = state.messages[index];
-                                    return _ChatMessageItem(
-                                      message: msg,
-                                      onFollowUpTap: _sendCurrentMessage,
-                                    );
-                                  },
-                                )
-                              : const SizedBox.shrink(),
+                            ),
+                          ),
+                        )
+                      : state is AiAssistantSuccess
+                      ? ListView.builder(
+                          controller: _scrollController,
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.md,
+                            AppSpacing.sm,
+                            AppSpacing.md,
+                            AppSpacing.md,
+                          ),
+                          itemCount:
+                              state.messages.length + (state.isTyping ? 1 : 0),
+                          itemBuilder: (context, index) {
+                            if (index == state.messages.length &&
+                                state.isTyping) {
+                              return const _TypingIndicatorBubble();
+                            }
+                            final msg = state.messages[index];
+                            return _ChatMessageItem(
+                              message: msg,
+                              onFollowUpTap: _sendCurrentMessage,
+                            );
+                          },
+                        )
+                      : const SizedBox.shrink(),
                 ),
 
-                // Chat Input Bar
                 Container(
                   padding: const EdgeInsets.fromLTRB(
                     AppSpacing.md,
@@ -342,32 +281,36 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   child: Row(
                     children: [
                       Expanded(
-                          child:TextField(
-                            controller: _textController,
-                            minLines: 1,
-                            maxLines: 3,
-                            keyboardType: TextInputType.multiline,
-                            textInputAction: TextInputAction.send, // عشان زرار الكيبورد يفضل يبعت الرسالة
-                            textCapitalization: TextCapitalization.sentences,
-                            decoration: InputDecoration(
-                              hintText: activeChild != null
-                                  ? 'Ask about ${activeChild.name}\'s speech, motor, habits...'
-                                  : 'Ask Bloom about child development...',
-                              hintStyle: AppTypography.bodyMedium
-                                  .copyWith(color: AppColors.textSecondary),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(24), // أنسب من pill لما البوكس يكبر لـ 3 سطور
-                                borderSide: const BorderSide(color: AppColors.outline),
-                              ),
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 12,
-                              ),
-                              filled: true,
-                              fillColor: AppColors.surfaceMuted,
+                        child: TextField(
+                          controller: _textController,
+                          minLines: 1,
+                          maxLines: 3,
+                          keyboardType: TextInputType.multiline,
+                          textInputAction: TextInputAction.send,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: InputDecoration(
+                            hintText: activeChild != null
+                                ? 'Ask about ${activeChild.name}\'s speech, motor, habits...'
+                                : 'Ask Bloom about child development...',
+                            hintStyle: AppTypography.bodyMedium.copyWith(
+                              color: AppColors.textSecondary,
                             ),
-                            onSubmitted: _sendCurrentMessage,
-                          ),),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(24),
+                              borderSide: const BorderSide(
+                                color: AppColors.outline,
+                              ),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
+                            filled: true,
+                            fillColor: AppColors.surfaceMuted,
+                          ),
+                          onSubmitted: _sendCurrentMessage,
+                        ),
+                      ),
                       const SizedBox(width: AppSpacing.sm),
                       Container(
                         decoration: const BoxDecoration(
@@ -413,8 +356,7 @@ class SliverPillBar extends StatelessWidget {
             icon: Icons.check_circle_outline_rounded,
             color: AppColors.triageGreen,
             label: 'Bedtime defiance (Green)',
-            prompt:
-                'How do I handle bedtime resistance and bedtime tantrums gently?',
+            prompt: 'How do I handle bedtime resistance and bedtime tantrums gently?',
             onTap: onSelected,
           ),
           const SizedBox(width: AppSpacing.xs),
@@ -422,8 +364,7 @@ class SliverPillBar extends StatelessWidget {
             icon: Icons.visibility_outlined,
             color: AppColors.triageOrange,
             label: 'Speech delay at 2y (Orange)',
-            prompt:
-                'My toddler is 2 years old and only speaks 2 words. Is this a speech delay?',
+            prompt: 'My toddler is 2 years old and only speaks 2 words. Is this a speech delay?',
             onTap: onSelected,
           ),
           const SizedBox(width: AppSpacing.xs),
@@ -431,8 +372,7 @@ class SliverPillBar extends StatelessWidget {
             icon: Icons.warning_amber_rounded,
             color: AppColors.triageRed,
             label: 'Lost words & eye contact (Red)',
-            prompt:
-                'He previously said words but suddenly lost skills and stopped talking or looking at me.',
+            prompt: 'He previously said words but suddenly lost skills and stopped talking or looking at me.',
             onTap: onSelected,
           ),
           const SizedBox(width: AppSpacing.xs),
@@ -526,8 +466,9 @@ class _TypingIndicatorBubble extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 Text(
                   'Bloom AI is formulating guidance...',
-                  style:
-                      AppTypography.caption.copyWith(fontStyle: FontStyle.italic),
+                  style: AppTypography.caption.copyWith(
+                    fontStyle: FontStyle.italic,
+                  ),
                 ),
               ],
             ),
@@ -539,18 +480,14 @@ class _TypingIndicatorBubble extends StatelessWidget {
 }
 
 class _ChatMessageItem extends StatelessWidget {
-  const _ChatMessageItem({
-    required this.message,
-    required this.onFollowUpTap,
-  });
+  const _ChatMessageItem({required this.message, required this.onFollowUpTap});
 
   final ChatMessage message;
   final ValueChanged<String> onFollowUpTap;
 
   static final _arabicRegex = RegExp(r'[\u0600-\u06FF]');
 
-  bool _isRtlText(String text) =>
-      message.isRtl || _arabicRegex.hasMatch(text);
+  bool _isRtlText(String text) => message.isRtl || _arabicRegex.hasMatch(text);
 
   @override
   Widget build(BuildContext context) {
@@ -582,7 +519,6 @@ class _ChatMessageItem extends StatelessWidget {
       );
     }
 
-    // AI message
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md, right: 24),
       child: Row(
@@ -606,14 +542,16 @@ class _ChatMessageItem extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (message.showTriageBanner && message.triageLevel != null) ...[
+                if (message.showTriageBanner &&
+                    message.triageLevel != null) ...[
                   TriageBadge(message.triageLevel!),
                   if (message.triageReason != null &&
                       message.triageReason!.trim().isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Directionality(
-                      textDirection:
-                          rtl ? TextDirection.rtl : TextDirection.ltr,
+                      textDirection: rtl
+                          ? TextDirection.rtl
+                          : TextDirection.ltr,
                       child: Text(
                         message.triageReason!,
                         style: AppTypography.caption.copyWith(
@@ -654,7 +592,6 @@ class _ChatMessageItem extends StatelessWidget {
                   ),
                 ),
 
-                // Inline Clarifying Questions (Mock fallback)
                 if (message.clarifyingQuestions != null) ...[
                   const SizedBox(height: AppSpacing.xs),
                   for (final q in message.clarifyingQuestions!)
@@ -672,8 +609,9 @@ class _ChatMessageItem extends StatelessWidget {
                           Expanded(
                             child: Text(
                               q,
-                              style: AppTypography.caption
-                                  .copyWith(fontWeight: FontWeight.w600),
+                              style: AppTypography.caption.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ],
@@ -681,7 +619,6 @@ class _ChatMessageItem extends StatelessWidget {
                     ),
                 ],
 
-                // Inline Green: Suggested Article Card (Mock)
                 if (message.suggestedArticle != null) ...[
                   const SizedBox(height: AppSpacing.sm),
                   MbCard(
@@ -708,8 +645,9 @@ class _ChatMessageItem extends StatelessWidget {
                             children: [
                               Text(
                                 message.suggestedArticle!.title,
-                                style:
-                                    AppTypography.label.copyWith(fontSize: 14),
+                                style: AppTypography.label.copyWith(
+                                  fontSize: 14,
+                                ),
                               ),
                               Text(
                                 '${message.suggestedArticle!.category} • ${message.suggestedArticle!.readTimeMinutes} min read',
@@ -723,14 +661,12 @@ class _ChatMessageItem extends StatelessWidget {
                   ),
                 ],
 
-                // Inline Monitoring Tasks / Plan Card (Real & Mock)
                 if (message.monitoringTasks.isNotEmpty ||
                     message.monitoringPlan != null) ...[
                   const SizedBox(height: AppSpacing.sm),
                   _MonitoringTasksCard(message: message),
                 ],
 
-                // Inline Red: Verified Specialists Cards
                 if (message.specialists.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.sm),
                   for (final spec in message.specialists)
@@ -757,8 +693,9 @@ class _ChatMessageItem extends StatelessWidget {
                                     children: [
                                       Text(
                                         spec.name,
-                                        style: AppTypography.label
-                                            .copyWith(fontSize: 14),
+                                        style: AppTypography.label.copyWith(
+                                          fontSize: 14,
+                                        ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -798,8 +735,8 @@ class _ChatMessageItem extends StatelessWidget {
                                             '${spec.rating}',
                                             style: AppTypography.caption
                                                 .copyWith(
-                                              fontWeight: FontWeight.w700,
-                                            ),
+                                                  fontWeight: FontWeight.w700,
+                                                ),
                                           ),
                                         ],
                                       ),
@@ -823,13 +760,11 @@ class _ChatMessageItem extends StatelessWidget {
                     ),
                 ],
 
-                // Collapsible RAG Sources
                 if (message.sources.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.sm),
                   _SourcesAccordion(sources: message.sources),
                 ],
 
-                // Tappable Follow-Up Quick-Reply Chips
                 if (message.followUpQuestions.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.sm),
                   Wrap(
@@ -844,8 +779,9 @@ class _ChatMessageItem extends StatelessWidget {
                           borderRadius: BorderRadius.circular(AppRadii.pill),
                         ),
                         label: Directionality(
-                          textDirection:
-                              qRtl ? TextDirection.rtl : TextDirection.ltr,
+                          textDirection: qRtl
+                              ? TextDirection.rtl
+                              : TextDirection.ltr,
                           child: Text(
                             q,
                             style: AppTypography.caption.copyWith(
@@ -862,7 +798,6 @@ class _ChatMessageItem extends StatelessWidget {
                   ),
                 ],
 
-                // Backend Disclaimer Footer
                 if (message.disclaimer != null &&
                     message.disclaimer!.trim().isNotEmpty) ...[
                   const SizedBox(height: 6),
@@ -928,26 +863,28 @@ class _MonitoringTasksCard extends StatelessWidget {
             for (final task in tasks) ...[
               Text(
                 '• ${task.title}${task.frequency != null ? ' (${task.frequency})' : ''}',
-                style:
-                    AppTypography.caption.copyWith(fontWeight: FontWeight.w700),
+                style: AppTypography.caption.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               if (task.description.trim().isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(left: 10, bottom: 4),
-                  child: Text(
-                    task.description,
-                    style: AppTypography.caption,
-                  ),
+                  child: Text(task.description, style: AppTypography.caption),
                 ),
             ]
           else if (legacyPlan != null) ...[
             Text(
               '• Task: ${legacyPlan.taskTitle}',
-              style: AppTypography.caption.copyWith(fontWeight: FontWeight.w600),
+              style: AppTypography.caption.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
             ),
             Text(
               '• Game: ${legacyPlan.gameTitle}',
-              style: AppTypography.caption.copyWith(fontWeight: FontWeight.w600),
+              style: AppTypography.caption.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ],
           const SizedBox(height: AppSpacing.sm),

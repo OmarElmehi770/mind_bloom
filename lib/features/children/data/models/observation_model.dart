@@ -9,21 +9,24 @@ class ObservationModel {
     required this.createdAt,
   });
 
-  factory ObservationModel.fromJson(Map<String, dynamic> json) => ObservationModel(
+  factory ObservationModel.fromJson(Map<String, dynamic> json) =>
+      ObservationModel(
         id: json['id'] as String,
         childId: (json['childId'] as String?) ?? '',
         category: normalizeCategoryFromApi(json['category'] as String?),
         note: (json['content'] as String?) ?? (json['note'] as String?) ?? '',
-        createdAt: DateTime.parse(((json['observedAt'] ?? json['createdAt']) as String)),
+        createdAt: DateTime.parse(
+          ((json['observedAt'] ?? json['createdAt']) as String),
+        ),
       );
 
   factory ObservationModel.fromEntity(Observation obs) => ObservationModel(
-        id: obs.id,
-        childId: obs.childId,
-        category: obs.category,
-        note: obs.note,
-        createdAt: obs.createdAt,
-      );
+    id: obs.id,
+    childId: obs.childId,
+    category: obs.category,
+    note: obs.note,
+    createdAt: obs.createdAt,
+  );
 
   final String id;
   final String childId;
@@ -74,24 +77,24 @@ class ObservationModel {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'childId': childId,
-        'category': category,
-        'note': note,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'childId': childId,
+    'category': category,
+    'note': note,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   Map<String, dynamic> toApiCreateJson() => {
-        'category': categoryToApi(category),
-        'content': note.trim(),
-        'observedAt': createdAt.toUtc().toIso8601String(),
-      };
+    'category': categoryToApi(category),
+    'content': note.trim(),
+    'observedAt': createdAt.toUtc().toIso8601String(),
+  };
 
   Observation toEntity() => Observation(
-        id: id,
-        childId: childId,
-        category: category,
-        note: note,
-        createdAt: createdAt,
-      );
+    id: id,
+    childId: childId,
+    category: category,
+    note: note,
+    createdAt: createdAt,
+  );
 }

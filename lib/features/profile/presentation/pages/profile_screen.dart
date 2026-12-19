@@ -25,20 +25,18 @@ class ProfileScreen extends StatelessWidget {
     final children = childrenState is ChildrenSuccess
         ? childrenState.children
         : const <Child>[];
-    final activeChild =
-        childrenState is ChildrenSuccess ? childrenState.activeChild : null;
+    final activeChild = childrenState is ChildrenSuccess
+        ? childrenState.activeChild
+        : null;
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('My Account & Family'),
-      ),
+      appBar: AppBar(title: const Text('My Account & Family')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Mother Profile Card
             MbCard(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Row(
@@ -68,12 +66,18 @@ class ProfileScreen extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           user?.email ?? 'nour.eldin@example.com',
-                          style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
+                          style: AppTypography.caption.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Row(
                           children: [
-                            const Icon(Icons.location_on_outlined, size: 14, color: AppColors.primary),
+                            const Icon(
+                              Icons.location_on_outlined,
+                              size: 14,
+                              color: AppColors.primary,
+                            ),
                             const SizedBox(width: 4),
                             Expanded(
                               child: Text(
@@ -95,7 +99,6 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xl),
 
-            // Children Section
             SizedBox(
               width: double.infinity,
               child: Wrap(
@@ -141,7 +144,9 @@ class ProfileScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(AppSpacing.md),
                 child: Text(
                   'No children added yet.',
-                  style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               )
             else
@@ -168,7 +173,9 @@ class ProfileScreen extends StatelessWidget {
                                 : AppColors.secondary.withValues(alpha: 0.3),
                             child: Icon(
                               Icons.child_care,
-                              color: isSelected ? Colors.white : AppColors.primaryDark,
+                              color: isSelected
+                                  ? Colors.white
+                                  : AppColors.primaryDark,
                             ),
                           ),
                           const SizedBox(width: AppSpacing.md),
@@ -190,10 +197,15 @@ class ProfileScreen extends StatelessWidget {
                                     if (isSelected) ...[
                                       const SizedBox(width: AppSpacing.xs),
                                       Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 2,
+                                        ),
                                         decoration: BoxDecoration(
                                           color: AppColors.primary,
-                                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                                          borderRadius: BorderRadius.circular(
+                                            AppRadii.pill,
+                                          ),
                                         ),
                                         child: const Text(
                                           'Active',
@@ -209,12 +221,17 @@ class ProfileScreen extends StatelessWidget {
                                 ),
                                 Text(
                                   'Born: ${child.dateOfBirth.day}/${child.dateOfBirth.month}/${child.dateOfBirth.year} · ${child.sex.displayName.toUpperCase()}',
-                                  style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
+                                  style: AppTypography.caption.copyWith(
+                                    color: AppColors.textSecondary,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
-                          const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+                          const Icon(
+                            Icons.chevron_right,
+                            color: AppColors.textSecondary,
+                          ),
                         ],
                       ),
                     ),
@@ -223,7 +240,6 @@ class ProfileScreen extends StatelessWidget {
               }),
             const SizedBox(height: AppSpacing.xl),
 
-            // Egypt Emergency Hotlines Box
             MbCard(
               padding: const EdgeInsets.all(AppSpacing.md),
               color: AppColors.error.withValues(alpha: 0.08),
@@ -244,7 +260,9 @@ class ProfileScreen extends StatelessWidget {
                         ),
                         Text(
                           'Ambulance: 123 · Emergency Police: 122',
-                          style: AppTypography.caption.copyWith(color: AppColors.textPrimary),
+                          style: AppTypography.caption.copyWith(
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                       ],
                     ),
@@ -254,13 +272,15 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xl),
 
-            // Logout Button
             Center(
               child: TextButton.icon(
                 icon: const Icon(Icons.logout, color: AppColors.error),
                 label: const Text(
                   'Sign Out of MindBloom',
-                  style: TextStyle(color: AppColors.error, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: AppColors.error,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 onPressed: () => _showLogoutDialog(context),
               ),
@@ -295,7 +315,10 @@ class ProfileScreen extends StatelessWidget {
                 context.go(AppRoutes.welcome);
               }
             },
-            child: const Text('Sign Out', style: TextStyle(color: Colors.white)),
+            child: const Text(
+              'Sign Out',
+              style: TextStyle(color: Colors.white),
+            ),
           ),
         ],
       ),

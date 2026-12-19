@@ -1,5 +1,6 @@
 import 'package:mommies_groub/core/utils/age_calculator.dart';
 import 'package:mommies_groub/core/utils/app_types.dart';
+
 import '../services/emergency_keyword_detector.dart';
 
 class ArticleSnippet {
@@ -12,12 +13,12 @@ class ArticleSnippet {
   });
 
   factory ArticleSnippet.fromJson(Map<String, dynamic> json) => ArticleSnippet(
-        id: json['id'] as String? ?? '',
-        title: json['title'] as String? ?? '',
-        category: json['category'] as String? ?? '',
-        readTimeMinutes: (json['readTimeMinutes'] as num?)?.toInt() ?? 5,
-        snippet: json['snippet'] as String? ?? '',
-      );
+    id: json['id'] as String? ?? '',
+    title: json['title'] as String? ?? '',
+    category: json['category'] as String? ?? '',
+    readTimeMinutes: (json['readTimeMinutes'] as num?)?.toInt() ?? 5,
+    snippet: json['snippet'] as String? ?? '',
+  );
 
   final String id;
   final String title;
@@ -26,12 +27,12 @@ class ArticleSnippet {
   final String snippet;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'category': category,
-        'readTimeMinutes': readTimeMinutes,
-        'snippet': snippet,
-      };
+    'id': id,
+    'title': title,
+    'category': category,
+    'readTimeMinutes': readTimeMinutes,
+    'snippet': snippet,
+  };
 }
 
 class MonitoringPlanSnippet {
@@ -58,11 +59,11 @@ class MonitoringPlanSnippet {
   final DateTime scheduledDate;
 
   Map<String, dynamic> toJson() => {
-        'planTitle': planTitle,
-        'taskTitle': taskTitle,
-        'gameTitle': gameTitle,
-        'scheduledDate': scheduledDate.toIso8601String(),
-      };
+    'planTitle': planTitle,
+    'taskTitle': taskTitle,
+    'gameTitle': gameTitle,
+    'scheduledDate': scheduledDate.toIso8601String(),
+  };
 }
 
 class AiSourceReference {
@@ -87,11 +88,11 @@ class AiSourceReference {
   final String? section;
 
   Map<String, dynamic> toJson() => {
-        'title': title,
-        'organization': organization,
-        'url': url,
-        if (section != null) 'section': section,
-      };
+    'title': title,
+    'organization': organization,
+    'url': url,
+    if (section != null) 'section': section,
+  };
 }
 
 class AiMonitoringTask {
@@ -116,11 +117,11 @@ class AiMonitoringTask {
   final int? durationDays;
 
   Map<String, dynamic> toJson() => {
-        'title': title,
-        'description': description,
-        if (frequency != null) 'frequency': frequency,
-        if (durationDays != null) 'durationDays': durationDays,
-      };
+    'title': title,
+    'description': description,
+    if (frequency != null) 'frequency': frequency,
+    if (durationDays != null) 'durationDays': durationDays,
+  };
 }
 
 class AiEmergencyInfo {
@@ -138,7 +139,8 @@ class AiEmergencyInfo {
         emergencyNumber: json['emergencyNumber'] as String? ?? '123',
         title: json['title'] as String? ?? '',
         message: json['message'] as String? ?? '',
-        firstAidSteps: (json['firstAidSteps'] as List<dynamic>?)
+        firstAidSteps:
+            (json['firstAidSteps'] as List<dynamic>?)
                 ?.whereType<String>()
                 .toList() ??
             const [],
@@ -164,12 +166,12 @@ class AiEmergencyInfo {
   }
 
   Map<String, dynamic> toJson() => {
-        'emergencyType': emergencyType,
-        'emergencyNumber': emergencyNumber,
-        'title': title,
-        'message': message,
-        'firstAidSteps': firstAidSteps,
-      };
+    'emergencyType': emergencyType,
+    'emergencyNumber': emergencyNumber,
+    'title': title,
+    'message': message,
+    'firstAidSteps': firstAidSteps,
+  };
 }
 
 class SpecialistSnippet {
@@ -206,11 +208,13 @@ class SpecialistSnippet {
         avatarInitials: json['avatarInitials'] as String? ?? 'MD',
         yearsExperience: (json['yearsExperience'] as num?)?.toInt(),
         city: json['city'] as String?,
-        languages: (json['languages'] as List<dynamic>?)
+        languages:
+            (json['languages'] as List<dynamic>?)
                 ?.whereType<String>()
                 .toList() ??
             const [],
-        sessionFormats: (json['sessionFormats'] as List<dynamic>?)
+        sessionFormats:
+            (json['sessionFormats'] as List<dynamic>?)
                 ?.whereType<String>()
                 .toList() ??
             const [],
@@ -233,22 +237,22 @@ class SpecialistSnippet {
   final List<String> sessionFormats;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'title': title,
-        'specialty': specialty,
-        'rating': rating,
-        'reviewCount': reviewCount,
-        'feeEgp': feeEgp,
-        'clinicLocation': clinicLocation,
-        'nextAvailable': nextAvailable,
-        'isVerified': isVerified,
-        'avatarInitials': avatarInitials,
-        if (yearsExperience != null) 'yearsExperience': yearsExperience,
-        if (city != null) 'city': city,
-        'languages': languages,
-        'sessionFormats': sessionFormats,
-      };
+    'id': id,
+    'name': name,
+    'title': title,
+    'specialty': specialty,
+    'rating': rating,
+    'reviewCount': reviewCount,
+    'feeEgp': feeEgp,
+    'clinicLocation': clinicLocation,
+    'nextAvailable': nextAvailable,
+    'isVerified': isVerified,
+    'avatarInitials': avatarInitials,
+    if (yearsExperience != null) 'yearsExperience': yearsExperience,
+    if (city != null) 'city': city,
+    'languages': languages,
+    'sessionFormats': sessionFormats,
+  };
 }
 
 class ChatMessage {
@@ -282,9 +286,9 @@ class ChatMessage {
     final triageLevel = triageStr == null
         ? null
         : TriageLevel.values.cast<TriageLevel?>().firstWhere(
-              (t) => t?.name == triageStr,
-              orElse: () => null,
-            );
+            (t) => t?.name == triageStr,
+            orElse: () => null,
+          );
 
     return ChatMessage(
       id: json['id'] as String? ?? '',
@@ -304,9 +308,12 @@ class ChatMessage {
               Map<String, dynamic>.from(json['monitoringPlan'] as Map),
             )
           : null,
-      specialists: (json['specialists'] as List<dynamic>?)
+      specialists:
+          (json['specialists'] as List<dynamic>?)
               ?.whereType<Map>()
-              .map((m) => SpecialistSnippet.fromJson(Map<String, dynamic>.from(m)))
+              .map(
+                (m) => SpecialistSnippet.fromJson(Map<String, dynamic>.from(m)),
+              )
               .toList() ??
           const [],
       clarifyingQuestions: (json['clarifyingQuestions'] as List<dynamic>?)
@@ -316,24 +323,32 @@ class ChatMessage {
       isOutOfScope: json['isOutOfScope'] as bool? ?? false,
       conversationId: json['conversationId'] as String?,
       detectedLanguage: json['detectedLanguage'] as String?,
-      sources: (json['sources'] as List<dynamic>?)
+      sources:
+          (json['sources'] as List<dynamic>?)
               ?.whereType<Map>()
-              .map((m) => AiSourceReference.fromJson(Map<String, dynamic>.from(m)))
+              .map(
+                (m) => AiSourceReference.fromJson(Map<String, dynamic>.from(m)),
+              )
               .toList() ??
           const [],
       safetyStatus: json['safetyStatus'] as String?,
       triageReason: json['triageReason'] as String?,
       showTriageBanner: json['showTriageBanner'] as bool? ?? true,
-      monitoringTasks: (json['monitoringTasks'] as List<dynamic>?)
+      monitoringTasks:
+          (json['monitoringTasks'] as List<dynamic>?)
               ?.whereType<Map>()
-              .map((m) => AiMonitoringTask.fromJson(Map<String, dynamic>.from(m)))
+              .map(
+                (m) => AiMonitoringTask.fromJson(Map<String, dynamic>.from(m)),
+              )
               .toList() ??
           const [],
-      followUpQuestions: (json['followUpQuestions'] as List<dynamic>?)
+      followUpQuestions:
+          (json['followUpQuestions'] as List<dynamic>?)
               ?.whereType<String>()
               .toList() ??
           const [],
-      newObservations: (json['newObservations'] as List<dynamic>?)
+      newObservations:
+          (json['newObservations'] as List<dynamic>?)
               ?.whereType<String>()
               .toList() ??
           const [],
@@ -372,34 +387,32 @@ class ChatMessage {
   bool get isRtl => detectedLanguage?.toLowerCase() == 'ar';
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'text': text,
-        'isUser': isUser,
-        'timestamp': timestamp.toIso8601String(),
-        if (triageLevel != null) 'triageLevel': triageLevel!.name,
-        if (suggestedArticle != null)
-          'suggestedArticle': suggestedArticle!.toJson(),
-        if (monitoringPlan != null) 'monitoringPlan': monitoringPlan!.toJson(),
-        if (specialists.isNotEmpty)
-          'specialists': specialists.map((s) => s.toJson()).toList(),
-        if (clarifyingQuestions != null)
-          'clarifyingQuestions': clarifyingQuestions,
-        'isEmergency': isEmergency,
-        'isOutOfScope': isOutOfScope,
-        if (conversationId != null) 'conversationId': conversationId,
-        if (detectedLanguage != null) 'detectedLanguage': detectedLanguage,
-        if (sources.isNotEmpty)
-          'sources': sources.map((s) => s.toJson()).toList(),
-        if (safetyStatus != null) 'safetyStatus': safetyStatus,
-        if (triageReason != null) 'triageReason': triageReason,
-        'showTriageBanner': showTriageBanner,
-        if (monitoringTasks.isNotEmpty)
-          'monitoringTasks': monitoringTasks.map((t) => t.toJson()).toList(),
-        if (followUpQuestions.isNotEmpty) 'followUpQuestions': followUpQuestions,
-        if (newObservations.isNotEmpty) 'newObservations': newObservations,
-        if (emergencyInfo != null) 'emergencyInfo': emergencyInfo!.toJson(),
-        if (disclaimer != null) 'disclaimer': disclaimer,
-      };
+    'id': id,
+    'text': text,
+    'isUser': isUser,
+    'timestamp': timestamp.toIso8601String(),
+    if (triageLevel != null) 'triageLevel': triageLevel!.name,
+    if (suggestedArticle != null)
+      'suggestedArticle': suggestedArticle!.toJson(),
+    if (monitoringPlan != null) 'monitoringPlan': monitoringPlan!.toJson(),
+    if (specialists.isNotEmpty)
+      'specialists': specialists.map((s) => s.toJson()).toList(),
+    if (clarifyingQuestions != null) 'clarifyingQuestions': clarifyingQuestions,
+    'isEmergency': isEmergency,
+    'isOutOfScope': isOutOfScope,
+    if (conversationId != null) 'conversationId': conversationId,
+    if (detectedLanguage != null) 'detectedLanguage': detectedLanguage,
+    if (sources.isNotEmpty) 'sources': sources.map((s) => s.toJson()).toList(),
+    if (safetyStatus != null) 'safetyStatus': safetyStatus,
+    if (triageReason != null) 'triageReason': triageReason,
+    'showTriageBanner': showTriageBanner,
+    if (monitoringTasks.isNotEmpty)
+      'monitoringTasks': monitoringTasks.map((t) => t.toJson()).toList(),
+    if (followUpQuestions.isNotEmpty) 'followUpQuestions': followUpQuestions,
+    if (newObservations.isNotEmpty) 'newObservations': newObservations,
+    if (emergencyInfo != null) 'emergencyInfo': emergencyInfo!.toJson(),
+    if (disclaimer != null) 'disclaimer': disclaimer,
+  };
 
   ChatMessage copyWith({
     String? id,

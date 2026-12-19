@@ -28,8 +28,9 @@ class ChildSwitcherSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<ChildrenCubit, ChildrenState>(
       builder: (context, state) {
-        final children =
-            state is ChildrenSuccess ? state.children : const <Child>[];
+        final children = state is ChildrenSuccess
+            ? state.children
+            : const <Child>[];
         final activeId = state is ChildrenSuccess ? state.activeChildId : null;
 
         return SafeArea(
@@ -57,7 +58,9 @@ class ChildSwitcherSheet extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   'Select which child Bloom AI and activities will focus on.',
-                  style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 ...children.map((c) {
@@ -72,7 +75,9 @@ class ChildSwitcherSheet extends StatelessWidget {
                       border: isSelected
                           ? Border.all(color: AppColors.primary, width: 2)
                           : Border.all(color: AppColors.outline),
-                      color: isSelected ? AppColors.primaryContainer.withValues(alpha: 0.35) : AppColors.surface,
+                      color: isSelected
+                          ? AppColors.primaryContainer.withValues(alpha: 0.35)
+                          : AppColors.surface,
                       child: Row(
                         children: [
                           MbAvatar(
@@ -91,7 +96,9 @@ class ChildSwitcherSheet extends StatelessWidget {
                                     Text(c.name, style: AppTypography.h3),
                                     const SizedBox(width: AppSpacing.sm),
                                     Icon(
-                                      c.sex.name == 'male' ? Icons.male_rounded : Icons.female_rounded,
+                                      c.sex.name == 'male'
+                                          ? Icons.male_rounded
+                                          : Icons.female_rounded,
                                       size: 16,
                                       color: c.sex.name == 'male'
                                           ? AppColors.calAppointment

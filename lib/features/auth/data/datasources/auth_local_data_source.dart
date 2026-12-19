@@ -1,6 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Persists the session token on the device.
 abstract interface class AuthLocalDataSource {
   Future<String?> readToken();
   Future<void> saveToken(String token);

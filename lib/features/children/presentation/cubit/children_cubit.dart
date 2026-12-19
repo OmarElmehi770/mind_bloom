@@ -5,7 +5,6 @@ import '../../domain/entities/child.dart';
 import '../../domain/repositories/children_repository.dart';
 import 'children_state.dart';
 
-/// App-wide list of the parent's children + the active child selection.
 class ChildrenCubit extends Cubit<ChildrenState> {
   ChildrenCubit(this._repo) : super(ChildrenInitial());
 
@@ -16,16 +15,19 @@ class ChildrenCubit extends Cubit<ChildrenState> {
         (state is ChildrenSuccess && (state as ChildrenSuccess).isSubmitting)) {
       return;
     }
-    final previousState =
-        state is ChildrenSuccess ? state as ChildrenSuccess : null;
+    final previousState = state is ChildrenSuccess
+        ? state as ChildrenSuccess
+        : null;
     if (previousState == null) {
       emit(ChildrenLoading());
     } else {
-      emit(ChildrenSuccess(
-        children: previousState.children,
-        activeChildId: previousState.activeChildId,
-        isSubmitting: true,
-      ));
+      emit(
+        ChildrenSuccess(
+          children: previousState.children,
+          activeChildId: previousState.activeChildId,
+          isSubmitting: true,
+        ),
+      );
     }
 
     try {
@@ -34,17 +36,16 @@ class ChildrenCubit extends Cubit<ChildrenState> {
       final nextActiveId = children.any((c) => c.id == previousActiveId)
           ? previousActiveId
           : (children.isEmpty ? null : children.first.id);
-      emit(ChildrenSuccess(
-        children: children,
-        activeChildId: nextActiveId,
-      ));
+      emit(ChildrenSuccess(children: children, activeChildId: nextActiveId));
     } catch (e) {
       if (previousState != null) {
-        emit(ChildrenSuccess(
-          children: previousState.children,
-          activeChildId: previousState.activeChildId,
-          errorMessage: cleanErrorMessage(e),
-        ));
+        emit(
+          ChildrenSuccess(
+            children: previousState.children,
+            activeChildId: previousState.activeChildId,
+            errorMessage: cleanErrorMessage(e),
+          ),
+        );
       } else {
         emit(ChildrenError(message: cleanErrorMessage(e)));
       }
@@ -55,10 +56,12 @@ class ChildrenCubit extends Cubit<ChildrenState> {
     final currentChildren = state is ChildrenSuccess
         ? (state as ChildrenSuccess).children
         : <Child>[];
-    emit(ChildrenSuccess(
-      children: [...currentChildren, child],
-      activeChildId: child.id,
-    ));
+    emit(
+      ChildrenSuccess(
+        children: [...currentChildren, child],
+        activeChildId: child.id,
+      ),
+    );
   }
 
   Future<void> updateChild(Child child) async {
@@ -66,27 +69,34 @@ class ChildrenCubit extends Cubit<ChildrenState> {
     final current = state as ChildrenSuccess;
     if (current.isSubmitting) return;
 
-    emit(ChildrenSuccess(
-      children: current.children,
-      activeChildId: current.activeChildId,
-      isSubmitting: true,
-    ));
+    emit(
+      ChildrenSuccess(
+        children: current.children,
+        activeChildId: current.activeChildId,
+        isSubmitting: true,
+      ),
+    );
 
     try {
       final updated = await _repo.updateChild(child);
-      final updatedList =
-          current.children.map((c) => c.id == child.id ? updated : c).toList();
-      emit(ChildrenSuccess(
-        children: updatedList,
-        activeChildId: current.activeChildId,
-        feedbackMessage: 'Profile updated.',
-      ));
+      final updatedList = current.children
+          .map((c) => c.id == child.id ? updated : c)
+          .toList();
+      emit(
+        ChildrenSuccess(
+          children: updatedList,
+          activeChildId: current.activeChildId,
+          feedbackMessage: 'Profile updated.',
+        ),
+      );
     } catch (e) {
-      emit(ChildrenSuccess(
-        children: current.children,
-        activeChildId: current.activeChildId,
-        errorMessage: cleanErrorMessage(e),
-      ));
+      emit(
+        ChildrenSuccess(
+          children: current.children,
+          activeChildId: current.activeChildId,
+          errorMessage: cleanErrorMessage(e),
+        ),
+      );
     }
   }
 
@@ -95,31 +105,38 @@ class ChildrenCubit extends Cubit<ChildrenState> {
     final current = state as ChildrenSuccess;
     if (current.isSubmitting) return;
 
-    emit(ChildrenSuccess(
-      children: current.children,
-      activeChildId: current.activeChildId,
-      isSubmitting: true,
-    ));
+    emit(
+      ChildrenSuccess(
+        children: current.children,
+        activeChildId: current.activeChildId,
+        isSubmitting: true,
+      ),
+    );
 
     try {
       await _repo.deleteChild(childId);
-      final updatedList =
-          current.children.where((c) => c.id != childId).toList();
+      final updatedList = current.children
+          .where((c) => c.id != childId)
+          .toList();
       String? newActiveId = current.activeChildId;
       if (newActiveId == childId) {
         newActiveId = updatedList.isEmpty ? null : updatedList.first.id;
       }
-      emit(ChildrenSuccess(
-        children: updatedList,
-        activeChildId: newActiveId,
-        feedbackMessage: 'Child profile removed.',
-      ));
+      emit(
+        ChildrenSuccess(
+          children: updatedList,
+          activeChildId: newActiveId,
+          feedbackMessage: 'Child profile removed.',
+        ),
+      );
     } catch (e) {
-      emit(ChildrenSuccess(
-        children: current.children,
-        activeChildId: current.activeChildId,
-        errorMessage: cleanErrorMessage(e),
-      ));
+      emit(
+        ChildrenSuccess(
+          children: current.children,
+          activeChildId: current.activeChildId,
+          errorMessage: cleanErrorMessage(e),
+        ),
+      );
     }
   }
 
@@ -127,10 +144,7 @@ class ChildrenCubit extends Cubit<ChildrenState> {
     if (state is! ChildrenSuccess) return;
     final current = state as ChildrenSuccess;
     if (current.children.any((c) => c.id == childId)) {
-      emit(ChildrenSuccess(
-        children: current.children,
-        activeChildId: childId,
-      ));
+      emit(ChildrenSuccess(children: current.children, activeChildId: childId));
     }
   }
 

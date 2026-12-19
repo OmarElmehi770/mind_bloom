@@ -1,24 +1,17 @@
 import 'package:flutter/material.dart';
 
-/// MindBloom "Calm Bloom" palette.
-///
-/// Brand, neutral and semantic tokens. Semantic colors (triage, calendar)
-/// must always be paired with an icon/label — never convey meaning by color
-/// alone.
 abstract final class AppColors {
-  // Brand
-  static const primary = Color(0xFF3E9C9A); // Bloom Teal
+  static const primary = Color(0xFF3E9C9A);
   static const primaryDark = Color(0xFF2C7472);
   static const primaryContainer = Color(0xFFD7EFEC);
-  static const secondary = Color(0xFFF2A285); // Warm Peach
+  static const secondary = Color(0xFFF2A285);
   static const secondaryDark = Color(0xFFB8613F);
   static const secondaryContainer = Color(0xFFFDE6DC);
-  static const tertiary = Color(0xFF9B8FE0); // Lavender (AI identity)
+  static const tertiary = Color(0xFF9B8FE0);
   static const tertiaryDark = Color(0xFF6A5CC4);
   static const tertiaryContainer = Color(0xFFECE9FA);
 
-  // Neutrals
-  static const background = Color(0xFFFFF9F3); // Cream
+  static const background = Color(0xFFFFF9F3);
   static const surface = Color(0xFFFFFFFF);
   static const surfaceMuted = Color(0xFFF5EFE8);
   static const textPrimary = Color(0xFF2E2A33);
@@ -27,7 +20,6 @@ abstract final class AppColors {
   static const outline = Color(0xFFE7DFD6);
   static const shadow = Color(0xFF2E2A33);
 
-  // Feedback
   static const success = Color(0xFF3FA772);
   static const successContainer = Color(0xFFE3F5EA);
   static const warning = Color(0xFFE8893B);
@@ -36,7 +28,6 @@ abstract final class AppColors {
   static const errorContainer = Color(0xFFFBE3E5);
   static const emergency = Color(0xFFC62828);
 
-  // Triage
   static const triageGreen = Color(0xFF3FA772);
   static const triageGreenBg = Color(0xFFE3F5EA);
   static const triageOrange = Color(0xFFE8893B);
@@ -44,7 +35,6 @@ abstract final class AppColors {
   static const triageRed = Color(0xFFD9525E);
   static const triageRedBg = Color(0xFFFBE3E5);
 
-  // Calendar
   static const calAppointment = Color(0xFF4C84E8);
   static const calAppointmentBg = Color(0xFFE3ECFC);
   static const calAiTask = Color(0xFFEE9440);
@@ -54,7 +44,6 @@ abstract final class AppColors {
   static const calReminder = Color(0xFF4CAF7D);
   static const calReminderBg = Color(0xFFE3F5EA);
 
-  /// Soft pastel backgrounds used for child avatars / decorative tiles.
   static const avatarPalette = <Color>[
     Color(0xFFFDE6DC),
     Color(0xFFD7EFEC),
@@ -63,7 +52,6 @@ abstract final class AppColors {
     Color(0xFFE3ECFC),
   ];
 
-  // Palette scale aliases (mapped to Calm Bloom brand tokens)
   static const terracotta = Color(0xFFC85A32);
   static const primary50 = Color(0xFFEFF8F7);
   static const primary100 = primaryContainer;

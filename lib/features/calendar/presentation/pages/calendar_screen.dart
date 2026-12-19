@@ -65,8 +65,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
       builder: (context, state) {
         final cubit = context.read<CalendarCubit>();
         final childrenState = context.watch<ChildrenCubit>().state;
-        final children =
-            childrenState is ChildrenSuccess ? childrenState.children : const [];
+        final children = childrenState is ChildrenSuccess
+            ? childrenState.children
+            : const [];
 
         if (state is CalendarInitial || state is CalendarLoading) {
           return Scaffold(
@@ -124,14 +125,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 onPressed: () {
                   final nextFormat =
                       successState.calendarFormat == CalendarFormat.month
-                          ? CalendarFormat.week
-                          : CalendarFormat.month;
+                      ? CalendarFormat.week
+                      : CalendarFormat.month;
                   cubit.changeFormat(nextFormat);
                 },
               ),
               IconButton(
                 tooltip: 'Refresh Calendar',
-                icon: const Icon(Icons.refresh_rounded, color: AppColors.textSecondary),
+                icon: const Icon(
+                  Icons.refresh_rounded,
+                  color: AppColors.textSecondary,
+                ),
                 onPressed: () => cubit.loadEvents(),
               ),
               const SizedBox(width: AppSpacing.xs),
@@ -139,7 +143,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
           ),
           floatingActionButton: FloatingActionButton.extended(
             heroTag: 'calendar_add_reminder_fab',
-            onPressed: () => _showAddReminderSheet(context, cubit, childrenState),
+            onPressed: () =>
+                _showAddReminderSheet(context, cubit, childrenState),
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
             icon: const Icon(Icons.add_rounded),
@@ -150,10 +155,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
             color: AppColors.primary,
             child: CustomScrollView(
               slivers: [
-                // Child filter pills carousel
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.xs),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      AppSpacing.sm,
+                      AppSpacing.md,
+                      AppSpacing.xs,
+                    ),
                     child: SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
@@ -175,7 +184,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             const SizedBox(width: AppSpacing.sm),
                             ChoiceChip(
                               label: Text(child.name),
-                              selected: successState.selectedChildId == child.id,
+                              selected:
+                                  successState.selectedChildId == child.id,
                               selectedColor: AppColors.primaryContainer,
                               backgroundColor: AppColors.surface,
                               labelStyle: AppTypography.caption.copyWith(
@@ -193,12 +203,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                 ),
 
-                // TableCalendar
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.xs,
+                    ),
                     child: MbCard(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                        vertical: AppSpacing.xs,
+                      ),
                       child: TableCalendar<CalendarEvent>(
                         firstDay: DateTime.utc(2025, 1, 1),
                         lastDay: DateTime.utc(2028, 12, 31),
@@ -216,12 +231,20 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           titleCentered: true,
                           formatButtonVisible: false,
                           titleTextStyle: AppTypography.h3,
-                          leftChevronIcon: const Icon(Icons.chevron_left_rounded, color: AppColors.textPrimary),
-                          rightChevronIcon: const Icon(Icons.chevron_right_rounded, color: AppColors.textPrimary),
+                          leftChevronIcon: const Icon(
+                            Icons.chevron_left_rounded,
+                            color: AppColors.textPrimary,
+                          ),
+                          rightChevronIcon: const Icon(
+                            Icons.chevron_right_rounded,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                         calendarStyle: CalendarStyle(
                           todayDecoration: BoxDecoration(
-                            color: AppColors.primaryContainer.withValues(alpha: 0.6),
+                            color: AppColors.primaryContainer.withValues(
+                              alpha: 0.6,
+                            ),
                             shape: BoxShape.circle,
                           ),
                           todayTextStyle: AppTypography.bodyMedium.copyWith(
@@ -236,7 +259,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             color: Colors.white,
                             fontWeight: FontWeight.w700,
                           ),
-                          weekendTextStyle: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
+                          weekendTextStyle: AppTypography.bodyMedium.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
                           defaultTextStyle: AppTypography.bodyMedium,
                         ),
                         calendarBuilders: CalendarBuilders(
@@ -246,13 +271,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: events.take(4).map((event) {
                                 final color = switch (event.type) {
-                                  CalendarEntryType.appointment => AppColors.calAppointment,
-                                  CalendarEntryType.aiTask => AppColors.calAiTask,
+                                  CalendarEntryType.appointment =>
+                                    AppColors.calAppointment,
+                                  CalendarEntryType.aiTask =>
+                                    AppColors.calAiTask,
                                   CalendarEntryType.game => AppColors.calGame,
-                                  CalendarEntryType.reminder => AppColors.calReminder,
+                                  CalendarEntryType.reminder =>
+                                    AppColors.calReminder,
                                 };
                                 return Container(
-                                  margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                                  margin: const EdgeInsets.symmetric(
+                                    horizontal: 1.5,
+                                  ),
                                   width: 6,
                                   height: 6,
                                   decoration: BoxDecoration(
@@ -275,19 +305,27 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                 ),
 
-                // Selected Day Header
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xs),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      AppSpacing.md,
+                      AppSpacing.md,
+                      AppSpacing.xs,
+                    ),
                     child: Row(
                       children: [
                         Text(
-                          DateFormat('EEEE, MMM d, y').format(successState.selectedDay),
+                          DateFormat('EEEE, MMM d, y')
+                              .format(successState.selectedDay),
                           style: AppTypography.h3,
                         ),
                         const SizedBox(width: AppSpacing.sm),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.surfaceMuted,
                             borderRadius: BorderRadius.circular(AppRadii.pill),
@@ -305,57 +343,67 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                 ),
 
-                // Selected Day Events List
                 if (successState.selectedDayEvents.isEmpty)
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.lg),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.lg,
+                      ),
                       child: EmptyState(
                         icon: Icons.event_available_rounded,
                         title: 'No events scheduled',
                         message: 'Nothing scheduled for this day. Tap below to create a personal reminder.',
                         color: AppColors.primary,
                         actionLabel: 'Add Reminder',
-                        onAction: () => _showAddReminderSheet(context, cubit, childrenState),
+                        onAction: () => _showAddReminderSheet(
+                          context,
+                          cubit,
+                          childrenState,
+                        ),
                       ),
                     ),
                   )
                 else
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, 100),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      AppSpacing.xs,
+                      AppSpacing.md,
+                      100,
+                    ),
                     sliver: SliverList(
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                          final event = successState.selectedDayEvents[index];
-                          return _CalendarEventCard(
-                            event: event,
-                            onToggleComplete: () {
-                              cubit.toggleComplete(event.id, event.childId);
-                            },
-                            onSnooze: event.type == CalendarEntryType.aiTask
-                                ? () => _showSnoozeSheet(context, cubit, event)
-                                : null,
-                            onDelete: () {
-                              if (event.type == CalendarEntryType.reminder) {
-                                _confirmDeleteReminder(context, cubit, event);
-                              } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('${event.type.label} cannot be deleted from the calendar.'),
+                      delegate: SliverChildBuilderDelegate((context, index) {
+                        final event = successState.selectedDayEvents[index];
+                        return _CalendarEventCard(
+                          event: event,
+                          onToggleComplete: () {
+                            cubit.toggleComplete(event.id, event.childId);
+                          },
+                          onSnooze: event.type == CalendarEntryType.aiTask
+                              ? () => _showSnoozeSheet(context, cubit, event)
+                              : null,
+                          onDelete: () {
+                            if (event.type == CalendarEntryType.reminder) {
+                              _confirmDeleteReminder(context, cubit, event);
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    '${event.type.label} cannot be deleted from the calendar.',
                                   ),
-                                );
-                              }
-                            },
-                            onApproveReschedule: event.isReschedulePending
-                                ? () => cubit.approveReschedule(event.id)
-                                : null,
-                            onDeclineReschedule: event.isReschedulePending
-                                ? () => cubit.declineReschedule(event.id)
-                                : null,
-                          );
-                        },
-                        childCount: successState.selectedDayEvents.length,
-                      ),
+                                ),
+                              );
+                            }
+                          },
+                          onApproveReschedule: event.isReschedulePending
+                              ? () => cubit.approveReschedule(event.id)
+                              : null,
+                          onDeclineReschedule: event.isReschedulePending
+                              ? () => cubit.declineReschedule(event.id)
+                              : null,
+                        );
+                      }, childCount: successState.selectedDayEvents.length),
                     ),
                   ),
               ],
@@ -366,11 +414,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
-  void _confirmDeleteReminder(BuildContext context, CalendarCubit cubit, CalendarEvent event) {
+  void _confirmDeleteReminder(
+    BuildContext context,
+    CalendarCubit cubit,
+    CalendarEvent event,
+  ) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.lg)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.lg),
+        ),
         title: const Text('Delete Reminder?'),
         content: Text('Are you sure you want to remove "${event.title}"?'),
         actions: [
@@ -383,14 +437,21 @@ class _CalendarScreenState extends State<CalendarScreen> {
               Navigator.of(ctx).pop();
               cubit.deleteReminder(event.id);
             },
-            child: const Text('Delete', style: TextStyle(color: AppColors.error)),
+            child: const Text(
+              'Delete',
+              style: TextStyle(color: AppColors.error),
+            ),
           ),
         ],
       ),
     );
   }
 
-  void _showSnoozeSheet(BuildContext context, CalendarCubit cubit, CalendarEvent event) {
+  void _showSnoozeSheet(
+    BuildContext context,
+    CalendarCubit cubit,
+    CalendarEvent event,
+  ) {
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -411,7 +472,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
               ),
               const SizedBox(height: AppSpacing.md),
               ListTile(
-                leading: const Icon(Icons.alarm_add_rounded, color: AppColors.calAiTask),
+                leading: const Icon(
+                  Icons.alarm_add_rounded,
+                  color: AppColors.calAiTask,
+                ),
                 title: const Text('+1 Hour'),
                 onTap: () {
                   Navigator.of(ctx).pop();
@@ -419,7 +483,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.today_rounded, color: AppColors.calAiTask),
+                leading: const Icon(
+                  Icons.today_rounded,
+                  color: AppColors.calAiTask,
+                ),
                 title: const Text('+1 Day (Tomorrow same time)'),
                 onTap: () {
                   Navigator.of(ctx).pop();
@@ -427,7 +494,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.next_week_rounded, color: AppColors.calAiTask),
+                leading: const Icon(
+                  Icons.next_week_rounded,
+                  color: AppColors.calAiTask,
+                ),
                 title: const Text('+3 Days'),
                 onTap: () {
                   Navigator.of(ctx).pop();
@@ -442,17 +512,25 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   void _showAddReminderSheet(
-      BuildContext context, CalendarCubit cubit, ChildrenState childrenState) {
+    BuildContext context,
+    CalendarCubit cubit,
+    ChildrenState childrenState,
+  ) {
     if (childrenState is! ChildrenSuccess || childrenState.children.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please register a child first before creating reminders.')),
+        const SnackBar(
+          content: Text(
+            'Please register a child first before creating reminders.',
+          ),
+        ),
       );
       return;
     }
 
     final titleController = TextEditingController();
     final notesController = TextEditingController();
-    var selectedChild = childrenState.activeChild ?? childrenState.children.first;
+    var selectedChild =
+        childrenState.activeChild ?? childrenState.children.first;
     var reminderDate = cubit.selectedDay;
     var reminderTime = const TimeOfDay(hour: 10, minute: 0);
 
@@ -488,7 +566,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
 
-                  // Child selector
                   Text('Assign to Child', style: AppTypography.label),
                   const SizedBox(height: AppSpacing.xs),
                   DropdownButtonFormField<String>(
@@ -502,19 +579,25 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       ),
                     ),
                     items: childrenState.children
-                        .map((c) => DropdownMenuItem(value: c.id, child: Text(c.name)))
+                        .map(
+                          (c) => DropdownMenuItem(
+                            value: c.id,
+                            child: Text(c.name),
+                          ),
+                        )
                         .toList(),
                     onChanged: (val) {
                       if (val != null) {
                         setSheetState(() {
-                          selectedChild = childrenState.children.firstWhere((c) => c.id == val);
+                          selectedChild = childrenState.children.firstWhere(
+                            (c) => c.id == val,
+                          );
                         });
                       }
                     },
                   ),
                   const SizedBox(height: AppSpacing.md),
 
-                  // Title field
                   MbTextField(
                     controller: titleController,
                     label: 'Reminder Title',
@@ -522,16 +605,21 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                   const SizedBox(height: AppSpacing.md),
 
-                  // Date and Time picker row
                   Row(
                     children: [
                       Expanded(
                         flex: 3,
                         child: OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 12,
+                            ),
                           ),
-                          icon: const Icon(Icons.calendar_today_rounded, size: 16),
+                          icon: const Icon(
+                            Icons.calendar_today_rounded,
+                            size: 16,
+                          ),
                           label: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
@@ -558,7 +646,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         flex: 2,
                         child: OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 12,
+                            ),
                           ),
                           icon: const Icon(Icons.access_time_rounded, size: 16),
                           label: FittedBox(
@@ -584,7 +675,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                   const SizedBox(height: AppSpacing.md),
 
-                  // Optional notes
                   MbTextField(
                     controller: notesController,
                     label: 'Notes / Location (Optional)',
@@ -592,7 +682,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
 
-                  // Submit button
                   SizedBox(
                     width: double.infinity,
                     child: MbButton(
@@ -667,14 +756,14 @@ class _CalendarEventCard extends StatelessWidget {
     };
 
     final timeFormatter = DateFormat('h:mm a');
-    final timeRange = '${timeFormatter.format(event.startTime)} - ${timeFormatter.format(event.endTime)}';
+    final timeRange =
+        '${timeFormatter.format(event.startTime)} - ${timeFormatter.format(event.endTime)}';
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Pending Reschedule Banner (FR-19)
           if (event.isReschedulePending && event.proposedNewTime != null)
             Container(
               margin: const EdgeInsets.only(bottom: 6),
@@ -689,7 +778,11 @@ class _CalendarEventCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.schedule_send_rounded, color: AppColors.warning, size: 18),
+                      const Icon(
+                        Icons.schedule_send_rounded,
+                        color: AppColors.warning,
+                        size: 18,
+                      ),
                       const SizedBox(width: AppSpacing.xs),
                       Expanded(
                         child: Text(
@@ -705,7 +798,9 @@ class _CalendarEventCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     'Proposed new time: ${DateFormat('EEE, MMM d • h:mm a').format(event.proposedNewTime!)}',
-                    style: AppTypography.caption.copyWith(color: AppColors.textPrimary),
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Row(
@@ -713,7 +808,10 @@ class _CalendarEventCard extends StatelessWidget {
                     children: [
                       TextButton(
                         onPressed: onDeclineReschedule,
-                        child: const Text('Decline', style: TextStyle(color: AppColors.textSecondary)),
+                        child: const Text(
+                          'Decline',
+                          style: TextStyle(color: AppColors.textSecondary),
+                        ),
                       ),
                       const SizedBox(width: AppSpacing.xs),
                       ElevatedButton(
@@ -721,8 +819,13 @@ class _CalendarEventCard extends StatelessWidget {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.pill)),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 8,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppRadii.pill),
+                          ),
                         ),
                         child: const Text('Approve'),
                       ),
@@ -738,7 +841,6 @@ class _CalendarEventCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Color strip
                 Container(
                   width: 4,
                   height: 54,
@@ -749,7 +851,6 @@ class _CalendarEventCard extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.md),
 
-                // Main Info
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -765,10 +866,15 @@ class _CalendarEventCard extends StatelessWidget {
                               children: [
                                 CalendarTypeBadge(event.type),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: AppColors.surfaceMuted,
-                                    borderRadius: BorderRadius.circular(AppRadii.pill),
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadii.pill,
+                                    ),
                                   ),
                                   child: Text(
                                     event.childName,
@@ -784,7 +890,11 @@ class _CalendarEventCard extends StatelessWidget {
                           const SizedBox(width: AppSpacing.xs),
                           if (onSnooze != null) ...[
                             IconButton(
-                              icon: const Icon(Icons.snooze_rounded, size: 20, color: AppColors.calAiTask),
+                              icon: const Icon(
+                                Icons.snooze_rounded,
+                                size: 20,
+                                color: AppColors.calAiTask,
+                              ),
                               tooltip: 'Snooze task',
                               onPressed: onSnooze,
                               padding: EdgeInsets.zero,
@@ -816,18 +926,28 @@ class _CalendarEventCard extends StatelessWidget {
                         event.title,
                         style: AppTypography.label.copyWith(
                           fontSize: 15,
-                          decoration: event.isCompleted ? TextDecoration.lineThrough : null,
-                          color: event.isCompleted ? AppColors.textSecondary : AppColors.textPrimary,
+                          decoration: event.isCompleted
+                              ? TextDecoration.lineThrough
+                              : null,
+                          color: event.isCompleted
+                              ? AppColors.textSecondary
+                              : AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Row(
                         children: [
-                          Icon(Icons.access_time_rounded, size: 14, color: AppColors.textSecondary),
+                          Icon(
+                            Icons.access_time_rounded,
+                            size: 14,
+                            color: AppColors.textSecondary,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             timeRange,
-                            style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
+                            style: AppTypography.caption.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                           if (event.specialistName != null) ...[
                             const SizedBox(width: AppSpacing.sm),
@@ -846,15 +966,22 @@ class _CalendarEventCard extends StatelessWidget {
                           ],
                         ],
                       ),
-                      if (event.locationOrMode != null && event.locationOrMode!.isNotEmpty) ...[
+                      if (event.locationOrMode != null &&
+                          event.locationOrMode!.isNotEmpty) ...[
                         const SizedBox(height: 2),
                         Row(
                           children: [
-                            Icon(Icons.place_outlined, size: 14, color: AppColors.textSecondary),
+                            Icon(
+                              Icons.place_outlined,
+                              size: 14,
+                              color: AppColors.textSecondary,
+                            ),
                             const SizedBox(width: 4),
                             Text(
                               event.locationOrMode!,
-                              style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
+                              style: AppTypography.caption.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
                             ),
                           ],
                         ),
@@ -863,7 +990,9 @@ class _CalendarEventCard extends StatelessWidget {
                         const SizedBox(height: AppSpacing.xs),
                         Text(
                           event.description,
-                          style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
+                          style: AppTypography.caption.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ],
                     ],
@@ -872,12 +1001,17 @@ class _CalendarEventCard extends StatelessWidget {
 
                 const SizedBox(width: AppSpacing.sm),
 
-                // Complete checkbox toggle
                 IconButton(
-                  tooltip: event.isCompleted ? 'Mark incomplete' : 'Mark completed',
+                  tooltip: event.isCompleted
+                      ? 'Mark incomplete'
+                      : 'Mark completed',
                   icon: Icon(
-                    event.isCompleted ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                    color: event.isCompleted ? AppColors.success : AppColors.outline,
+                    event.isCompleted
+                        ? Icons.check_circle_rounded
+                        : Icons.radio_button_unchecked_rounded,
+                    color: event.isCompleted
+                        ? AppColors.success
+                        : AppColors.outline,
                     size: 26,
                   ),
                   onPressed: onToggleComplete,

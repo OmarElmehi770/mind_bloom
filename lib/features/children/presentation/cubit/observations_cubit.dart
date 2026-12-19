@@ -18,10 +18,7 @@ class ObservationsCubit extends Cubit<ObservationsState> {
     emit(ObservationsLoading());
     try {
       final list = await _repo.getObservationsForChild(childId);
-      emit(ObservationsSuccess(
-        observations: list,
-        selectedCategory: category,
-      ));
+      emit(ObservationsSuccess(observations: list, selectedCategory: category));
     } catch (e) {
       emit(ObservationsError(message: cleanErrorMessage(e)));
     }
@@ -30,10 +27,12 @@ class ObservationsCubit extends Cubit<ObservationsState> {
   void filterByCategory(String category) {
     if (state is! ObservationsSuccess) return;
     final current = state as ObservationsSuccess;
-    emit(ObservationsSuccess(
-      observations: current.observations,
-      selectedCategory: category,
-    ));
+    emit(
+      ObservationsSuccess(
+        observations: current.observations,
+        selectedCategory: category,
+      ),
+    );
   }
 
   Future<void> addObservation({
@@ -47,17 +46,20 @@ class ObservationsCubit extends Cubit<ObservationsState> {
       return;
     }
 
-    final current =
-        state is ObservationsSuccess ? state as ObservationsSuccess : null;
+    final current = state is ObservationsSuccess
+        ? state as ObservationsSuccess
+        : null;
     final currentList = current?.observations ?? <Observation>[];
     final currentCategory = current?.selectedCategory ?? 'All';
 
     if (current != null) {
-      emit(ObservationsSuccess(
-        observations: currentList,
-        selectedCategory: currentCategory,
-        isSubmitting: true,
-      ));
+      emit(
+        ObservationsSuccess(
+          observations: currentList,
+          selectedCategory: currentCategory,
+          isSubmitting: true,
+        ),
+      );
     }
 
     try {
@@ -66,16 +68,20 @@ class ObservationsCubit extends Cubit<ObservationsState> {
         category: category,
         note: note,
       );
-      emit(ObservationsSuccess(
-        observations: [created, ...currentList],
-        selectedCategory: currentCategory,
-      ));
+      emit(
+        ObservationsSuccess(
+          observations: [created, ...currentList],
+          selectedCategory: currentCategory,
+        ),
+      );
     } catch (e) {
-      emit(ObservationsSuccess(
-        observations: currentList,
-        selectedCategory: currentCategory,
-        errorMessage: cleanErrorMessage(e),
-      ));
+      emit(
+        ObservationsSuccess(
+          observations: currentList,
+          selectedCategory: currentCategory,
+          errorMessage: cleanErrorMessage(e),
+        ),
+      );
     }
   }
 
@@ -84,27 +90,33 @@ class ObservationsCubit extends Cubit<ObservationsState> {
     final current = state as ObservationsSuccess;
     if (current.isSubmitting) return;
 
-    emit(ObservationsSuccess(
-      observations: current.observations,
-      selectedCategory: current.selectedCategory,
-      isSubmitting: true,
-    ));
+    emit(
+      ObservationsSuccess(
+        observations: current.observations,
+        selectedCategory: current.selectedCategory,
+        isSubmitting: true,
+      ),
+    );
 
     try {
       final updated = await _repo.updateObservation(observation);
       final updatedList = current.observations
           .map((o) => o.id == observation.id ? updated : o)
           .toList();
-      emit(ObservationsSuccess(
-        observations: updatedList,
-        selectedCategory: current.selectedCategory,
-      ));
+      emit(
+        ObservationsSuccess(
+          observations: updatedList,
+          selectedCategory: current.selectedCategory,
+        ),
+      );
     } catch (e) {
-      emit(ObservationsSuccess(
-        observations: current.observations,
-        selectedCategory: current.selectedCategory,
-        errorMessage: cleanErrorMessage(e),
-      ));
+      emit(
+        ObservationsSuccess(
+          observations: current.observations,
+          selectedCategory: current.selectedCategory,
+          errorMessage: cleanErrorMessage(e),
+        ),
+      );
     }
   }
 
@@ -113,26 +125,33 @@ class ObservationsCubit extends Cubit<ObservationsState> {
     final current = state as ObservationsSuccess;
     if (current.isSubmitting) return;
 
-    emit(ObservationsSuccess(
-      observations: current.observations,
-      selectedCategory: current.selectedCategory,
-      isSubmitting: true,
-    ));
+    emit(
+      ObservationsSuccess(
+        observations: current.observations,
+        selectedCategory: current.selectedCategory,
+        isSubmitting: true,
+      ),
+    );
 
     try {
       await _repo.deleteObservation(observationId);
-      final updatedList =
-          current.observations.where((o) => o.id != observationId).toList();
-      emit(ObservationsSuccess(
-        observations: updatedList,
-        selectedCategory: current.selectedCategory,
-      ));
+      final updatedList = current.observations
+          .where((o) => o.id != observationId)
+          .toList();
+      emit(
+        ObservationsSuccess(
+          observations: updatedList,
+          selectedCategory: current.selectedCategory,
+        ),
+      );
     } catch (e) {
-      emit(ObservationsSuccess(
-        observations: current.observations,
-        selectedCategory: current.selectedCategory,
-        errorMessage: cleanErrorMessage(e),
-      ));
+      emit(
+        ObservationsSuccess(
+          observations: current.observations,
+          selectedCategory: current.selectedCategory,
+          errorMessage: cleanErrorMessage(e),
+        ),
+      );
     }
   }
 }

@@ -2,10 +2,6 @@ import 'dart:convert';
 
 import 'package:hive/hive.dart';
 
-/// Simple Hive-backed local database for offline caching and local persistence.
-///
-/// Stores JSON strings inside plain `Box<String>` boxes so no code generation
-/// or TypeAdapters are needed.
 class LocalStorageService {
   static const String authBoxName = 'auth_box';
   static const String childrenBoxName = 'children_box';
@@ -31,7 +27,6 @@ class LocalStorageService {
     return Hive.openBox<String>(name);
   }
 
-  /// Opens all Hive boxes used by MindBloom.
   Future<void> init() async {
     _authBox = await _openBox(authBoxName);
     _childrenBox = await _openBox(childrenBoxName);
@@ -40,10 +35,6 @@ class LocalStorageService {
     _calendarBox = await _openBox(calendarBoxName);
     _aiChatBox = await _openBox(aiChatBoxName);
   }
-
-  // ---------------------------------------------------------------------------
-  // Auth
-  // ---------------------------------------------------------------------------
 
   Future<void> saveUser(Map<String, dynamic> json) =>
       _authBox.put(_userKey, jsonEncode(json));
@@ -57,12 +48,10 @@ class LocalStorageService {
 
   Future<void> clearUser() => _authBox.delete(_userKey);
 
-  // ---------------------------------------------------------------------------
-  // Children
-  // ---------------------------------------------------------------------------
-
-  Future<void> saveChildren(String parentId, List<Map<String, dynamic>> items) =>
-      _childrenBox.put(parentId, jsonEncode(items));
+  Future<void> saveChildren(
+    String parentId,
+    List<Map<String, dynamic>> items,
+  ) => _childrenBox.put(parentId, jsonEncode(items));
 
   List<Map<String, dynamic>>? getChildren(String parentId) =>
       _readList(_childrenBox.get(parentId));
@@ -78,26 +67,23 @@ class LocalStorageService {
     await _milestonesBox.delete(childId);
     await _observationsBox.delete(childId);
     await _aiChatBox.delete(childId);
-    final events = getCalendarEvents()..removeWhere((e) => e['childId'] == childId);
+    final events = getCalendarEvents()
+      ..removeWhere((e) => e['childId'] == childId);
     await saveCalendarEvents(events);
   }
 
-  // ---------------------------------------------------------------------------
-  // Milestones
-  // ---------------------------------------------------------------------------
-
-  Future<void> saveMilestones(String childId, List<Map<String, dynamic>> items) =>
-      _milestonesBox.put(childId, jsonEncode(items));
+  Future<void> saveMilestones(
+    String childId,
+    List<Map<String, dynamic>> items,
+  ) => _milestonesBox.put(childId, jsonEncode(items));
 
   List<Map<String, dynamic>>? getMilestones(String childId) =>
       _readList(_milestonesBox.get(childId));
 
-  // ---------------------------------------------------------------------------
-  // Observations
-  // ---------------------------------------------------------------------------
-
-  Future<void> saveObservations(String childId, List<Map<String, dynamic>> items) =>
-      _observationsBox.put(childId, jsonEncode(items));
+  Future<void> saveObservations(
+    String childId,
+    List<Map<String, dynamic>> items,
+  ) => _observationsBox.put(childId, jsonEncode(items));
 
   List<Map<String, dynamic>>? getObservations(String childId) =>
       _readList(_observationsBox.get(childId));
@@ -115,31 +101,22 @@ class LocalStorageService {
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // Calendar
-  // ---------------------------------------------------------------------------
-
   Future<void> saveCalendarEvents(List<Map<String, dynamic>> items) =>
       _calendarBox.put(_calendarEventsKey, jsonEncode(items));
 
   List<Map<String, dynamic>> getCalendarEvents() =>
-      _readList(_calendarBox.get(_calendarEventsKey)) ?? <Map<String, dynamic>>[];
+      _readList(_calendarBox.get(_calendarEventsKey)) ??
+      <Map<String, dynamic>>[];
 
-  // ---------------------------------------------------------------------------
-  // AI Chat
-  // ---------------------------------------------------------------------------
-
-  Future<void> saveChatHistory(String childId, List<Map<String, dynamic>> items) =>
-      _aiChatBox.put(childId, jsonEncode(items));
+  Future<void> saveChatHistory(
+    String childId,
+    List<Map<String, dynamic>> items,
+  ) => _aiChatBox.put(childId, jsonEncode(items));
 
   List<Map<String, dynamic>> getChatHistory(String childId) =>
       _readList(_aiChatBox.get(childId)) ?? <Map<String, dynamic>>[];
 
   Future<void> clearChatHistory(String childId) => _aiChatBox.delete(childId);
-
-  // ---------------------------------------------------------------------------
-  // Session Clear
-  // ---------------------------------------------------------------------------
 
   Future<void> clearUserData() async {
     await Future.wait([

@@ -54,7 +54,8 @@ class MilestonesRepositoryImpl implements MilestonesRepository {
       final index = cached.indexWhere((m) => m['id'] == milestoneId);
       if (index >= 0) {
         final existing = Map<String, dynamic>.from(cached[index]);
-        final completedIds = (existing['completedChildIds'] as List<dynamic>?)
+        final completedIds =
+            (existing['completedChildIds'] as List<dynamic>?)
                 ?.cast<String>()
                 .toList() ??
             <String>[];
@@ -66,8 +67,9 @@ class MilestonesRepositoryImpl implements MilestonesRepository {
         existing['completedChildIds'] = completedIds;
         existing['achieved'] = serverModel?.achieved ?? completed;
         if (completed) {
-          existing['completedAt'] = (serverModel?.completedAt ?? DateTime.now().toUtc())
-              .toIso8601String();
+          existing['completedAt'] =
+              (serverModel?.completedAt ?? DateTime.now().toUtc())
+                  .toIso8601String();
         } else {
           existing.remove('completedAt');
         }
@@ -79,7 +81,10 @@ class MilestonesRepositoryImpl implements MilestonesRepository {
         }
         cached[index] = existing;
         await _storage.saveMilestones(childId, cached);
-        return MilestoneModel.fromJson(existing, childId: childId).toEntity(childId);
+        return MilestoneModel.fromJson(
+          existing,
+          childId: childId,
+        ).toEntity(childId);
       }
     }
 

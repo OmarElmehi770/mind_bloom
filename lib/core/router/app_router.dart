@@ -20,14 +20,15 @@ import '../../features/profile/presentation/pages/profile_screen.dart';
 import '../shell/main_shell.dart';
 import 'routes.dart';
 
-final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
+  debugLabel: 'root',
+);
 
 GoRouter createRouter() {
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: AppRoutes.splash,
     routes: [
-      // Top-level onboarding & auth routes
       GoRoute(
         path: AppRoutes.splash,
         builder: (context, state) => const SplashScreen(),
@@ -69,41 +70,35 @@ GoRouter createRouter() {
         },
       ),
 
-      // Child Hub routes
       GoRoute(
         path: AppRoutes.childProfile,
-        builder: (context, state) => ChildProfileScreen(
-          childId: state.pathParameters['id']!,
-        ),
+        builder: (context, state) =>
+            ChildProfileScreen(childId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.childMilestones,
-        builder: (context, state) => MilestonesScreen(
-          childId: state.pathParameters['id']!,
-        ),
+        builder: (context, state) =>
+            MilestonesScreen(childId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.childObservations,
-        builder: (context, state) => ObservationsDiaryScreen(
-          childId: state.pathParameters['id']!,
-        ),
+        builder: (context, state) =>
+            ObservationsDiaryScreen(childId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.childrenNew,
         builder: (context, state) => const AddChildScreen(isFirstChild: false),
       ),
 
-      // Profile
       GoRoute(
         path: AppRoutes.profile,
         builder: (context, state) => const ProfileScreen(),
       ),
 
-      // 4-Tab Stateful Bottom Navigation Shell
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) => MainShell(navigationShell: navigationShell),
+        builder: (context, state, navigationShell) =>
+            MainShell(navigationShell: navigationShell),
         branches: [
-          // Branch 0: Home
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -112,7 +107,6 @@ GoRouter createRouter() {
               ),
             ],
           ),
-          // Branch 1: Milestones
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -121,7 +115,6 @@ GoRouter createRouter() {
               ),
             ],
           ),
-          // Branch 2: Calendar
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -130,7 +123,6 @@ GoRouter createRouter() {
               ),
             ],
           ),
-          // Branch 3: Bloom AI
           StatefulShellBranch(
             routes: [
               GoRoute(

@@ -1,6 +1,4 @@
-/// Child age helpers used for age-band calibration (milestones, games).
 abstract final class AgeCalculator {
-  /// Whole months between [dob] and [now] (defaults to today).
   static int ageInMonths(DateTime dob, {DateTime? now}) {
     final ref = now ?? DateTime.now();
     var months = (ref.year - dob.year) * 12 + (ref.month - dob.month);
@@ -8,7 +6,6 @@ abstract final class AgeCalculator {
     return months < 0 ? 0 : months;
   }
 
-  /// Human-friendly age, e.g. "3 weeks", "8 months", "2 yrs 4 mos".
   static String describe(DateTime dob, {DateTime? now}) {
     final ref = now ?? DateTime.now();
     final months = ageInMonths(dob, now: ref);
@@ -24,15 +21,13 @@ abstract final class AgeCalculator {
     return rem == 0 ? '$years yrs' : '$years yrs $rem mos';
   }
 
-  /// Alias for describe
-  static String formatAge(DateTime dob, {DateTime? now}) => describe(dob, now: now);
+  static String formatAge(DateTime dob, {DateTime? now}) =>
+      describe(dob, now: now);
 
-  /// Developmental age band label used across the app.
   static AgeBand bandFor(DateTime dob, {DateTime? now}) =>
       AgeBand.fromMonths(ageInMonths(dob, now: now));
 }
 
-/// Age bands spanning MindBloom's 0–8 years scope.
 enum AgeBand {
   infant(0, 11, 'Infant · 0–12 mo'),
   toddler(12, 35, 'Toddler · 1–3 yrs'),
@@ -48,7 +43,7 @@ enum AgeBand {
   String get displayName => label;
 
   static AgeBand fromMonths(int months) => AgeBand.values.firstWhere(
-        (b) => months >= b.minMonths && months <= b.maxMonths,
-        orElse: () => months < 0 ? AgeBand.infant : AgeBand.earlySchool,
-      );
+    (b) => months >= b.minMonths && months <= b.maxMonths,
+    orElse: () => months < 0 ? AgeBand.infant : AgeBand.earlySchool,
+  );
 }

@@ -4,8 +4,6 @@ import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_typography.dart';
 
-/// Persistent notice that AI output is automated, preliminary guidance and
-/// not a diagnosis (FR-12, NFR-28).
 class AiDisclaimerBanner extends StatelessWidget {
   const AiDisclaimerBanner({super.key, this.compact = false});
   final bool compact;
@@ -25,12 +23,18 @@ class AiDisclaimerBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.info_outline_rounded, size: 18, color: AppColors.tertiaryDark),
+          const Icon(
+            Icons.info_outline_rounded,
+            size: 18,
+            color: AppColors.tertiaryDark,
+          ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               text,
-              style: AppTypography.caption.copyWith(color: AppColors.tertiaryDark),
+              style: AppTypography.caption.copyWith(
+                color: AppColors.tertiaryDark,
+              ),
               maxLines: compact ? 2 : null,
               overflow: compact ? TextOverflow.ellipsis : null,
             ),

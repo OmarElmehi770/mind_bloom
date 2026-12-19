@@ -42,7 +42,8 @@ class MainShell extends StatelessWidget {
               Row(
                 children: [
                   MbAvatar(
-                    initial: user?.firstName.characters.first.toUpperCase() ?? 'M',
+                    initial:
+                        user?.firstName.characters.first.toUpperCase() ?? 'M',
                     size: 48,
                     colorIndex: 1,
                   ),
@@ -51,10 +52,15 @@ class MainShell extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(user?.fullName ?? 'Mother', style: AppTypography.h3),
+                        Text(
+                          user?.fullName ?? 'Mother',
+                          style: AppTypography.h3,
+                        ),
                         Text(
                           user?.email ?? '',
-                          style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
+                          style: AppTypography.caption.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ],
                     ),
@@ -63,9 +69,14 @@ class MainShell extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.lg),
               ListTile(
-                leading: const Icon(Icons.manage_accounts_outlined, color: AppColors.primary),
+                leading: const Icon(
+                  Icons.manage_accounts_outlined,
+                  color: AppColors.primary,
+                ),
                 title: const Text('My Family & Account Hub'),
-                subtitle: const Text('Children, profile, and emergency hotlines'),
+                subtitle: const Text(
+                  'Children, profile, and emergency hotlines',
+                ),
                 trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
                 onTap: () {
                   Navigator.of(sheetContext).pop();
@@ -73,7 +84,10 @@ class MainShell extends StatelessWidget {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.child_care_rounded, color: AppColors.primary),
+                leading: const Icon(
+                  Icons.child_care_rounded,
+                  color: AppColors.primary,
+                ),
                 title: const Text('Manage Children'),
                 trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
                 onTap: () {
@@ -83,8 +97,14 @@ class MainShell extends StatelessWidget {
               ),
               const Divider(),
               ListTile(
-                leading: const Icon(Icons.logout_rounded, color: AppColors.error),
-                title: const Text('Log Out', style: TextStyle(color: AppColors.error)),
+                leading: const Icon(
+                  Icons.logout_rounded,
+                  color: AppColors.error,
+                ),
+                title: const Text(
+                  'Log Out',
+                  style: TextStyle(color: AppColors.error),
+                ),
                 onTap: () async {
                   Navigator.of(sheetContext).pop();
                   final authCubit = context.read<AuthCubit>();
@@ -107,8 +127,9 @@ class MainShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<ChildrenCubit, ChildrenState>(
       builder: (context, childrenState) {
-        final activeChild =
-            childrenState is ChildrenSuccess ? childrenState.activeChild : null;
+        final activeChild = childrenState is ChildrenSuccess
+            ? childrenState.activeChild
+            : null;
 
         return PopScope(
           canPop: navigationShell.currentIndex == 0,
@@ -127,7 +148,10 @@ class MainShell extends StatelessWidget {
                       borderRadius: BorderRadius.circular(AppRadii.pill),
                       onTap: () => ChildSwitcherSheet.show(context),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 4,
+                        ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -147,9 +171,14 @@ class MainShell extends StatelessWidget {
                                   children: [
                                     Text(
                                       activeChild.name,
-                                      style: AppTypography.label.copyWith(fontSize: 15),
+                                      style: AppTypography.label.copyWith(
+                                        fontSize: 15,
+                                      ),
                                     ),
-                                    const Icon(Icons.arrow_drop_down_rounded, size: 20),
+                                    const Icon(
+                                      Icons.arrow_drop_down_rounded,
+                                      size: 20,
+                                    ),
                                   ],
                                 ),
                                 Text(
@@ -195,8 +224,14 @@ class MainShell extends StatelessWidget {
                   label: 'Calendar',
                 ),
                 NavigationDestination(
-                  icon: Icon(Icons.auto_awesome_outlined, color: AppColors.tertiaryDark),
-                  selectedIcon: Icon(Icons.auto_awesome_rounded, color: AppColors.tertiaryDark),
+                  icon: Icon(
+                    Icons.auto_awesome_outlined,
+                    color: AppColors.tertiaryDark,
+                  ),
+                  selectedIcon: Icon(
+                    Icons.auto_awesome_rounded,
+                    color: AppColors.tertiaryDark,
+                  ),
                   label: 'Bloom AI',
                 ),
               ],

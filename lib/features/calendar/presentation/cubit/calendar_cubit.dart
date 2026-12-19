@@ -7,12 +7,10 @@ import '../../domain/repositories/calendar_repository.dart';
 import 'calendar_state.dart';
 
 class CalendarCubit extends Cubit<CalendarState> {
-  CalendarCubit(
-    this._repo, {
-    DateTime? initialDay,
-  })  : _selectedDay = initialDay ?? DateTime.now(),
-        _focusedDay = initialDay ?? DateTime.now(),
-        super(CalendarInitial());
+  CalendarCubit(this._repo, {DateTime? initialDay})
+    : _selectedDay = initialDay ?? DateTime.now(),
+      _focusedDay = initialDay ?? DateTime.now(),
+      super(CalendarInitial());
 
   final CalendarRepository _repo;
 
@@ -59,7 +57,9 @@ class CalendarCubit extends Cubit<CalendarState> {
       emit(_buildSuccess(events));
     } catch (e) {
       if (previous != null) {
-        emit(_buildSuccess(previous.events, errorMessage: cleanErrorMessage(e)));
+        emit(
+          _buildSuccess(previous.events, errorMessage: cleanErrorMessage(e)),
+        );
       } else {
         emit(CalendarError(message: cleanErrorMessage(e)));
       }
@@ -112,10 +112,12 @@ class CalendarCubit extends Cubit<CalendarState> {
       final created = await _repo.addReminder(reminder);
       _selectedDay = created.startTime;
       _focusedDay = created.startTime;
-      emit(_buildSuccess(
-        [...currentEvents, created],
-        feedbackMessage: 'Reminder saved to calendar!',
-      ));
+      emit(
+        _buildSuccess([
+          ...currentEvents,
+          created,
+        ], feedbackMessage: 'Reminder saved to calendar!'),
+      );
     } catch (e) {
       emit(_buildSuccess(currentEvents, errorMessage: cleanErrorMessage(e)));
     }
@@ -129,8 +131,9 @@ class CalendarCubit extends Cubit<CalendarState> {
     emit(_buildSuccess(current.events, isSubmitting: true));
     try {
       await _repo.deleteReminder(eventId);
-      final updatedEvents =
-          current.events.where((e) => e.id != eventId).toList();
+      final updatedEvents = current.events
+          .where((e) => e.id != eventId)
+          .toList();
       emit(_buildSuccess(updatedEvents, feedbackMessage: 'Reminder deleted.'));
     } catch (e) {
       emit(_buildSuccess(current.events, errorMessage: cleanErrorMessage(e)));
@@ -148,8 +151,9 @@ class CalendarCubit extends Cubit<CalendarState> {
         eventId: eventId,
         duration: duration,
       );
-      final updated =
-          current.events.map((e) => e.id == eventId ? snoozed : e).toList();
+      final updated = current.events
+          .map((e) => e.id == eventId ? snoozed : e)
+          .toList();
       emit(_buildSuccess(updated));
     } catch (e) {
       emit(_buildSuccess(current.events, errorMessage: cleanErrorMessage(e)));
@@ -167,14 +171,17 @@ class CalendarCubit extends Cubit<CalendarState> {
         eventId: eventId,
         childId: childId,
       );
-      final events =
-          current.events.map((e) => e.id == eventId ? updated : e).toList();
-      emit(_buildSuccess(
-        events,
-        feedbackMessage: updated.isCompleted
-            ? 'Event marked completed!'
-            : 'Event marked incomplete.',
-      ));
+      final events = current.events
+          .map((e) => e.id == eventId ? updated : e)
+          .toList();
+      emit(
+        _buildSuccess(
+          events,
+          feedbackMessage: updated.isCompleted
+              ? 'Event marked completed!'
+              : 'Event marked incomplete.',
+        ),
+      );
     } catch (e) {
       emit(_buildSuccess(current.events, errorMessage: cleanErrorMessage(e)));
     }
@@ -188,12 +195,15 @@ class CalendarCubit extends Cubit<CalendarState> {
     emit(_buildSuccess(current.events, isSubmitting: true));
     try {
       final updated = await _repo.approveReschedule(eventId);
-      final events =
-          current.events.map((e) => e.id == eventId ? updated : e).toList();
-      emit(_buildSuccess(
-        events,
-        feedbackMessage: 'Reschedule approved! Calendar updated.',
-      ));
+      final events = current.events
+          .map((e) => e.id == eventId ? updated : e)
+          .toList();
+      emit(
+        _buildSuccess(
+          events,
+          feedbackMessage: 'Reschedule approved! Calendar updated.',
+        ),
+      );
     } catch (e) {
       emit(_buildSuccess(current.events, errorMessage: cleanErrorMessage(e)));
     }
@@ -207,12 +217,15 @@ class CalendarCubit extends Cubit<CalendarState> {
     emit(_buildSuccess(current.events, isSubmitting: true));
     try {
       final updated = await _repo.declineReschedule(eventId);
-      final events =
-          current.events.map((e) => e.id == eventId ? updated : e).toList();
-      emit(_buildSuccess(
-        events,
-        feedbackMessage: 'Reschedule declined. Kept original time.',
-      ));
+      final events = current.events
+          .map((e) => e.id == eventId ? updated : e)
+          .toList();
+      emit(
+        _buildSuccess(
+          events,
+          feedbackMessage: 'Reschedule declined. Kept original time.',
+        ),
+      );
     } catch (e) {
       emit(_buildSuccess(current.events, errorMessage: cleanErrorMessage(e)));
     }

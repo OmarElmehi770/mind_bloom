@@ -25,13 +25,11 @@ class AuthRepositoryImpl implements AuthRepository {
       await storage.saveUser(user.toJson());
       return user.toEntity();
     } catch (_) {
-      // If AuthInterceptor cleared the token (401), treat session as expired.
       final remainingToken = await local.readToken();
       if (remainingToken == null) {
         await storage.clearUser();
         return null;
       }
-      // Offline fallback: return cached user profile from Hive.
       final cached = storage.getUser();
       if (cached != null) {
         return UserModel.fromJson(cached).toEntity();
@@ -41,7 +39,10 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<AppUser> login({required String email, required String password}) async {
+  Future<AppUser> login({
+    required String email,
+    required String password,
+  }) async {
     final res = await remote.login(email.trim().toLowerCase(), password);
     await local.saveToken(res.token);
     await storage.saveUser(res.user.toJson());
@@ -76,7 +77,6 @@ class AuthRepositoryImpl implements AuthRepository {
         await remote.logout(token);
       }
     } catch (_) {
-      // Still sign out locally if the server is unreachable.
     } finally {
       await local.clear();
       await storage.clearUserData();

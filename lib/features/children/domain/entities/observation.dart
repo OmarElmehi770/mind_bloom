@@ -15,15 +15,11 @@ class Observation {
 
   DateTime get timestamp => createdAt;
 
-  Observation copyWith({
-    String? category,
-    String? note,
-  }) =>
-      Observation(
-        id: id,
-        childId: childId,
-        category: category ?? this.category,
-        note: note ?? this.note,
-        createdAt: createdAt,
-      );
+  Observation copyWith({String? category, String? note}) => Observation(
+    id: id,
+    childId: childId,
+    category: category ?? this.category,
+    note: note ?? this.note,
+    createdAt: createdAt,
+  );
 }

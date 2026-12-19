@@ -1,4 +1,3 @@
-/// MindBloom design-system components.
 library;
 
 export 'ai_disclaimer_banner.dart';

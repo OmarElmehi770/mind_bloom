@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 
-/// Circular avatar showing a photo, or an initial on a pastel background.
 class MbAvatar extends StatelessWidget {
   const MbAvatar({
     required this.initial,
@@ -49,7 +48,8 @@ class MbAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = AppColors.avatarPalette[colorIndex % AppColors.avatarPalette.length];
+    final bg =
+        AppColors.avatarPalette[colorIndex % AppColors.avatarPalette.length];
     return Semantics(
       label: semanticLabel,
       image: true,
@@ -59,11 +59,17 @@ class MbAvatar extends StatelessWidget {
         padding: ringColor == null ? null : const EdgeInsets.all(2.5),
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: ringColor == null ? null : Border.all(color: ringColor!, width: 2),
+          border: ringColor == null
+              ? null
+              : Border.all(color: ringColor!, width: 2),
         ),
         child: ClipOval(
           child: photoBytes != null
-              ? Image.memory(photoBytes!, fit: BoxFit.cover, gaplessPlayback: true)
+              ? Image.memory(
+                  photoBytes!,
+                  fit: BoxFit.cover,
+                  gaplessPlayback: true,
+                )
               : ColoredBox(
                   color: bg,
                   child: Center(

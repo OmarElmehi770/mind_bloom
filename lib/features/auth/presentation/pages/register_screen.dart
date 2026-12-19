@@ -53,10 +53,10 @@ class _RegisterFormState extends State<_RegisterForm> {
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
       context.read<AuthFormCubit>().register(
-            fullName: _nameController.text,
-            email: _emailController.text,
-            password: _passwordController.text,
-          );
+        fullName: _nameController.text,
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
     }
   }
 
@@ -76,7 +76,6 @@ class _RegisterFormState extends State<_RegisterForm> {
             context.read<AuthCubit>().setAuthenticated(state.user!);
             await context.read<ChildrenCubit>().loadChildren(state.user!.id);
             if (!context.mounted) return;
-            // Immediate access: seamlessly prompt to add first child
             context.go(AppRoutes.addChildOnboarding);
           }
         },
@@ -94,7 +93,9 @@ class _RegisterFormState extends State<_RegisterForm> {
                     const SizedBox(height: AppSpacing.xs),
                     Text(
                       'Join MindBloom to start your child\'s developmental journey.',
-                      style: AppTypography.bodyLarge.copyWith(color: AppColors.textSecondary),
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.xl),
 
@@ -107,7 +108,11 @@ class _RegisterFormState extends State<_RegisterForm> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.error_outline_rounded, color: AppColors.error, size: 20),
+                            const Icon(
+                              Icons.error_outline_rounded,
+                              color: AppColors.error,
+                              size: 20,
+                            ),
                             const SizedBox(width: AppSpacing.sm),
                             Expanded(
                               child: Text(
@@ -168,7 +173,10 @@ class _RegisterFormState extends State<_RegisterForm> {
                       isPassword: true,
                       textInputAction: TextInputAction.done,
                       prefixIcon: Icons.lock_outline_rounded,
-                      validator: (v) => Validators.confirmPassword(v, _passwordController.text),
+                      validator: (v) => Validators.confirmPassword(
+                        v,
+                        _passwordController.text,
+                      ),
                       onFieldSubmitted: (_) => _submit(),
                     ),
                     const SizedBox(height: AppSpacing.xl),
@@ -185,7 +193,9 @@ class _RegisterFormState extends State<_RegisterForm> {
                       children: [
                         Text(
                           'Already registered?',
-                          style: AppTypography.body.copyWith(color: AppColors.textSecondary),
+                          style: AppTypography.body.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                         TextButton(
                           onPressed: () => context.push(AppRoutes.login),

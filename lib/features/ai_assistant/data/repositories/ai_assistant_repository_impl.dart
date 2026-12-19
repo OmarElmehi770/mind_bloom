@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:mommies_groub/core/storage/local_storage_service.dart';
 import 'package:mommies_groub/core/utils/app_types.dart';
+
 import '../../../calendar/domain/entities/calendar_event.dart';
 import '../../../calendar/domain/repositories/calendar_repository.dart';
 import '../../../children/domain/repositories/milestones_repository.dart';
@@ -65,8 +66,9 @@ class AiAssistantRepositoryImpl implements AiAssistantRepository {
 
     if (milestonesRepository != null) {
       try {
-        final list =
-            await milestonesRepository!.getMilestonesForChild(context.childId);
+        final list = await milestonesRepository!.getMilestonesForChild(
+          context.childId,
+        );
         final done = <String>[];
         final pending = <String>[];
         for (final m in list) {
@@ -84,8 +86,9 @@ class AiAssistantRepositoryImpl implements AiAssistantRepository {
 
     if (observationsRepository != null) {
       try {
-        final list = await observationsRepository!
-            .getObservationsForChild(context.childId);
+        final list = await observationsRepository!.getObservationsForChild(
+          context.childId,
+        );
         obsList = list
             .map((o) => o.note.trim())
             .where((t) => t.isNotEmpty)
@@ -113,7 +116,6 @@ class AiAssistantRepositoryImpl implements AiAssistantRepository {
     final savedConversationId = _getConversationId(context.childId);
     final enrichedContext = await _enrichContext(context);
 
-    // 1. Record and persist user message locally
     final userMsg = ChatMessage(
       id: 'msg_${uuid.v4().substring(0, 8)}',
       text: userMessage,
@@ -123,7 +125,6 @@ class AiAssistantRepositoryImpl implements AiAssistantRepository {
     final historyWithUser = [...priorHistory, userMsg];
     await _saveHistory(context.childId, historyWithUser);
 
-    // 2. Dispatch to live FastAPI backend, falling back cleanly when offline
     try {
       final aiResponse = await _dataSource.sendMessage(
         text: userMessage,
@@ -132,10 +133,8 @@ class AiAssistantRepositoryImpl implements AiAssistantRepository {
         history: priorHistory,
       );
 
-      // 3. Persist conversation_id per child
       await _saveConversationId(context.childId, aiResponse.conversationId);
 
-      // 4. Sync monitoring tasks to Hive calendar & observations
       if (aiResponse.monitoringTasks.isNotEmpty) {
         await _syncAiMonitoringTasks(
           childId: context.childId,
@@ -155,7 +154,6 @@ class AiAssistantRepositoryImpl implements AiAssistantRepository {
         );
       }
 
-      // 5. Persist AI response locally
       await _saveHistory(context.childId, [...historyWithUser, aiResponse]);
       return aiResponse;
     } catch (e) {
@@ -163,8 +161,7 @@ class AiAssistantRepositoryImpl implements AiAssistantRepository {
 
       final offlineReply = ChatMessage(
         id: 'msg_${uuid.v4().substring(0, 8)}',
-        text:
-            'You\'re currently offline, so Bloom AI couldn\'t reach the server right now. Your message was saved locally — please reconnect and try again.\n\nIf this is an urgent medical emergency, call Egypt Ambulance (123) or Police (122) immediately.',
+        text: 'You\'re currently offline, so Bloom AI couldn\'t reach the server right now. Your message was saved locally — please reconnect and try again.\n\nIf this is an urgent medical emergency, call Egypt Ambulance (123) or Police (122) immediately.',
         isUser: false,
         timestamp: DateTime.now(),
         showTriageBanner: false,
@@ -189,18 +186,20 @@ class AiAssistantRepositoryImpl implements AiAssistantRepository {
           : 'Structured monitoring task calibrated for $childName$freqSuffix.';
 
       if (calendarRepository != null) {
-        await calendarRepository!.scheduleEvent(CalendarEvent(
-          id: 'evt_${uuid.v4().substring(0, 8)}',
-          childId: childId,
-          childName: childName,
-          type: CalendarEntryType.aiTask,
-          title: t.title,
-          description: instructions,
-          startTime: startTime,
-          endTime: startTime.add(const Duration(minutes: 15)),
-          specialistName: 'Bloom AI Assistant',
-          locationOrMode: t.frequency ?? 'Daily Check-in',
-        ));
+        await calendarRepository!.scheduleEvent(
+          CalendarEvent(
+            id: 'evt_${uuid.v4().substring(0, 8)}',
+            childId: childId,
+            childName: childName,
+            type: CalendarEntryType.aiTask,
+            title: t.title,
+            description: instructions,
+            startTime: startTime,
+            endTime: startTime.add(const Duration(minutes: 15)),
+            specialistName: 'Bloom AI Assistant',
+            locationOrMode: t.frequency ?? 'Daily Check-in',
+          ),
+        );
       }
     }
 
@@ -235,9 +234,7 @@ class AiAssistantRepositoryImpl implements AiAssistantRepository {
     if (convId != null && convId.isNotEmpty) {
       try {
         await _dataSource.clearConversation(convId);
-      } catch (_) {
-        // Local reset always succeeds even if the network/server is unreachable.
-      }
+      } catch (_) {}
     }
     await _storage.clearChatHistory(childId);
     _conversationIds.remove(childId);
@@ -254,18 +251,20 @@ class AiAssistantRepositoryImpl implements AiAssistantRepository {
     required DateTime scheduledDate,
   }) async {
     if (calendarRepository != null) {
-      await calendarRepository!.scheduleEvent(CalendarEvent(
-        id: 'evt_${uuid.v4().substring(0, 8)}',
-        childId: childId,
-        childName: childName,
-        type: CalendarEntryType.game,
-        title: gameTitle,
-        description:
-            'Diagnostic play session assigned by Bloom AI as part of "$planTitle".',
-        startTime: scheduledDate,
-        endTime: scheduledDate.add(const Duration(minutes: 15)),
-        locationOrMode: 'In-App Diagnostic Game',
-      ));
+      await calendarRepository!.scheduleEvent(
+        CalendarEvent(
+          id: 'evt_${uuid.v4().substring(0, 8)}',
+          childId: childId,
+          childName: childName,
+          type: CalendarEntryType.game,
+          title: gameTitle,
+          description:
+              'Diagnostic play session assigned by Bloom AI as part of "$planTitle".',
+          startTime: scheduledDate,
+          endTime: scheduledDate.add(const Duration(minutes: 15)),
+          locationOrMode: 'In-App Diagnostic Game',
+        ),
+      );
     }
 
     if (observationsRepository != null) {

@@ -31,7 +31,10 @@ class ChildrenRepositoryImpl implements ChildrenRepository {
     } catch (_) {
       final cached = _storage.getChildren(parentId);
       if (cached != null) {
-        return cached.map(ChildModel.fromJson).map((m) => m.toEntity()).toList();
+        return cached
+            .map(ChildModel.fromJson)
+            .map((m) => m.toEntity())
+            .toList();
       }
       rethrow;
     }
@@ -39,22 +42,25 @@ class ChildrenRepositoryImpl implements ChildrenRepository {
 
   @override
   Future<Child> addChild(NewChild input) async {
-    final error = Validators.name(input.name, field: 'Child\'s name') ??
+    final error =
+        Validators.name(input.name, field: 'Child\'s name') ??
         Validators.childDob(input.dateOfBirth) ??
         (input.sex == null ? 'Please select biological sex' : null);
     if (error != null) throw Exception(error);
 
     final trimmedName = input.name.trim();
-    final localModel = ChildModel.fromEntity(Child(
-      id: 'c_${uuid.v4()}',
-      parentId: input.parentId,
-      name: trimmedName,
-      dateOfBirth: input.dateOfBirth!,
-      sex: input.sex!,
-      photoBytes: input.photoBytes,
-      avatarColorIndex: trimmedName.hashCode.abs() % 6,
-      createdAt: DateTime.now().toUtc(),
-    ));
+    final localModel = ChildModel.fromEntity(
+      Child(
+        id: 'c_${uuid.v4()}',
+        parentId: input.parentId,
+        name: trimmedName,
+        dateOfBirth: input.dateOfBirth!,
+        sex: input.sex!,
+        photoBytes: input.photoBytes,
+        avatarColorIndex: trimmedName.hashCode.abs() % 6,
+        createdAt: DateTime.now().toUtc(),
+      ),
+    );
 
     late ChildModel saved;
     try {
@@ -64,7 +70,8 @@ class ChildrenRepositoryImpl implements ChildrenRepository {
       saved = localModel;
     }
 
-    final existing = _storage.getChildren(input.parentId) ?? <Map<String, dynamic>>[];
+    final existing =
+        _storage.getChildren(input.parentId) ?? <Map<String, dynamic>>[];
     existing.add(saved.toJson());
     await _storage.saveChildren(input.parentId, existing);
 
@@ -73,7 +80,8 @@ class ChildrenRepositoryImpl implements ChildrenRepository {
 
   @override
   Future<Child> updateChild(Child child) async {
-    final error = Validators.name(child.name, field: 'Child\'s name') ??
+    final error =
+        Validators.name(child.name, field: 'Child\'s name') ??
         Validators.childDob(child.dateOfBirth);
     if (error != null) throw Exception(error);
 
@@ -86,7 +94,8 @@ class ChildrenRepositoryImpl implements ChildrenRepository {
       saved = localModel;
     }
 
-    final existing = _storage.getChildren(child.parentId) ?? <Map<String, dynamic>>[];
+    final existing =
+        _storage.getChildren(child.parentId) ?? <Map<String, dynamic>>[];
     final index = existing.indexWhere((c) => c['id'] == child.id);
     if (index >= 0) {
       existing[index] = saved.toJson();

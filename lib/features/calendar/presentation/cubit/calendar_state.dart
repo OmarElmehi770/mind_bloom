@@ -29,7 +29,6 @@ class CalendarSuccess extends CalendarState {
     this.errorMessage,
   });
 
-  /// Returns events filtered by the active child filter and matching the given day.
   List<CalendarEvent> eventsForDay(DateTime day) {
     return events.where((e) {
       if (selectedChildId != null && e.childId != selectedChildId) {
@@ -41,7 +40,6 @@ class CalendarSuccess extends CalendarState {
     }).toList();
   }
 
-  /// Events scheduled on the currently selected calendar day.
   List<CalendarEvent> get selectedDayEvents => eventsForDay(selectedDay);
 }
 

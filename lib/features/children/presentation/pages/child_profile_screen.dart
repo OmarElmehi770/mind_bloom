@@ -35,9 +35,8 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
           if (_isDeleting) {
             setState(() => _isDeleting = false);
           }
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.errorMessage!)),
-          );
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(state.errorMessage!)));
           return;
         }
         if (_isDeleting && !state.children.any((c) => c.id == widget.childId)) {
@@ -48,27 +47,26 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
           context.go(AppRoutes.home);
           return;
         }
-        if (!state.children.any((c) => c.id == widget.childId) && !_isDeleting) {
-          // If the child was deleted or doesn't exist, pop to home
+        if (!state.children.any((c) => c.id == widget.childId) &&
+            !_isDeleting) {
           if (context.mounted && context.canPop()) {
             context.pop();
           }
         }
       },
       builder: (context, state) {
-        final children =
-            state is ChildrenSuccess ? state.children : const <Child>[];
+        final children = state is ChildrenSuccess
+            ? state.children
+            : const <Child>[];
         final child = children.cast<Child?>().firstWhere(
-              (c) => c?.id == widget.childId,
-              orElse: () => null,
-            );
+          (c) => c?.id == widget.childId,
+          orElse: () => null,
+        );
 
         if (child == null) {
           return Scaffold(
             appBar: AppBar(title: const Text('Child Profile')),
-            body: const Center(
-              child: Text('Child profile not found.'),
-            ),
+            body: const Center(child: Text('Child profile not found.')),
           );
         }
 
@@ -91,7 +89,6 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Header Card
                 MbCard(
                   padding: const EdgeInsets.all(AppSpacing.xl),
                   child: Column(
@@ -139,10 +136,11 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
 
-                // Quick Navigation Hub for Child Metrics
                 Text(
                   'Child Metrics & Hub',
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 _MetricTile(
@@ -158,11 +156,11 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                   iconColor: AppColors.secondary600,
                   title: 'Observations Diary',
                   subtitle: 'Behavioral and sensory notes & tags',
-                  onTap: () => context.push('/children/${child.id}/observations'),
+                  onTap: () =>
+                      context.push('/children/${child.id}/observations'),
                 ),
                 const SizedBox(height: AppSpacing.xl),
 
-                // Additional Actions
                 MbButton.secondary(
                   label: 'Add Another Child',
                   icon: Icons.add_rounded,
@@ -173,7 +171,9 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                   label: _isDeleting ? 'Deleting...' : 'Delete Child Profile',
                   icon: Icons.delete_outline_rounded,
                   isLoading: _isDeleting,
-                  onPressed: _isDeleting ? null : () => _confirmDeleteChild(context, child),
+                  onPressed: _isDeleting
+                      ? null
+                      : () => _confirmDeleteChild(context, child),
                 ),
                 const SizedBox(height: AppSpacing.xxl),
               ],
@@ -220,7 +220,9 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                         final picked = await showDatePicker(
                           context: context,
                           initialDate: selectedDob,
-                          firstDate: DateTime.now().subtract(const Duration(days: 365 * 9)),
+                          firstDate: DateTime.now().subtract(
+                            const Duration(days: 365 * 9),
+                          ),
                           lastDate: DateTime.now(),
                         );
                         if (picked != null) {
@@ -287,7 +289,11 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
       context: context,
       builder: (dialogCtx) {
         return AlertDialog(
-          icon: const Icon(Icons.warning_amber_rounded, color: AppColors.error500, size: 40),
+          icon: const Icon(
+            Icons.warning_amber_rounded,
+            color: AppColors.error500,
+            size: 40,
+          ),
           title: Text('Delete ${child.name}?'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -306,15 +312,19 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.info_outline, size: 20, color: AppColors.error600),
+                    const Icon(
+                      Icons.info_outline,
+                      size: 20,
+                      color: AppColors.error600,
+                    ),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
                         'Warning: All milestones and observations recorded for ${child.name} will also be removed.',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppColors.error700,
-                              fontWeight: FontWeight.w600,
-                            ),
+                          color: AppColors.error700,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -328,7 +338,9 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
               child: const Text('Cancel'),
             ),
             FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: AppColors.error500),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.error500,
+              ),
               onPressed: () {
                 Navigator.of(dialogCtx).pop();
                 setState(() => _isDeleting = true);
@@ -381,12 +393,16 @@ class _MetricTile extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: theme.textTheme.bodySmall?.copyWith(color: AppColors.neutral600),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppColors.neutral600,
+                  ),
                 ),
               ],
             ),

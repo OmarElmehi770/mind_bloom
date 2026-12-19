@@ -41,7 +41,7 @@ class _MilestonesView extends StatefulWidget {
 }
 
 class _MilestonesViewState extends State<_MilestonesView> {
-  MilestoneDomain? _selectedDomain; // null = all domains
+  MilestoneDomain? _selectedDomain;
   String? _lastLoadedChildId;
 
   void _syncChildMilestones(String? effectiveChildId) {
@@ -58,8 +58,9 @@ class _MilestonesViewState extends State<_MilestonesView> {
     final children = childrenState is ChildrenSuccess
         ? childrenState.children
         : const <Child>[];
-    final activeChild =
-        childrenState is ChildrenSuccess ? childrenState.activeChild : null;
+    final activeChild = childrenState is ChildrenSuccess
+        ? childrenState.activeChild
+        : null;
     final effectiveChildId = widget.childId ?? activeChild?.id;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -87,9 +88,9 @@ class _MilestonesViewState extends State<_MilestonesView> {
     }
 
     final child = children.cast<Child?>().firstWhere(
-          (c) => c?.id == effectiveChildId,
-          orElse: () => null,
-        );
+      (c) => c?.id == effectiveChildId,
+      orElse: () => null,
+    );
 
     final childName = child?.name ?? 'Child';
     final ageBand = child?.ageBand ?? AgeBand.toddler;
@@ -103,9 +104,8 @@ class _MilestonesViewState extends State<_MilestonesView> {
       body: BlocConsumer<MilestonesCubit, MilestonesState>(
         listener: (context, state) {
           if (state is MilestonesSuccess && state.errorMessage != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.errorMessage!)),
-            );
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(state.errorMessage!)));
           }
         },
         builder: (context, state) {
@@ -120,8 +120,9 @@ class _MilestonesViewState extends State<_MilestonesView> {
                 title: 'Unable to Load Milestones',
                 message: state.message,
                 actionLabel: 'Retry',
-                onAction: () =>
-                    context.read<MilestonesCubit>().loadMilestones(effectiveChildId),
+                onAction: () => context.read<MilestonesCubit>().loadMilestones(
+                  effectiveChildId,
+                ),
               ),
             );
           }
@@ -130,20 +131,21 @@ class _MilestonesViewState extends State<_MilestonesView> {
           final ageBandMilestones = successState.forAgeBand(ageBand);
           final showingAllFallback =
               ageBandMilestones.isEmpty && successState.milestones.isNotEmpty;
-          final activeMilestones =
-              showingAllFallback ? successState.milestones : ageBandMilestones;
+          final activeMilestones = showingAllFallback
+              ? successState.milestones
+              : ageBandMilestones;
           final total = activeMilestones.length;
-          final completed =
-              activeMilestones.where((m) => m.isCompleted).length;
+          final completed = activeMilestones.where((m) => m.isCompleted).length;
           final progress = total == 0 ? 0.0 : completed / total;
 
           final filteredList = _selectedDomain == null
               ? activeMilestones
-              : activeMilestones.where((m) => m.domain == _selectedDomain).toList();
+              : activeMilestones
+                    .where((m) => m.domain == _selectedDomain)
+                    .toList();
 
           return CustomScrollView(
             slivers: [
-              // Top Progress Header
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.md),
@@ -163,7 +165,9 @@ class _MilestonesViewState extends State<_MilestonesView> {
                                     value: progress,
                                     strokeWidth: 6,
                                     backgroundColor: AppColors.neutral200,
-                                    valueColor: const AlwaysStoppedAnimation(AppColors.primary600),
+                                    valueColor: const AlwaysStoppedAnimation(
+                                      AppColors.primary600,
+                                    ),
                                   ),
                                 ),
                                 Text(
@@ -184,9 +188,8 @@ class _MilestonesViewState extends State<_MilestonesView> {
                                     showingAllFallback
                                         ? 'All Developmental Milestones'
                                         : ageBand.displayName,
-                                    style: theme.textTheme.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                                    style: theme.textTheme.titleMedium
+                                        ?.copyWith(fontWeight: FontWeight.bold),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
@@ -206,17 +209,19 @@ class _MilestonesViewState extends State<_MilestonesView> {
                 ),
               ),
 
-              // Domain Filter Chips
               SliverToBoxAdapter(
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                  ),
                   child: Row(
                     children: [
                       MbChoiceChip(
                         label: 'All Domains',
                         selected: _selectedDomain == null,
-                        onSelected: (_) => setState(() => _selectedDomain = null),
+                        onSelected: (_) =>
+                            setState(() => _selectedDomain = null),
                       ),
                       const SizedBox(width: AppSpacing.xs),
                       ...MilestoneDomain.values.map((domain) {
@@ -225,7 +230,8 @@ class _MilestonesViewState extends State<_MilestonesView> {
                           child: MbChoiceChip(
                             label: domain.displayName,
                             selected: _selectedDomain == domain,
-                            onSelected: (_) => setState(() => _selectedDomain = domain),
+                            onSelected: (_) =>
+                                setState(() => _selectedDomain = domain),
                           ),
                         );
                       }),
@@ -236,7 +242,6 @@ class _MilestonesViewState extends State<_MilestonesView> {
 
               const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
 
-              // Checklist Items
               if (filteredList.isEmpty)
                 const SliverFillRemaining(
                   hasScrollBody: false,
@@ -250,26 +255,25 @@ class _MilestonesViewState extends State<_MilestonesView> {
                 )
               else
                 SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                  ),
                   sliver: SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final item = filteredList[index];
-                        return _MilestoneItemCard(
-                          milestone: item,
-                          onToggle: (bool? val) {
-                            if (val != null) {
-                              context.read<MilestonesCubit>().toggleMilestone(
-                                    milestoneId: item.id,
-                                    childId: effectiveChildId,
-                                    completed: val,
-                                  );
-                            }
-                          },
-                        );
-                      },
-                      childCount: filteredList.length,
-                    ),
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final item = filteredList[index];
+                      return _MilestoneItemCard(
+                        milestone: item,
+                        onToggle: (bool? val) {
+                          if (val != null) {
+                            context.read<MilestonesCubit>().toggleMilestone(
+                              milestoneId: item.id,
+                              childId: effectiveChildId,
+                              completed: val,
+                            );
+                          }
+                        },
+                      );
+                    }, childCount: filteredList.length),
                   ),
                 ),
 
@@ -283,10 +287,7 @@ class _MilestonesViewState extends State<_MilestonesView> {
 }
 
 class _MilestoneItemCard extends StatelessWidget {
-  const _MilestoneItemCard({
-    required this.milestone,
-    required this.onToggle,
-  });
+  const _MilestoneItemCard({required this.milestone, required this.onToggle});
 
   final Milestone milestone;
   final ValueChanged<bool?> onToggle;
@@ -306,7 +307,9 @@ class _MilestoneItemCard extends StatelessWidget {
             Checkbox(
               value: isDone,
               activeColor: AppColors.primary600,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(4),
+              ),
               onChanged: onToggle,
             ),
             const SizedBox(width: AppSpacing.xs),
@@ -318,9 +321,13 @@ class _MilestoneItemCard extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
-                            color: _domainColor(milestone.domain).withValues(alpha: 0.12),
+                            color: _domainColor(milestone.domain)
+                                .withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(AppRadius.xs),
                           ),
                           child: Text(
@@ -351,7 +358,9 @@ class _MilestoneItemCard extends StatelessWidget {
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w600,
                       decoration: isDone ? TextDecoration.lineThrough : null,
-                      color: isDone ? AppColors.neutral500 : AppColors.neutral900,
+                      color: isDone
+                          ? AppColors.neutral500
+                          : AppColors.neutral900,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -371,7 +380,8 @@ class _MilestoneItemCard extends StatelessWidget {
                       ),
                     ),
                   ],
-                  if (milestone.notes != null && milestone.notes!.isNotEmpty) ...[
+                  if (milestone.notes != null &&
+                      milestone.notes!.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(
                       'Note: ${milestone.notes!}',

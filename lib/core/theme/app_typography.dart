@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
-/// Typography scale: Nunito for headings, Inter for body/UI.
 abstract final class AppTypography {
   static const headingFamily = 'Nunito';
   static const bodyFamily = 'Inter';
@@ -75,20 +74,20 @@ abstract final class AppTypography {
   );
 
   static TextTheme get textTheme => const TextTheme(
-        displayLarge: display,
-        displayMedium: display,
-        displaySmall: h1,
-        headlineLarge: h1,
-        headlineMedium: h2,
-        headlineSmall: h3,
-        titleLarge: h2,
-        titleMedium: h3,
-        titleSmall: label,
-        bodyLarge: bodyLarge,
-        bodyMedium: body,
-        bodySmall: caption,
-        labelLarge: label,
-        labelMedium: label,
-        labelSmall: overline,
-      );
+    displayLarge: display,
+    displayMedium: display,
+    displaySmall: h1,
+    headlineLarge: h1,
+    headlineMedium: h2,
+    headlineSmall: h3,
+    titleLarge: h2,
+    titleMedium: h3,
+    titleSmall: label,
+    bodyLarge: bodyLarge,
+    bodyMedium: body,
+    bodySmall: caption,
+    labelLarge: label,
+    labelMedium: label,
+    labelSmall: overline,
+  );
 }

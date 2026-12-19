@@ -61,7 +61,8 @@ class ObservationsRepositoryImpl implements ObservationsRepository {
       saved = model;
     }
 
-    final existing = _storage.getObservations(childId) ?? <Map<String, dynamic>>[];
+    final existing =
+        _storage.getObservations(childId) ?? <Map<String, dynamic>>[];
     existing.insert(0, saved.toJson());
     await _storage.saveObservations(childId, existing);
 
@@ -75,12 +76,15 @@ class ObservationsRepositoryImpl implements ObservationsRepository {
     try {
       saved = await _remote.updateObservation(model);
     } catch (e) {
-      final isUnsupported = e.toString().toLowerCase().contains('not supported');
+      final isUnsupported = e.toString().toLowerCase().contains(
+        'not supported',
+      );
       if (!isNetworkError(e) && !isUnsupported) rethrow;
     }
 
     final existing =
-        _storage.getObservations(observation.childId) ?? <Map<String, dynamic>>[];
+        _storage.getObservations(observation.childId) ??
+        <Map<String, dynamic>>[];
     final index = existing.indexWhere((o) => o['id'] == observation.id);
     if (index >= 0) {
       existing[index] = saved.toJson();
@@ -94,7 +98,9 @@ class ObservationsRepositoryImpl implements ObservationsRepository {
     try {
       await _remote.deleteObservation(observationId);
     } catch (e) {
-      final isUnsupported = e.toString().toLowerCase().contains('not supported');
+      final isUnsupported = e.toString().toLowerCase().contains(
+        'not supported',
+      );
       if (!isNetworkError(e) && !isUnsupported) rethrow;
     }
     await _storage.removeObservationFromAllCaches(observationId);

@@ -4,7 +4,6 @@ import '../../../../core/network/dio_client.dart';
 import '../models/observation_model.dart';
 import 'observations_remote_data_source.dart';
 
-/// Real REST implementation of [ObservationsRemoteDataSource] backed by [DioClient].
 class DioObservationsRemoteDataSource implements ObservationsRemoteDataSource {
   const DioObservationsRemoteDataSource(this._client);
 
@@ -43,7 +42,9 @@ class DioObservationsRemoteDataSource implements ObservationsRemoteDataSource {
   @override
   Future<ObservationModel> fetchObservationById(String observationId) async {
     try {
-      final response = await _client.dio.get<dynamic>('/mother/observations/$observationId');
+      final response = await _client.dio.get<dynamic>(
+        '/mother/observations/$observationId',
+      );
       final data = DioClient.unwrapData(response.data);
       if (data is! Map<String, dynamic>) {
         throw Exception('Unexpected response format from server.');
@@ -73,11 +74,15 @@ class DioObservationsRemoteDataSource implements ObservationsRemoteDataSource {
 
   @override
   Future<ObservationModel> updateObservation(ObservationModel model) async {
-    throw Exception('Editing saved observations is not supported by the server yet.');
+    throw Exception(
+      'Editing saved observations is not supported by the server yet.',
+    );
   }
 
   @override
   Future<void> deleteObservation(String observationId) async {
-    throw Exception('Deleting saved observations is not supported by the server yet.');
+    throw Exception(
+      'Deleting saved observations is not supported by the server yet.',
+    );
   }
 }

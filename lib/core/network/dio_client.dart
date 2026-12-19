@@ -3,28 +3,30 @@ import 'package:dio/dio.dart';
 import '../config/app_config.dart';
 import 'auth_interceptor.dart';
 
-/// Pre-configured HTTP client for the MindBloom Mother REST API.
 class DioClient {
   DioClient({
     required AuthInterceptor authInterceptor,
     String baseUrl = AppConfig.apiBaseUrl,
     Dio? dio,
-  }) : _dio = dio ??
-            Dio(
-              BaseOptions(
-                baseUrl: baseUrl,
-                connectTimeout: const Duration(seconds: 15),
-                receiveTimeout: const Duration(seconds: 20),
-                sendTimeout: const Duration(seconds: 15),
-                headers: const {
-                  'Content-Type': 'application/json',
-                  'Accept': 'application/json',
-                },
-              ),
-            ) {
+  }) : _dio =
+           dio ??
+           Dio(
+             BaseOptions(
+               baseUrl: baseUrl,
+               connectTimeout: const Duration(seconds: 15),
+               receiveTimeout: const Duration(seconds: 20),
+               sendTimeout: const Duration(seconds: 15),
+               headers: const {
+                 'Content-Type': 'application/json',
+                 'Accept': 'application/json',
+               },
+             ),
+           ) {
     if (dio != null) {
       _dio.options
-        ..baseUrl = _dio.options.baseUrl.isEmpty ? baseUrl : _dio.options.baseUrl
+        ..baseUrl = _dio.options.baseUrl.isEmpty
+            ? baseUrl
+            : _dio.options.baseUrl
         ..connectTimeout ??= const Duration(seconds: 15)
         ..receiveTimeout ??= const Duration(seconds: 20)
         ..sendTimeout ??= const Duration(seconds: 15);
@@ -36,7 +38,6 @@ class DioClient {
 
   Dio get dio => _dio;
 
-  /// Unwraps the `{ success, data, message }` envelope and throws a readable [Exception] on failure.
   static dynamic unwrapData(dynamic responseData) {
     if (responseData is! Map<String, dynamic>) {
       throw Exception('Unexpected response format from server.');
@@ -51,7 +52,6 @@ class DioClient {
     return responseData['data'];
   }
 
-  /// Extracts a user-friendly error message from a [DioException].
   static String errorMessage(DioException e) {
     switch (e.type) {
       case DioExceptionType.connectionTimeout:

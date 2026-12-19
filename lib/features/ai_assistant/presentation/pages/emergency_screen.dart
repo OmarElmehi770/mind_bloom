@@ -23,7 +23,8 @@ class EmergencyScreen extends StatefulWidget {
   State<EmergencyScreen> createState() => _EmergencyScreenState();
 }
 
-class _EmergencyScreenState extends State<EmergencyScreen> with SingleTickerProviderStateMixin {
+class _EmergencyScreenState extends State<EmergencyScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
   bool get _hasDynamicAiProtocol =>
@@ -62,10 +63,16 @@ class _EmergencyScreenState extends State<EmergencyScreen> with SingleTickerProv
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.lg)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.lg),
+        ),
         title: Row(
           children: [
-            const Icon(Icons.phone_in_talk_rounded, color: AppColors.emergency, size: 28),
+            const Icon(
+              Icons.phone_in_talk_rounded,
+              color: AppColors.emergency,
+              size: 28,
+            ),
             const SizedBox(width: AppSpacing.sm),
             Text('Dial $number?'),
           ],
@@ -87,7 +94,9 @@ class _EmergencyScreenState extends State<EmergencyScreen> with SingleTickerProv
               Navigator.of(ctx).pop();
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Simulating emergency call to Egypt Ambulance ($number)...'),
+                  content: Text(
+                    'Simulating emergency call to Egypt Ambulance ($number)...',
+                  ),
                   backgroundColor: AppColors.emergency,
                   duration: const Duration(seconds: 4),
                 ),
@@ -115,13 +124,15 @@ class _EmergencyScreenState extends State<EmergencyScreen> with SingleTickerProv
         ),
         title: Text(
           'EMERGENCY INTERCEPT ($number)',
-          style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 0.8),
+          style: const TextStyle(
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.8,
+          ),
         ),
       ),
       body: SafeArea(
         child: Column(
           children: [
-            // Prominent Call Ambulance Banner
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(AppSpacing.md),
@@ -147,12 +158,21 @@ class _EmergencyScreenState extends State<EmergencyScreen> with SingleTickerProv
                         backgroundColor: Colors.white,
                         foregroundColor: AppColors.emergency,
                         elevation: 4,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.md)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadii.md),
+                        ),
                       ),
-                      icon: const Icon(Icons.phone_rounded, size: 28, color: AppColors.emergency),
+                      icon: const Icon(
+                        Icons.phone_rounded,
+                        size: 28,
+                        color: AppColors.emergency,
+                      ),
                       label: Text(
                         'CALL EGYPT AMBULANCE $number',
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
                       onPressed: () => _callAmbulance(context),
                     ),
@@ -166,7 +186,6 @@ class _EmergencyScreenState extends State<EmergencyScreen> with SingleTickerProv
               ),
             ),
 
-            // Tab bar for immediate first aid protocols
             Container(
               color: Colors.white,
               child: TabBar(
@@ -185,7 +204,6 @@ class _EmergencyScreenState extends State<EmergencyScreen> with SingleTickerProv
               ),
             ),
 
-            // Tab Views
             Expanded(
               child: TabBarView(
                 controller: _tabController,
@@ -237,7 +255,6 @@ class _EmergencyScreenState extends State<EmergencyScreen> with SingleTickerProv
               ),
             ),
 
-            // Dismiss / Back to chat footer
             Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
               child: SizedBox(
@@ -273,77 +290,84 @@ class _ProtocolTab extends StatelessWidget {
     return Directionality(
       textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
       child: ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      children: [
-        Text(title, style: AppTypography.h3.copyWith(color: AppColors.emergency)),
-        const SizedBox(height: AppSpacing.sm),
-
-        // Warning callout
-        Container(
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFDE8E8),
-            borderRadius: BorderRadius.circular(AppRadii.md),
-            border: Border.all(color: const Color(0xFFF8B4B4)),
+        padding: const EdgeInsets.all(AppSpacing.md),
+        children: [
+          Text(
+            title,
+            style: AppTypography.h3.copyWith(color: AppColors.emergency),
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(Icons.warning_amber_rounded, color: AppColors.emergency, size: 20),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: Text(
-                  warning,
-                  style: AppTypography.caption.copyWith(
-                    color: AppColors.emergency,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm),
 
-        // Steps
-        for (var i = 0; i < steps.length; i++) ...[
-          MbCard(
-            color: Colors.white,
-            padding: const EdgeInsets.all(AppSpacing.sm + 2),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFDE8E8),
+              borderRadius: BorderRadius.circular(AppRadii.md),
+              border: Border.all(color: const Color(0xFFF8B4B4)),
+            ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 26,
-                  height: 26,
-                  decoration: const BoxDecoration(
-                    color: AppColors.emergency,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Center(
-                    child: Text(
-                      '${i + 1}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
+                const Icon(
+                  Icons.warning_amber_rounded,
+                  color: AppColors.emergency,
+                  size: 20,
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
-                    steps[i],
-                    style: AppTypography.bodyMedium.copyWith(color: AppColors.textPrimary),
+                    warning,
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.emergency,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: AppSpacing.md),
+
+          for (var i = 0; i < steps.length; i++) ...[
+            MbCard(
+              color: Colors.white,
+              padding: const EdgeInsets.all(AppSpacing.sm + 2),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 26,
+                    height: 26,
+                    decoration: const BoxDecoration(
+                      color: AppColors.emergency,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: Text(
+                        '${i + 1}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      steps[i],
+                      style: AppTypography.bodyMedium.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+          ],
         ],
-      ],
       ),
     );
   }

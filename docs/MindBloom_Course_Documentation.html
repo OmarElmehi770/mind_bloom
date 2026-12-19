@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MindBloom — Course Project Documentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #3E9C9A;
+      --primary-dark: #2C7472;
+      --primary-soft: #D7EFEC;
+      --primary-tint: #EFF8F7;
+      --peach: #F2A285;
+      --peach-soft: #FDE6DC;
+      --lavender: #9B8FE0;
+      --lavender-dark: #6A5CC4;
+      --lavender-soft: #ECE9FA;
+      --bg-warm: #FFF9F3;
+      --surface-muted: #F5EFE8;
+      --text: #2E2A33;
+      --text-muted: #6E6875;
+      --border: #E2D8CE;
+      --danger: #C62828;
+      --danger-bg: #FDECEC;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    @page {
+      size: A4;
+      margin: 15mm;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #F4F1EC;
+      color: var(--text);
+      font-family: "Inter", "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+      font-size: 9.8pt;
+      line-height: 1.5;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .page-container {
+      max-width: 210mm;
+      margin: 0 auto;
+      background: #FFFFFF;
+      box-shadow: 0 6px 24px rgba(46, 42, 51, 0.08);
+    }
+
+    /* ---------------- COVER PAGE (PAGE 1 ONLY) ---------------- */
+    .cover-page {
+      min-height: 267mm;
+      padding: 20mm 16mm 18mm 16mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: linear-gradient(180deg, #FFF9F3 0%, #FFFFFF 36%, #EFF8F7 100%);
+      border-top: 8px solid var(--primary);
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .cover-header {
+      text-align: center;
+      margin-bottom: 18mm;
+    }
+
+    .brand-pill {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-family: "Nunito", "Inter", sans-serif;
+      font-weight: 800;
+      font-size: 10pt;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid #B5DFDA;
+      margin-bottom: 14px;
+    }
+
+    .cover-title {
+      font-family: "Nunito", "Inter", sans-serif;
+      font-size: 26pt;
+      line-height: 1.2;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 0 0 10px 0;
+    }
+
+    .cover-subtitle {
+      font-size: 13pt;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .cover-accent-bar {
+      width: 90px;
+      height: 4px;
+      margin: 18px auto 0 auto;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), var(--peach), var(--lavender));
+    }
+
+    .cover-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      background: #FFFFFF;
+      border: 1.5px solid var(--primary-dark);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .cover-table thead th {
+      background: var(--primary-dark);
+      color: #FFFFFF;
+      font-family: "Nunito", "Inter", sans-serif;
+      font-size: 10.5pt;
+      font-weight: 700;
+      padding: 12px 10px;
+      border: 1px solid var(--primary-dark);
+      text-align: center;
+    }
+
+    .cover-table thead th:first-child {
+      width: 48%;
+    }
+
+    .cover-table thead th:nth-child(2) {
+      width: 15%;
+    }
+
+    .cover-table thead th:nth-child(3) {
+      width: 22%;
+    }
+
+    .cover-table thead th:nth-child(4) {
+      width: 15%;
+    }
+
+    .cover-table tbody td {
+      border: 1px solid #C9D8D6;
+      padding: 13px 12px;
+      height: 14mm;
+      vertical-align: middle;
+      background: #FFFFFF;
+    }
+
+    .cover-table tbody tr:nth-child(even) td {
+      background: #F8FCFB;
+    }
+
+    .arabic-cell {
+      font-family: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+      font-size: 11.2pt;
+      font-weight: 600;
+      color: var(--text);
+      text-align: right;
+      direction: rtl;
+      unicode-bidi: isolate;
+      line-height: 1.45;
+    }
+
+    /* ---------------- BODY CONTENT ---------------- */
+    .content {
+      padding: 14mm 14mm 16mm 14mm;
+    }
+
+    .doc-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid var(--primary-soft);
+      color: var(--text-muted);
+      font-size: 8.5pt;
+      font-weight: 600;
+    }
+
+    .doc-banner strong {
+      color: var(--primary-dark);
+      font-family: "Nunito", "Inter", sans-serif;
+      font-size: 9.5pt;
+    }
+
+    h2 {
+      font-family: "Nunito", "Inter", sans-serif;
+      font-size: 14.5pt;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 20px 0 8px 0;
+      padding: 6px 12px;
+      background: var(--primary-tint);
+      border-left: 4px solid var(--primary);
+      border-radius: 0 6px 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    h2:first-of-type {
+      margin-top: 4px;
+    }
+
+    h3 {
+      font-family: "Nunito", "Inter", sans-serif;
+      font-size: 11pt;
+      font-weight: 700;
+      color: var(--text);
+      margin: 14px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 8px 0;
+      color: var(--text);
+    }
+
+    ul {
+      margin: 4px 0 10px 0;
+      padding-left: 18px;
+    }
+
+    li {
+      margin-bottom: 4px;
+    }
+
+    code {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 8.6pt;
+      background: var(--surface-muted);
+      color: var(--primary-dark);
+      padding: 1px 4px;
+      border-radius: 4px;
+      word-break: break-word;
+    }
+
+    .highlight-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 10px 0 12px 0;
+      break-inside: avoid;
+    }
+
+    .highlight-card {
+      background: var(--bg-warm);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--primary);
+      border-radius: 8px;
+      padding: 10px 11px;
+    }
+
+    .highlight-card.peach {
+      border-top-color: var(--peach);
+    }
+
+    .highlight-card.lavender {
+      border-top-color: var(--lavender);
+    }
+
+    .highlight-card strong {
+      display: block;
+      font-family: "Nunito", "Inter", sans-serif;
+      font-size: 9.5pt;
+      color: var(--primary-dark);
+      margin-bottom: 3px;
+    }
+
+    .highlight-card.peach strong {
+      color: #A15234;
+    }
+
+    .highlight-card.lavender strong {
+      color: var(--lavender-dark);
+    }
+
+    .highlight-card span {
+      font-size: 8.7pt;
+      color: var(--text-muted);
+      line-height: 1.4;
+      display: block;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin: 8px 0 10px 0;
+    }
+
+    .feature-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      background: #FFFFFF;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .feature-card h4 {
+      margin: 0 0 4px 0;
+      font-family: "Nunito", "Inter", sans-serif;
+      font-size: 10pt;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .feature-card p {
+      margin: 0;
+      font-size: 8.8pt;
+      color: var(--text);
+      line-height: 1.42;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px 0;
+      font-size: 8.7pt;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .data-table thead th {
+      background: var(--primary-dark);
+      color: #FFFFFF;
+      font-family: "Nunito", "Inter", sans-serif;
+      font-weight: 700;
+      text-align: left;
+      padding: 7px 8px;
+      border: 1px solid var(--primary-dark);
+    }
+
+    .data-table tbody td {
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      vertical-align: top;
+      line-height: 1.38;
+    }
+
+    .data-table tbody tr:nth-child(even) td {
+      background: #FAF8F5;
+    }
+
+    .roles-table .arabic-cell {
+      font-size: 9.8pt;
+      padding: 7px 9px;
+      white-space: normal;
+      width: 34%;
+    }
+
+    .tree-box {
+      background: #FCF9F6;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--lavender);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 8.1pt;
+      line-height: 1.45;
+      color: #2E2A33;
+      white-space: pre;
+      overflow-x: hidden;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      margin: 8px 0 12px 0;
+    }
+
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 6px 0 10px 0;
+      break-inside: avoid;
+    }
+
+    .swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 8.4pt;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+    }
+
+    .swatch-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    .callout {
+      background: var(--lavender-soft);
+      border: 1px solid #D6D0F2;
+      border-left: 4px solid var(--lavender-dark);
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 8.9pt;
+      margin-top: 10px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .callout strong {
+      color: var(--lavender-dark);
+    }
+
+    .emergency-pill {
+      display: inline-block;
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-weight: 700;
+      padding: 0 5px;
+      border-radius: 4px;
+      font-size: 8.5pt;
+    }
+
+    .page-break-before {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    @media print {
+      html, body {
+        background: #FFFFFF;
+      }
+
+      .page-container {
+        max-width: none;
+        box-shadow: none;
+      }
+
+      .cover-page {
+        height: 267mm;
+        min-height: 267mm;
+        padding: 16mm 10mm 14mm 10mm;
+      }
+
+      .content {
+        padding: 2mm 0 0 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-container">
+
+    <!-- ==================== PAGE 1: DEDICATED COVER PAGE ==================== -->
+    <section class="cover-page">
+      <div class="cover-header">
+        <div class="brand-pill">MindBloom · course-lite</div>
+        <h1 class="cover-title">MindBloom — Early Childhood<br>Development &amp; AI Companion App</h1>
+        <p class="cover-subtitle">Mobile Application (Flutter) Course Project</p>
+        <div class="cover-accent-bar"></div>
+      </div>
+
+      <table class="cover-table" aria-label="Team Members">
+        <thead>
+          <tr>
+            <th>Student Name</th>
+            <th>Section</th>
+            <th>Student Code</th>
+            <th>Grade</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="arabic-cell" dir="auto">عمر خالد عبد المحسن محمود الميهى</td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="arabic-cell" dir="auto">عمر بدوى عبد الفتاح رفاعى ابراهيم</td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="arabic-cell" dir="auto">عمر احمد محمد ايوب</td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="arabic-cell" dir="auto">عبد الرحمن وليد محمد حامد سنجر</td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="arabic-cell" dir="auto">فطيمة مجدى عبد النبى نجدى ضاهر</td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="arabic-cell" dir="auto">فاطمة رضا السيد عبد الحليم الغورى</td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="arabic-cell" dir="auto">احمد فتحى محمد ابراهيم الحنفى</td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="arabic-cell" dir="auto">احمد محمد رضا صالح احمد</td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ==================== PAGE 2+: DOCUMENTATION CONTENT ==================== -->
+    <main class="content">
+      <div class="doc-banner">
+        <strong>MindBloom — Course Project Documentation</strong>
+        <span>Flutter · Cubit · Hive · Dio</span>
+      </div>
+
+      <!-- 1. Project Idea & Goal -->
+      <h2>1. Project Idea &amp; Goal</h2>
+      <p>
+        <strong>MindBloom</strong> is a mobile application built with Flutter that helps mothers track early childhood
+        development for children aged <strong>0 to 8 years</strong>. It brings child profiles, age-calibrated
+        developmental milestones, a daily observations diary, a unified calendar with personal reminders, and instant
+        <strong>Bloom AI</strong> guidance—with emergency safety alerts
+        (<span class="emergency-pill">123</span> Ambulance &amp; <span class="emergency-pill">122</span> Emergency Police)—into
+        one calm, welcoming companion.
+      </p>
+
+      <div class="highlight-grid">
+        <div class="highlight-card">
+          <strong>Clean &amp; Lightweight</strong>
+          <span>Simplified Feature-First Clean Architecture (<code>data/</code>, <code>domain/</code>, <code>presentation/</code>) that is easy for every teammate to read, maintain, and explain.</span>
+        </div>
+        <div class="highlight-card peach">
+          <strong>Offline-First Reliability</strong>
+          <span>Live <code>Dio</code> API requests paired with persistent <code>Hive</code> JSON caching keep core screens responsive even when the device has no internet connection.</span>
+        </div>
+        <div class="highlight-card lavender">
+          <strong>Safety-Aware AI Companion</strong>
+          <span>Integrates Bloom AI FastAPI <code>/chat</code> with persistent per-child history, calendar task sync, and instant emergency keyword intercept.</span>
+        </div>
+      </div>
+
+      <!-- 2. Core Features & Functions -->
+      <h2>2. Core Features &amp; Functions</h2>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <h4>Onboarding &amp; Authentication</h4>
+          <p><code>SplashScreen</code>, <code>WelcomeScreen</code>, <code>LoginScreen</code>, <code>RegisterScreen</code>, and <code>ForgotPasswordScreen</code>. Includes JWT session restoration on startup and offline fallback to the cached user profile.</p>
+        </div>
+        <div class="feature-card">
+          <h4>Home Dashboard</h4>
+          <p><code>HomeScreen</code> displays a greeting, synced Developmental Milestones card (falling back to all loaded milestones if the exact age-band subset is empty), quick-access hub, Today's Agenda with completion toggle, Recent Observations preview, and an Ask Bloom AI card.</p>
+        </div>
+        <div class="feature-card">
+          <h4>Multi-Child Profiles &amp; Switcher</h4>
+          <p><code>AddChildScreen</code> (name, date of birth with auto-calculated age band, sex, optional photo via <code>image_picker</code>), <code>ChildProfileScreen</code> (view/edit/delete), and <code>ChildSwitcherSheet</code> accessible from the AppBar and Profile Hub.</p>
+        </div>
+        <div class="feature-card">
+          <h4>Developmental Milestones Checklist</h4>
+          <p><code>MilestonesScreen</code> provides an age-calibrated checklist across 4 domains (<em>Physical &amp; Motor</em>, <em>Cognitive</em>, <em>Speech &amp; Language</em>, <em>Social-Emotional</em>), domain filter chips, completion ring, and optimistic toggle updates backed by Hive.</p>
+        </div>
+        <div class="feature-card">
+          <h4>Observations Diary</h4>
+          <p><code>ObservationsDiaryScreen</code> lets parents add, edit, filter, and delete daily notes per child across 7 categories (<em>Behavioral</em>, <em>Sensory</em>, <em>Language</em>, <em>Motor</em>, <em>Sleep</em>, <em>Nutrition</em>, <em>Social</em>) with offline Hive caching.</p>
+        </div>
+        <div class="feature-card">
+          <h4>Unified Calendar &amp; Reminders</h4>
+          <p><code>CalendarScreen</code> uses <code>table_calendar</code> for month/week views, child filter chips, persistent Hive CRUD (<code>calendar_box</code>) for personal reminders, completion toggles, AI task snoozing, and synced AI monitoring plans.</p>
+        </div>
+        <div class="feature-card">
+          <h4>Bloom AI Assistant &amp; Emergency Screen</h4>
+          <p><code>AiAssistantScreen</code> connects to FastAPI <code>/chat</code> with child context, saves per-child chat history in Hive (<code>ai_chat_box</code>), syncs monitoring tasks to the Calendar, offers offline fallback replies, and triggers <code>EmergencyScreen</code> (<span class="emergency-pill">123</span> / <span class="emergency-pill">122</span>) on urgent prompts.</p>
+        </div>
+        <div class="feature-card">
+          <h4>Profile &amp; Family Hub</h4>
+          <p><code>ProfileScreen</code> displays mother account info, managed children list with Switch and Add Child actions, an Egypt emergency hotlines card (<span class="emergency-pill">123</span> / <span class="emergency-pill">122</span>), and Sign Out clearing cached user data.</p>
+        </div>
+      </div>
+
+      <!-- 3. Technologies & Architecture Used -->
+      <h2 class="page-break-before">3. Technologies &amp; Architecture Used</h2>
+
+      <h3>Verified Packages &amp; Versions (<code>pubspec.yaml</code>)</h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width: 24%;">Category</th>
+            <th style="width: 28%;">Package / Tool</th>
+            <th style="width: 14%;">Version</th>
+            <th style="width: 34%;">Role in Project</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Framework &amp; Language</td>
+            <td>Flutter &amp; Dart SDK</td>
+            <td><code>^3.13.3</code></td>
+            <td>Cross-platform mobile UI and business logic</td>
+          </tr>
+          <tr>
+            <td>State Management</td>
+            <td><code>flutter_bloc</code> / <code>bloc</code></td>
+            <td><code>^9.1.1</code> / <code>^9.2.1</code></td>
+            <td>8 simple <code>Cubit</code> classes with explicit state subclasses</td>
+          </tr>
+          <tr>
+            <td>Local Database</td>
+            <td><code>hive</code> / <code>hive_flutter</code></td>
+            <td><code>^2.2.3</code> / <code>^1.1.0</code></td>
+            <td>6 plain JSON <code>Box&lt;String&gt;</code> boxes (no code generation)</td>
+          </tr>
+          <tr>
+            <td>Key-Value Storage</td>
+            <td><code>shared_preferences</code></td>
+            <td><code>^2.5.6</code></td>
+            <td>JWT token storage &amp; AI conversation ID persistence</td>
+          </tr>
+          <tr>
+            <td>API &amp; Networking</td>
+            <td><code>dio</code></td>
+            <td><code>^5.11.1</code></td>
+            <td>Mother REST API &amp; Bloom AI FastAPI HTTP clients</td>
+          </tr>
+          <tr>
+            <td>Routing</td>
+            <td><code>go_router</code></td>
+            <td><code>^18.1.4</code></td>
+            <td>4-tab <code>StatefulShellRoute</code> &amp; top-level navigation</td>
+          </tr>
+          <tr>
+            <td>Dependency Injection</td>
+            <td><code>get_it</code></td>
+            <td><code>^9.3.0</code></td>
+            <td>Service locator registering repos, storage &amp; Cubits</td>
+          </tr>
+          <tr>
+            <td>Calendar &amp; Media</td>
+            <td><code>table_calendar</code>, <code>image_picker</code>, <code>url_launcher</code></td>
+            <td><code>^3.3.0</code>, <code>^1.2.4</code>, <code>^6.3.2</code></td>
+            <td>Calendar UI, optional child photos &amp; hotline dialing</td>
+          </tr>
+          <tr>
+            <td>Utilities &amp; Polish</td>
+            <td><code>intl</code>, <code>uuid</code>, <code>flutter_animate</code>, <code>cupertino_icons</code></td>
+            <td><code>^0.20.3</code>, <code>^4.6.0</code>, <code>^4.5.2</code>, <code>^1.0.8</code></td>
+            <td>Date formatting, IDs, splash animations &amp; icons</td>
+          </tr>
+          <tr>
+            <td>Typography &amp; Linting</td>
+            <td><code>Nunito</code>, <code>Inter</code>, <code>flutter_lints</code></td>
+            <td><code>400–800</code> / <code>^6.0.0</code></td>
+            <td>Local bundled fonts &amp; static analysis (<code>0</code> issues)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Architecture &amp; Networking Overview</h3>
+      <ul>
+        <li><strong>Simplified Feature-First Clean Architecture:</strong> Core features (<code>auth</code>, <code>children</code>, <code>calendar</code>, <code>ai_assistant</code>) follow <code>data/</code>, <code>domain/</code>, and <code>presentation/</code>. Cubits call Repositories directly with plain Dart types and straightforward <code>try / catch</code> error handling via <code>cleanErrorMessage(...)</code>.</li>
+        <li><strong>Consolidated <code>lib/core/</code>:</strong> Shared app setup (<code>app.dart</code>), environment configuration (<code>AppConfig</code>), DI (<code>injection.dart</code>), networking, routing, shell navigation, Hive storage, Calm Bloom theme, utilities, and reusable widgets live together in one clear folder.</li>
+        <li><strong>Networking:</strong> <code>DioClient</code> + JWT <code>AuthInterceptor</code> communicate with the Mother REST API, and <code>AiDioClient</code> communicates with the Bloom AI FastAPI <code>/chat</code> service. Base URLs can be overridden with <code>--dart-define</code>; no private secrets or tokens are embedded.</li>
+      </ul>
+
+      <div class="swatch-row" aria-label="Calm Bloom Theme Palette">
+        <span class="swatch"><span class="swatch-dot" style="background:#3E9C9A;"></span>Bloom Teal <code>#3E9C9A</code></span>
+        <span class="swatch"><span class="swatch-dot" style="background:#F2A285;"></span>Warm Peach <code>#F2A285</code></span>
+        <span class="swatch"><span class="swatch-dot" style="background:#9B8FE0;"></span>AI Lavender <code>#9B8FE0</code></span>
+        <span class="swatch"><span class="swatch-dot" style="background:#FFF9F3;"></span>Warm Cream <code>#FFF9F3</code></span>
+      </div>
+
+      <h3>State Management — The 8 Cubits</h3>
+      <p>Each Cubit uses plain <code>abstract class</code> states with explicit <code>Initial / Loading / Success / Error</code> subclasses and duplicate-action guards. Stateful screens retain loaded data in the <code>Success</code> state so updates never flash blank.</p>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width: 6%;">#</th>
+            <th style="width: 24%;">Cubit</th>
+            <th style="width: 15%;">Feature</th>
+            <th style="width: 55%;">State Subclasses</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td><code>AuthCubit</code></td><td><code>auth</code></td><td><code>AuthInitial</code>, <code>AuthLoading</code>, <code>AuthSuccess</code>, <code>AuthUnauthenticated</code>, <code>AuthError</code></td></tr>
+          <tr><td>2</td><td><code>AuthFormCubit</code></td><td><code>auth</code></td><td><code>AuthFormInitial</code>, <code>AuthFormLoading</code>, <code>AuthFormSuccess</code>, <code>AuthFormError</code></td></tr>
+          <tr><td>3</td><td><code>ChildrenCubit</code></td><td><code>children</code></td><td><code>ChildrenInitial</code>, <code>ChildrenLoading</code>, <code>ChildrenSuccess</code>, <code>ChildrenError</code></td></tr>
+          <tr><td>4</td><td><code>AddChildCubit</code></td><td><code>children</code></td><td><code>AddChildInitial</code>, <code>AddChildLoading</code>, <code>AddChildSuccess</code>, <code>AddChildError</code></td></tr>
+          <tr><td>5</td><td><code>MilestonesCubit</code></td><td><code>children</code></td><td><code>MilestonesInitial</code>, <code>MilestonesLoading</code>, <code>MilestonesSuccess</code>, <code>MilestonesError</code></td></tr>
+          <tr><td>6</td><td><code>ObservationsCubit</code></td><td><code>children</code></td><td><code>ObservationsInitial</code>, <code>ObservationsLoading</code>, <code>ObservationsSuccess</code>, <code>ObservationsError</code></td></tr>
+          <tr><td>7</td><td><code>CalendarCubit</code></td><td><code>calendar</code></td><td><code>CalendarInitial</code>, <code>CalendarLoading</code>, <code>CalendarSuccess</code>, <code>CalendarError</code></td></tr>
+          <tr><td>8</td><td><code>AiAssistantCubit</code></td><td><code>ai_assistant</code></td><td><code>AiAssistantInitial</code>, <code>AiAssistantLoading</code>, <code>AiAssistantSuccess</code>, <code>AiAssistantError</code></td></tr>
+        </tbody>
+      </table>
+
+      <h3>Local Database &amp; Offline Caching (<code>LocalStorageService</code>)</h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width: 22%;">Hive Box</th>
+            <th style="width: 30%;">Stored Data</th>
+            <th style="width: 48%;">Offline Strategy</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>auth_box</code></td><td>Current <code>AppUser</code> JSON</td><td>Cached on login/register/me; restored offline on session check</td></tr>
+          <tr><td><code>children_box</code></td><td>Children list per <code>parentId</code></td><td>Network-first read/write with offline Hive fallback</td></tr>
+          <tr><td><code>milestones_box</code></td><td>Milestones per <code>childId</code></td><td>Network-first with optimistic local toggle fallback</td></tr>
+          <tr><td><code>observations_box</code></td><td>Observations per <code>childId</code></td><td>Network-first read/add/edit/delete with offline fallback</td></tr>
+          <tr><td><code>calendar_box</code></td><td>Calendar events list</td><td>Persistent local CRUD for reminders &amp; synced AI tasks</td></tr>
+          <tr><td><code>ai_chat_box</code></td><td>Chat history per <code>childId</code></td><td>Survives restarts; provides safe offline fallback reply</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Project Folder Structure (<code>lib/</code>)</h3>
+      <div class="tree-box">lib/
+├── main.dart                     # Hive.initFlutter() &amp; dependency setup
+├── core/
+│   ├── app.dart                  # MultiBlocProvider &amp; MaterialApp.router
+│   ├── config/                   # AppConfig (API &amp; AI base URLs)
+│   ├── di/                       # get_it service locator (injection.dart)
+│   ├── network/                  # DioClient, AiDioClient, AuthInterceptor
+│   ├── router/                   # AppRouter &amp; AppRoutes (go_router)
+│   ├── shell/                    # MainShell (child switcher &amp; 4-tab bar)
+│   ├── storage/                  # LocalStorageService (6 Hive JSON boxes)
+│   ├── theme/                    # Calm Bloom colors, typography &amp; spacing
+│   ├── utils/                    # AgeCalculator, validators &amp; error helpers
+│   └── widgets/                  # Shared MindBloom UI components
+└── features/
+    ├── ai_assistant/             # data / domain / presentation (cubit, pages)
+    ├── auth/                     # data / domain / presentation (cubit, pages)
+    ├── calendar/                 # data / domain / presentation (cubit, pages)
+    ├── children/                 # data / domain / presentation (cubit, pages, widgets)
+    ├── home/                     # presentation (HomeScreen)
+    ├── onboarding/               # presentation (SplashScreen, WelcomeScreen)
+    └── profile/                  # presentation (ProfileScreen)</div>
+
+      <!-- 4. Team Member Roles & Responsibilities -->
+      <h2>4. Team Member Roles &amp; Responsibilities</h2>
+      <table class="data-table roles-table">
+        <thead>
+          <tr>
+            <th style="width: 6%;">#</th>
+            <th style="width: 34%;">Student Name</th>
+            <th style="width: 60%;">Assigned Role &amp; Responsibilities</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td class="arabic-cell" dir="auto">عمر خالد عبد المحسن محمود الميهى</td>
+            <td><strong>Project Lead &amp; Architecture Setup:</strong> Consolidated <code>lib/core/</code> (<code>app.dart</code>, <code>di/injection.dart</code>, <code>router/</code>, <code>shell/main_shell.dart</code>), integration, and code review.</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td class="arabic-cell" dir="auto">عمر بدوى عبد الفتاح رفاعى ابراهيم</td>
+            <td><strong>Onboarding &amp; Authentication:</strong> <code>auth</code> module (<code>AuthCubit</code>, <code>AuthFormCubit</code>, <code>SplashScreen</code>, <code>WelcomeScreen</code>, <code>LoginScreen</code>, <code>RegisterScreen</code>, <code>ForgotPasswordScreen</code>), Dio Auth API &amp; session handling.</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td class="arabic-cell" dir="auto">عمر احمد محمد ايوب</td>
+            <td><strong>Local Database &amp; Offline Caching:</strong> <code>LocalStorageService</code>, Hive 6 JSON boxes setup, and network-first offline fallback caching logic across repositories.</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td class="arabic-cell" dir="auto">عبد الرحمن وليد محمد حامد سنجر</td>
+            <td><strong>Children Profiles &amp; Switcher:</strong> <code>ChildrenCubit</code>, <code>AddChildCubit</code>, <code>child_profile_screen</code>, <code>add_child_screen</code>, and <code>child_switcher_sheet</code>.</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td class="arabic-cell" dir="auto">فطيمة مجدى عبد النبى نجدى ضاهر</td>
+            <td><strong>Milestones &amp; Observations Diary:</strong> <code>MilestonesCubit</code>, <code>ObservationsCubit</code>, <code>milestones_screen</code>, and <code>observations_diary_screen</code>.</td>
+          </tr>
+          <tr>
+            <td>6</td>
+            <td class="arabic-cell" dir="auto">فاطمة رضا السيد عبد الحليم الغورى</td>
+            <td><strong>Home Dashboard, Profile Hub &amp; Shared UI:</strong> <code>home_screen</code>, <code>profile_screen</code>, <code>core/theme/</code>, and shared <code>core/widgets/</code>.</td>
+          </tr>
+          <tr>
+            <td>7</td>
+            <td class="arabic-cell" dir="auto">احمد فتحى محمد ابراهيم الحنفى</td>
+            <td><strong>Unified Calendar &amp; Personal Reminders:</strong> <code>CalendarCubit</code>, <code>calendar_local_data_source</code>, and <code>calendar_screen</code> with <code>table_calendar</code>.</td>
+          </tr>
+          <tr>
+            <td>8</td>
+            <td class="arabic-cell" dir="auto">احمد محمد رضا صالح احمد</td>
+            <td><strong>Bloom AI Assistant &amp; Emergency Intercept:</strong> <code>AiAssistantCubit</code>, FastAPI <code>/chat</code> integration, <code>ai_assistant_screen</code>, <code>emergency_screen</code> (<code>123</code>/<code>122</code>), and AI-to-Calendar sync.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <strong>Group Defense Readiness:</strong> While each member took primary ownership of their assigned module above, every member reviewed and studied the complete end-to-end architecture, state flow, API integration, and Hive offline caching strategy for the group defense.
+      </div>
+    </main>
+
+  </div>
+</body>
+</html>

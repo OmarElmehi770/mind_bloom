@@ -6,7 +6,6 @@ import '../theme/app_typography.dart';
 
 enum MbButtonVariant { primary, secondary, outline, ghost, danger }
 
-/// MindBloom button with loading state and a gentle press-scale animation.
 class MbButton extends StatefulWidget {
   const MbButton({
     required this.label,
@@ -76,18 +75,33 @@ class _MbButtonState extends State<MbButton> {
 
   bool get _enabled => widget.onPressed != null && !widget.isLoading;
 
-  ({Color bg, Color fg, BorderSide? border}) get _colors => switch (widget.variant) {
-        MbButtonVariant.primary =>
-          (bg: AppColors.primary, fg: AppColors.textOnPrimary, border: null),
-        MbButtonVariant.secondary =>
-          (bg: AppColors.secondaryContainer, fg: AppColors.secondaryDark, border: null),
+  ({Color bg, Color fg, BorderSide? border}) get _colors =>
+      switch (widget.variant) {
+        MbButtonVariant.primary => (
+          bg: AppColors.primary,
+          fg: AppColors.textOnPrimary,
+          border: null,
+        ),
+        MbButtonVariant.secondary => (
+          bg: AppColors.secondaryContainer,
+          fg: AppColors.secondaryDark,
+          border: null,
+        ),
         MbButtonVariant.outline => (
-            bg: AppColors.surface,
-            fg: AppColors.primaryDark,
-            border: const BorderSide(color: AppColors.outline, width: 1.4),
-          ),
-        MbButtonVariant.ghost => (bg: Colors.transparent, fg: AppColors.primaryDark, border: null),
-        MbButtonVariant.danger => (bg: AppColors.error, fg: AppColors.textOnPrimary, border: null),
+          bg: AppColors.surface,
+          fg: AppColors.primaryDark,
+          border: const BorderSide(color: AppColors.outline, width: 1.4),
+        ),
+        MbButtonVariant.ghost => (
+          bg: Colors.transparent,
+          fg: AppColors.primaryDark,
+          border: null,
+        ),
+        MbButtonVariant.danger => (
+          bg: AppColors.error,
+          fg: AppColors.textOnPrimary,
+          border: null,
+        ),
       };
 
   @override
@@ -155,7 +169,9 @@ class _MbButtonState extends State<MbButton> {
       button: true,
       enabled: _enabled,
       label: widget.isLoading ? '${widget.label}, loading' : null,
-      child: widget.expand ? SizedBox(width: double.infinity, child: button) : button,
+      child: widget.expand
+          ? SizedBox(width: double.infinity, child: button)
+          : button,
     );
   }
 }

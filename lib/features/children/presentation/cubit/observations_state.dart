@@ -22,7 +22,9 @@ class ObservationsSuccess extends ObservationsState {
   List<Observation> get filteredObservations {
     if (selectedCategory == 'All') return observations;
     return observations
-        .where((o) => o.category.toLowerCase() == selectedCategory.toLowerCase())
+        .where(
+          (o) => o.category.toLowerCase() == selectedCategory.toLowerCase(),
+        )
         .toList();
   }
 }

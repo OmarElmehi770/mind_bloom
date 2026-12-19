@@ -43,9 +43,7 @@ import '../storage/local_storage_service.dart';
 final sl = GetIt.instance;
 final getIt = sl;
 
-/// Configures dependency injection with live Dio APIs and Hive offline caching.
 Future<void> configureDependencies() async {
-  // Local Storage (SharedPreferences + Hive)
   final prefs = await SharedPreferences.getInstance();
   sl.registerSingleton<SharedPreferences>(prefs);
 
@@ -53,7 +51,6 @@ Future<void> configureDependencies() async {
   await storage.init();
   sl.registerSingleton<LocalStorageService>(storage);
 
-  // Auth - Local Data Source & Networking
   sl.registerLazySingleton<AuthLocalDataSource>(
     () => SharedPrefsAuthLocalDataSource(sl<SharedPreferences>()),
   );
@@ -67,7 +64,6 @@ Future<void> configureDependencies() async {
     () => DioAuthRemoteDataSource(sl<DioClient>()),
   );
 
-  // Auth - Repository & Cubits
   sl.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(
       remote: sl<AuthRemoteDataSource>(),
@@ -78,7 +74,6 @@ Future<void> configureDependencies() async {
   sl.registerSingleton<AuthCubit>(AuthCubit(sl<AuthRepository>()));
   sl.registerFactory(() => AuthFormCubit(sl<AuthRepository>()));
 
-  // Children - Data Sources, Repository & Cubits
   sl.registerLazySingleton<ChildrenRemoteDataSource>(
     () => DioChildrenRemoteDataSource(sl<DioClient>()),
   );
@@ -91,7 +86,6 @@ Future<void> configureDependencies() async {
   sl.registerSingleton<ChildrenCubit>(ChildrenCubit(sl<ChildrenRepository>()));
   sl.registerFactory(() => AddChildCubit(sl<ChildrenRepository>()));
 
-  // Milestones
   sl.registerLazySingleton<MilestonesRemoteDataSource>(
     () => DioMilestonesRemoteDataSource(sl<DioClient>()),
   );
@@ -103,7 +97,6 @@ Future<void> configureDependencies() async {
   );
   sl.registerFactory(() => MilestonesCubit(sl<MilestonesRepository>()));
 
-  // Observations
   sl.registerLazySingleton<ObservationsRemoteDataSource>(
     () => DioObservationsRemoteDataSource(sl<DioClient>()),
   );
@@ -115,7 +108,6 @@ Future<void> configureDependencies() async {
   );
   sl.registerFactory(() => ObservationsCubit(sl<ObservationsRepository>()));
 
-  // Calendar (Persistent Hive Local Storage)
   sl.registerLazySingleton<CalendarLocalDataSource>(
     () => CalendarLocalDataSourceImpl(sl<LocalStorageService>()),
   );
@@ -124,7 +116,6 @@ Future<void> configureDependencies() async {
   );
   sl.registerLazySingleton(() => CalendarCubit(sl<CalendarRepository>()));
 
-  // AI Assistant
   sl.registerLazySingleton(() => AiDioClient(baseUrl: AppConfig.aiBaseUrl));
   sl.registerLazySingleton(() => const EmergencyKeywordDetector());
   sl.registerLazySingleton<AiAssistantRemoteDataSource>(

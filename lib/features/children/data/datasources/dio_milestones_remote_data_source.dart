@@ -4,7 +4,6 @@ import '../../../../core/network/dio_client.dart';
 import '../models/milestone_model.dart';
 import 'milestones_remote_data_source.dart';
 
-/// Real REST implementation of [MilestonesRemoteDataSource] backed by [DioClient].
 class DioMilestonesRemoteDataSource implements MilestonesRemoteDataSource {
   const DioMilestonesRemoteDataSource(this._client);
 
@@ -41,14 +40,22 @@ class DioMilestonesRemoteDataSource implements MilestonesRemoteDataSource {
   @override
   Future<List<MilestoneModel>> fetchMilestonesForChild(String childId) async {
     try {
-      final response = await _client.dio.get<dynamic>('/mother/children/$childId/milestones');
+      final response = await _client.dio.get<dynamic>(
+        '/mother/children/$childId/milestones',
+      );
       final data = DioClient.unwrapData(response.data);
-      if (data is! Map<String, dynamic> || data['milestones'] is! List<dynamic>) {
+      if (data is! Map<String, dynamic> ||
+          data['milestones'] is! List<dynamic>) {
         throw Exception('Unexpected response format from server.');
       }
       final list = data['milestones'] as List<dynamic>;
       return list
-          .map((e) => MilestoneModel.fromJson(e as Map<String, dynamic>, childId: childId))
+          .map(
+            (e) => MilestoneModel.fromJson(
+              e as Map<String, dynamic>,
+              childId: childId,
+            ),
+          )
           .toList();
     } on DioException catch (e) {
       throw Exception(DioClient.errorMessage(e));
@@ -69,7 +76,8 @@ class DioMilestonesRemoteDataSource implements MilestonesRemoteDataSource {
               path,
               data: {
                 'achieved': true,
-                if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
+                if (notes != null && notes.trim().isNotEmpty)
+                  'notes': notes.trim(),
               },
             )
           : await _client.dio.patch<dynamic>(

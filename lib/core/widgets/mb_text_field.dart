@@ -5,8 +5,6 @@ import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_typography.dart';
 
-/// Labeled text field. Shows a required marker and inline validation errors
-/// (NFR-20). Password fields get a visibility toggle.
 class MbTextField extends StatefulWidget {
   const MbTextField({
     required this.label,
@@ -77,12 +75,18 @@ class _MbTextFieldState extends State<MbTextField> {
             hintText: widget.hint,
             prefixIcon: widget.prefixIcon == null
                 ? null
-                : Icon(widget.prefixIcon, color: AppColors.textSecondary, size: 20),
+                : Icon(
+                    widget.prefixIcon,
+                    color: AppColors.textSecondary,
+                    size: 20,
+                  ),
             suffixIcon: widget.isPassword
                 ? IconButton(
                     tooltip: _obscured ? 'Show password' : 'Hide password',
                     icon: Icon(
-                      _obscured ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                      _obscured
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
                       color: AppColors.textSecondary,
                       size: 20,
                     ),
@@ -96,7 +100,6 @@ class _MbTextFieldState extends State<MbTextField> {
   }
 }
 
-/// Field label with optional required asterisk.
 class MbFieldLabel extends StatelessWidget {
   const MbFieldLabel(this.text, {super.key, this.isRequired = false});
 
@@ -114,7 +117,10 @@ class MbFieldLabel extends StatelessWidget {
           style: AppTypography.label,
           children: [
             if (isRequired)
-              const TextSpan(text: ' *', style: TextStyle(color: AppColors.error)),
+              const TextSpan(
+                text: ' *',
+                style: TextStyle(color: AppColors.error),
+              ),
           ],
         ),
       ),

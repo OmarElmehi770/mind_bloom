@@ -4,16 +4,12 @@ import '../../../../core/utils/app_types.dart';
 import '../../domain/repositories/auth_repository.dart';
 import 'auth_form_state.dart';
 
-/// Handles login, registration, and password reset submissions.
 class AuthFormCubit extends Cubit<AuthFormState> {
   AuthFormCubit(this._repo) : super(AuthFormInitial());
 
   final AuthRepository _repo;
 
-  Future<void> login({
-    required String email,
-    required String password,
-  }) async {
+  Future<void> login({required String email, required String password}) async {
     if (state is AuthFormLoading) return;
     emit(AuthFormLoading());
     try {

@@ -9,8 +9,6 @@ import '../../../../core/utils/app_types.dart';
 import '../../domain/entities/ai_chat_entities.dart';
 import 'ai_assistant_remote_data_source.dart';
 
-/// Real REST implementation of [AiAssistantRemoteDataSource] wired to the
-/// MindBloom AI FastAPI service (`/chat`, `DELETE /chat/{conversation_id}`).
 class DioAiAssistantRemoteDataSource implements AiAssistantRemoteDataSource {
   const DioAiAssistantRemoteDataSource(
     this._client, {
@@ -50,10 +48,7 @@ class DioAiAssistantRemoteDataSource implements AiAssistantRemoteDataSource {
     };
 
     try {
-      final response = await _client.dio.post<dynamic>(
-        '/chat',
-        data: payload,
-      );
+      final response = await _client.dio.post<dynamic>('/chat', data: payload);
       log(response.statusCode.toString());
       final json = _decodeJsonMap(response.data);
       if (json == null) {
@@ -121,7 +116,9 @@ class DioAiAssistantRemoteDataSource implements AiAssistantRemoteDataSource {
       if (content.isEmpty) continue;
       turns.add({
         'role': msg.isUser ? 'user' : 'assistant',
-        'content': content.length > 12000 ? content.substring(0, 12000) : content,
+        'content': content.length > 12000
+            ? content.substring(0, 12000)
+            : content,
       });
     }
     if (turns.length > 30) {
@@ -174,7 +171,9 @@ class DioAiAssistantRemoteDataSource implements AiAssistantRemoteDataSource {
       specialists: specialists,
       isEmergency: isEmergency,
       conversationId: json['conversation_id'] as String?,
-      detectedLanguage: (json['detected_language'] as String?)?.trim().toLowerCase(),
+      detectedLanguage: (json['detected_language'] as String?)
+          ?.trim()
+          .toLowerCase(),
       sources: sources,
       safetyStatus: json['safety_status'] as String?,
       triageReason: json['triage_reason'] as String?,
@@ -218,12 +217,14 @@ class DioAiAssistantRemoteDataSource implements AiAssistantRemoteDataSource {
     return raw.whereType<Map>().map((item) {
       final map = Map<String, dynamic>.from(item);
       final name = (map['name'] as String?) ?? 'Specialist';
-      final specialtyLabel = (map['specialty_label'] as String?) ??
+      final specialtyLabel =
+          (map['specialty_label'] as String?) ??
           (map['specialty'] as String?) ??
           'Developmental Specialist';
       final city = (map['city'] as String?)?.trim() ?? '';
       final formats = _parseStringList(map['session_formats']);
-      final hasVideo = formats.contains('video') || formats.contains('telehealth');
+      final hasVideo =
+          formats.contains('video') || formats.contains('telehealth');
       final location = city.isNotEmpty
           ? (hasVideo ? '$city & Telehealth' : city)
           : (hasVideo ? 'Telehealth' : 'Clinic');
@@ -265,7 +266,8 @@ class DioAiAssistantRemoteDataSource implements AiAssistantRemoteDataSource {
       emergencyType: (map['emergency_type'] as String?) ?? 'general',
       emergencyNumber: (map['emergency_number'] as String?) ?? '123',
       title: (map['title'] as String?) ?? 'Medical Emergency',
-      message: (map['message'] as String?) ??
+      message:
+          (map['message'] as String?) ??
           'Call 123 immediately or go to the nearest emergency department.',
       firstAidSteps: _parseStringList(map['first_aid_steps']),
     );
@@ -320,22 +322,26 @@ class DioAiAssistantRemoteDataSource implements AiAssistantRemoteDataSource {
 
     if (statusCode == 400 || statusCode == 422) {
       return Exception(
-        detail ?? 'Invalid request data. Please check your message and try again.',
+        detail ??
+            'Invalid request data. Please check your message and try again.',
       );
     }
     if (statusCode == 504) {
       return Exception(
-        detail ?? 'Bloom AI timed out while generating a response. Please try again.',
+        detail ??
+            'Bloom AI timed out while generating a response. Please try again.',
       );
     }
     if (statusCode == 503) {
       return Exception(
-        detail ?? 'Bloom AI is temporarily unavailable. Please try again later.',
+        detail ??
+            'Bloom AI is temporarily unavailable. Please try again later.',
       );
     }
     if (statusCode == 502) {
       return Exception(
-        detail ?? 'The AI provider could not complete the request. Please try again.',
+        detail ??
+            'The AI provider could not complete the request. Please try again.',
       );
     }
     return Exception(

@@ -1,4 +1,3 @@
-/// The signed-in mother / parent.
 class AppUser {
   const AppUser({
     required this.id,

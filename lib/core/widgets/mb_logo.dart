@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 
-/// MindBloom brand mark: a blooming flower in a soft gradient circle.
 class MbLogo extends StatelessWidget {
   const MbLogo({super.key, this.size = 72, this.showWordmark = false});
 
@@ -30,7 +29,11 @@ class MbLogo extends StatelessWidget {
           ),
         ],
       ),
-      child: Icon(Icons.local_florist_rounded, color: Colors.white, size: size * 0.55),
+      child: Icon(
+        Icons.local_florist_rounded,
+        color: Colors.white,
+        size: size * 0.55,
+      ),
     );
     if (!showWordmark) return Semantics(label: 'MindBloom', child: mark);
     return Semantics(
@@ -44,8 +47,14 @@ class MbLogo extends StatelessWidget {
           Text.rich(
             TextSpan(
               children: const [
-                TextSpan(text: 'Mind', style: TextStyle(color: AppColors.textPrimary)),
-                TextSpan(text: 'Bloom', style: TextStyle(color: AppColors.primary)),
+                TextSpan(
+                  text: 'Mind',
+                  style: TextStyle(color: AppColors.textPrimary),
+                ),
+                TextSpan(
+                  text: 'Bloom',
+                  style: TextStyle(color: AppColors.primary),
+                ),
               ],
               style: AppTypography.display.copyWith(fontSize: size * 0.42),
             ),

@@ -5,7 +5,6 @@ import 'app_colors.dart';
 import 'app_dimens.dart';
 import 'app_typography.dart';
 
-/// Builds the MindBloom light theme from design tokens.
 abstract final class AppTheme {
   static ThemeData get light {
     const scheme = ColorScheme(

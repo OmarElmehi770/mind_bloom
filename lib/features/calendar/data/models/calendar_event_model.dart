@@ -1,4 +1,5 @@
 import 'package:mommies_groub/core/utils/app_types.dart';
+
 import '../../domain/entities/calendar_event.dart';
 
 class CalendarEventModel extends CalendarEvent {

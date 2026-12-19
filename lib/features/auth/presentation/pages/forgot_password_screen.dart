@@ -83,12 +83,18 @@ class _ForgotPasswordFormState extends State<_ForgotPasswordForm> {
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xl),
-                        Text('Reset Link Sent', style: AppTypography.h1, textAlign: TextAlign.center),
+                        Text(
+                          'Reset Link Sent',
+                          style: AppTypography.h1,
+                          textAlign: TextAlign.center,
+                        ),
                         const SizedBox(height: AppSpacing.md),
                         Text(
                           'If an account exists for ${_emailController.text}, you will receive password reset instructions shortly.',
                           textAlign: TextAlign.center,
-                          style: AppTypography.bodyLarge.copyWith(color: AppColors.textSecondary),
+                          style: AppTypography.bodyLarge.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                         const SizedBox(height: AppSpacing.xxl),
                         MbButton(
@@ -107,7 +113,9 @@ class _ForgotPasswordFormState extends State<_ForgotPasswordForm> {
                           const SizedBox(height: AppSpacing.xs),
                           Text(
                             'Enter your account email and we will send you instructions to regain access.',
-                            style: AppTypography.bodyLarge.copyWith(color: AppColors.textSecondary),
+                            style: AppTypography.bodyLarge.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                           const SizedBox(height: AppSpacing.xl),
 
@@ -116,11 +124,15 @@ class _ForgotPasswordFormState extends State<_ForgotPasswordForm> {
                               padding: const EdgeInsets.all(AppSpacing.md),
                               decoration: BoxDecoration(
                                 color: AppColors.errorContainer,
-                                borderRadius: BorderRadius.circular(AppRadii.chip),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadii.chip,
+                                ),
                               ),
                               child: Text(
                                 state.message,
-                                style: AppTypography.caption.copyWith(color: AppColors.error),
+                                style: AppTypography.caption.copyWith(
+                                  color: AppColors.error,
+                                ),
                               ),
                             ),
                             const SizedBox(height: AppSpacing.lg),

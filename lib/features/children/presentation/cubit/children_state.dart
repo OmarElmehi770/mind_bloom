@@ -23,7 +23,6 @@ class ChildrenSuccess extends ChildrenState {
 
   bool get hasChildren => children.isNotEmpty;
 
-  /// The child the whole app is currently focused on (AI context, metrics…).
   Child? get activeChild {
     for (final c in children) {
       if (c.id == activeChildId) return c;

@@ -4,7 +4,6 @@ import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_typography.dart';
 
-/// Selectable pill used for single/multi choice and filters.
 class MbChoiceChip extends StatelessWidget {
   const MbChoiceChip({
     required this.label,
@@ -36,7 +35,9 @@ class MbChoiceChip extends StatelessWidget {
           color: selected ? selectedColor : AppColors.surface,
           borderRadius: AppRadii.chipBorder,
           border: Border.all(
-            color: selected ? selectedForeground.withValues(alpha: 0.5) : AppColors.outline,
+            color: selected
+                ? selectedForeground.withValues(alpha: 0.5)
+                : AppColors.outline,
             width: selected ? 1.6 : 1,
           ),
         ),
@@ -46,7 +47,10 @@ class MbChoiceChip extends StatelessWidget {
             borderRadius: AppRadii.chipBorder,
             onTap: () => onSelected(!selected),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.md,
+              ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

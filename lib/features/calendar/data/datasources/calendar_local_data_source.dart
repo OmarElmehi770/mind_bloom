@@ -2,6 +2,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:mommies_groub/core/storage/local_storage_service.dart';
 import 'package:mommies_groub/core/utils/app_types.dart';
+
 import '../../domain/entities/calendar_event.dart';
 import '../models/calendar_event_model.dart';
 
@@ -9,8 +10,14 @@ abstract interface class CalendarLocalDataSource {
   Future<List<CalendarEventModel>> getEvents({String? childId, DateTime? date});
   Future<CalendarEventModel> addReminder(NewCalendarReminder reminder);
   Future<void> deleteReminder(String eventId);
-  Future<CalendarEventModel> snoozeAiTask({required String eventId, required Duration duration});
-  Future<CalendarEventModel> completeEvent({required String eventId, required String childId});
+  Future<CalendarEventModel> snoozeAiTask({
+    required String eventId,
+    required Duration duration,
+  });
+  Future<CalendarEventModel> completeEvent({
+    required String eventId,
+    required String childId,
+  });
   Future<CalendarEventModel> approveReschedule(String eventId);
   Future<CalendarEventModel> declineReschedule(String eventId);
   Future<CalendarEventModel> scheduleEvent(CalendarEvent event);
@@ -23,7 +30,10 @@ class CalendarLocalDataSourceImpl implements CalendarLocalDataSource {
   final Uuid uuid;
 
   @override
-  Future<List<CalendarEventModel>> getEvents({String? childId, DateTime? date}) async {
+  Future<List<CalendarEventModel>> getEvents({
+    String? childId,
+    DateTime? date,
+  }) async {
     final rows = _storage.getCalendarEvents();
     final filtered = rows.where((row) {
       if (childId != null && row['childId'] != childId) {
@@ -31,7 +41,8 @@ class CalendarLocalDataSourceImpl implements CalendarLocalDataSource {
       }
       if (date != null) {
         final start = DateTime.parse(row['startTime'] as String);
-        final sameDay = start.year == date.year &&
+        final sameDay =
+            start.year == date.year &&
             start.month == date.month &&
             start.day == date.day;
         if (!sameDay) return false;
@@ -58,7 +69,9 @@ class CalendarLocalDataSourceImpl implements CalendarLocalDataSource {
       title: reminder.title.trim(),
       description: reminder.description.trim(),
       startTime: reminder.startTime,
-      endTime: reminder.endTime ?? reminder.startTime.add(const Duration(minutes: 15)),
+      endTime:
+          reminder.endTime ??
+          reminder.startTime.add(const Duration(minutes: 15)),
       isCompleted: false,
       isReschedulePending: false,
       proposedNewTime: null,
@@ -81,7 +94,9 @@ class CalendarLocalDataSourceImpl implements CalendarLocalDataSource {
     }
 
     if (rows[index]['type'] != CalendarEntryType.reminder.name) {
-      throw Exception('Only personal reminders can be deleted from the calendar.');
+      throw Exception(
+        'Only personal reminders can be deleted from the calendar.',
+      );
     }
 
     rows.removeAt(index);
@@ -144,7 +159,8 @@ class CalendarLocalDataSourceImpl implements CalendarLocalDataSource {
     }
 
     final currentEvent = CalendarEventModel.fromJson(rows[index]);
-    if (!currentEvent.isReschedulePending || currentEvent.proposedNewTime == null) {
+    if (!currentEvent.isReschedulePending ||
+        currentEvent.proposedNewTime == null) {
       throw Exception('No pending reschedule request for this event.');
     }
 
@@ -173,10 +189,7 @@ class CalendarLocalDataSourceImpl implements CalendarLocalDataSource {
 
     final currentEvent = CalendarEventModel.fromJson(rows[index]);
     final declined = CalendarEventModel.fromEntity(
-      currentEvent.copyWith(
-        isReschedulePending: false,
-        proposedNewTime: null,
-      ),
+      currentEvent.copyWith(isReschedulePending: false, proposedNewTime: null),
     );
     rows[index] = declined.toJson();
     await _storage.saveCalendarEvents(rows);

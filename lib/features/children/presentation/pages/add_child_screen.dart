@@ -70,9 +70,7 @@ class _AddChildFormState extends State<_AddChildForm> {
           context.read<AddChildCubit>().setPhoto(bytes);
         }
       }
-    } catch (_) {
-      // User cancelled or gallery not permitted
-    }
+    } catch (_) {}
   }
 
   Future<void> _pickDob(DateTime? current) async {
@@ -89,10 +87,8 @@ class _AddChildFormState extends State<_AddChildForm> {
       helpText: 'Select Date of Birth (Ages 0–8)',
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
-          colorScheme: Theme.of(context).colorScheme.copyWith(
-                primary: AppColors.primary,
-                onPrimary: Colors.white,
-              ),
+          colorScheme: Theme.of(context).colorScheme
+              .copyWith(primary: AppColors.primary, onPrimary: Colors.white),
         ),
         child: child!,
       ),
@@ -106,11 +102,13 @@ class _AddChildFormState extends State<_AddChildForm> {
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
       final authState = context.read<AuthCubit>().state;
-      final parentId = authState is AuthSuccess ? authState.user.id : 'u_demo_sara';
+      final parentId = authState is AuthSuccess
+          ? authState.user.id
+          : 'u_demo_sara';
       context.read<AddChildCubit>().submit(
-            parentId: parentId,
-            name: _nameController.text,
-          );
+        parentId: parentId,
+        name: _nameController.text,
+      );
     }
   }
 
@@ -125,7 +123,9 @@ class _AddChildFormState extends State<_AddChildForm> {
                 icon: const Icon(Icons.arrow_back_ios_new_rounded),
                 onPressed: () => context.pop(),
               ),
-        title: Text(widget.isFirstChild ? 'Welcome to MindBloom' : 'Add Child Profile'),
+        title: Text(
+          widget.isFirstChild ? 'Welcome to MindBloom' : 'Add Child Profile',
+        ),
       ),
       body: BlocConsumer<AddChildCubit, AddChildState>(
         listener: (context, state) {
@@ -158,17 +158,20 @@ class _AddChildFormState extends State<_AddChildForm> {
                   children: [
                     const SizedBox(height: AppSpacing.sm),
                     Text(
-                      widget.isFirstChild ? 'Tell Us About Your Child' : 'New Child Profile',
+                      widget.isFirstChild
+                          ? 'Tell Us About Your Child'
+                          : 'New Child Profile',
                       style: AppTypography.h1,
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
                       'This helps Bloom AI tailor milestone expectations and diagnostic games to their exact age.',
-                      style: AppTypography.bodyLarge.copyWith(color: AppColors.textSecondary),
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.xl),
 
-                    // Avatar / Photo Picker
                     Center(
                       child: Column(
                         children: [
@@ -179,7 +182,11 @@ class _AddChildFormState extends State<_AddChildForm> {
                                 MbAvatar(
                                   initial: _nameController.text.trim().isEmpty
                                       ? '?'
-                                      : _nameController.text.trim().characters.first.toUpperCase(),
+                                      : _nameController.text
+                                            .trim()
+                                            .characters
+                                            .first
+                                            .toUpperCase(),
                                   photoBytes: cubit.photoBytes,
                                   size: 96,
                                   colorIndex: 0,
@@ -206,8 +213,12 @@ class _AddChildFormState extends State<_AddChildForm> {
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           Text(
-                            cubit.photoBytes != null ? 'Change photo' : 'Add photo (optional)',
-                            style: AppTypography.caption.copyWith(color: AppColors.primaryDark),
+                            cubit.photoBytes != null
+                                ? 'Change photo'
+                                : 'Add photo (optional)',
+                            style: AppTypography.caption.copyWith(
+                              color: AppColors.primaryDark,
+                            ),
                           ),
                         ],
                       ),
@@ -223,7 +234,9 @@ class _AddChildFormState extends State<_AddChildForm> {
                         ),
                         child: Text(
                           state.message,
-                          style: AppTypography.caption.copyWith(color: AppColors.error),
+                          style: AppTypography.caption.copyWith(
+                            color: AppColors.error,
+                          ),
                         ),
                       ),
                       const SizedBox(height: AppSpacing.lg),
@@ -237,11 +250,11 @@ class _AddChildFormState extends State<_AddChildForm> {
                       textCapitalization: TextCapitalization.words,
                       textInputAction: TextInputAction.next,
                       prefixIcon: Icons.child_care_rounded,
-                      validator: (v) => Validators.name(v, field: 'Child\'s name'),
+                      validator: (v) =>
+                          Validators.name(v, field: 'Child\'s name'),
                     ),
                     const SizedBox(height: AppSpacing.lg),
 
-                    // Date of Birth Picker Field
                     MbFieldLabel('Date of Birth', isRequired: true),
                     const SizedBox(height: AppSpacing.sm),
                     InkWell(
@@ -300,12 +313,13 @@ class _AddChildFormState extends State<_AddChildForm> {
                     ),
                     const SizedBox(height: AppSpacing.lg),
 
-                    // Biological Sex Selector
                     MbFieldLabel('Biological Sex', isRequired: true),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
                       'Required for developmental and pediatric growth curve calibration.',
-                      style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Row(
@@ -315,8 +329,9 @@ class _AddChildFormState extends State<_AddChildForm> {
                             label: 'Boy',
                             icon: Icons.male_rounded,
                             selected: cubit.sex == BiologicalSex.male,
-                            onSelected: (_) =>
-                                context.read<AddChildCubit>().setSex(BiologicalSex.male),
+                            onSelected: (_) => context
+                                .read<AddChildCubit>()
+                                .setSex(BiologicalSex.male),
                           ),
                         ),
                         const SizedBox(width: AppSpacing.md),
@@ -325,8 +340,9 @@ class _AddChildFormState extends State<_AddChildForm> {
                             label: 'Girl',
                             icon: Icons.female_rounded,
                             selected: cubit.sex == BiologicalSex.female,
-                            onSelected: (_) =>
-                                context.read<AddChildCubit>().setSex(BiologicalSex.female),
+                            onSelected: (_) => context
+                                .read<AddChildCubit>()
+                                .setSex(BiologicalSex.female),
                           ),
                         ),
                       ],
@@ -334,7 +350,9 @@ class _AddChildFormState extends State<_AddChildForm> {
                     const SizedBox(height: AppSpacing.xxl),
 
                     MbButton(
-                      label: widget.isFirstChild ? 'Complete & Start Exploring' : 'Save Profile',
+                      label: widget.isFirstChild
+                          ? 'Complete & Start Exploring'
+                          : 'Save Profile',
                       isLoading: state is AddChildLoading,
                       onPressed: _submit,
                     ),

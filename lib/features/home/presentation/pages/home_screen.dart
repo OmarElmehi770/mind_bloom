@@ -67,13 +67,14 @@ class _HomeViewState extends State<_HomeView> {
       listener: (context, state) =>
           _syncChildData(state is ChildrenSuccess ? state.activeChild : null),
       builder: (context, childrenState) {
-        final activeChild =
-            childrenState is ChildrenSuccess ? childrenState.activeChild : null;
+        final activeChild = childrenState is ChildrenSuccess
+            ? childrenState.activeChild
+            : null;
         final authState = context.watch<AuthCubit>().state;
-        final userName =
-            authState is AuthSuccess ? authState.user.firstName : 'Mama';
+        final userName = authState is AuthSuccess
+            ? authState.user.firstName
+            : 'Mama';
 
-        // Trigger initial data load if needed
         WidgetsBinding.instance.addPostFrameCallback((_) {
           _syncChildData(activeChild);
         });
@@ -88,41 +89,44 @@ class _HomeViewState extends State<_HomeView> {
                 children: [
                   const SizedBox(height: AppSpacing.md),
 
-                  // Welcome note
-                  Text(
-                    'Good day, $userName 👋',
-                    style: AppTypography.h1,
-                  ),
+                  Text('Good day, $userName 👋', style: AppTypography.h1),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     'Here is your child\'s developmental pulse today.',
-                    style: AppTypography.bodyLarge.copyWith(color: AppColors.textSecondary),
+                    style: AppTypography.bodyLarge.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
 
-                  // Milestone Progress Card (Connected to MilestonesCubit)
                   if (activeChild != null)
                     BlocBuilder<MilestonesCubit, MilestonesState>(
                       builder: (context, milestoneState) {
-                        final allMilestones = milestoneState is MilestonesSuccess
+                        final allMilestones =
+                            milestoneState is MilestonesSuccess
                             ? milestoneState.milestones
                             : const <Milestone>[];
                         final ageBandMilestones =
                             milestoneState is MilestonesSuccess
-                                ? milestoneState.forAgeBand(activeChild.ageBand)
-                                : const <Milestone>[];
+                            ? milestoneState.forAgeBand(activeChild.ageBand)
+                            : const <Milestone>[];
                         final showingAllFallback =
-                            ageBandMilestones.isEmpty && allMilestones.isNotEmpty;
-                        final activeMilestones =
-                            showingAllFallback ? allMilestones : ageBandMilestones;
+                            ageBandMilestones.isEmpty &&
+                            allMilestones.isNotEmpty;
+                        final activeMilestones = showingAllFallback
+                            ? allMilestones
+                            : ageBandMilestones;
                         final total = activeMilestones.length;
-                        final completed =
-                            activeMilestones.where((m) => m.isCompleted).length;
+                        final completed = activeMilestones
+                            .where((m) => m.isCompleted)
+                            .length;
                         final progress = total == 0 ? 0.0 : completed / total;
 
                         return MbCard(
                           padding: const EdgeInsets.all(AppSpacing.md),
-                          onTap: () => context.push('/children/${activeChild.id}/milestones'),
+                          onTap: () => context.push(
+                            '/children/${activeChild.id}/milestones',
+                          ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -139,7 +143,9 @@ class _HomeViewState extends State<_HomeView> {
                                           strokeWidth: 5,
                                           backgroundColor: AppColors.neutral200,
                                           valueColor:
-                                              const AlwaysStoppedAnimation(AppColors.primary600),
+                                              const AlwaysStoppedAnimation(
+                                                AppColors.primary600,
+                                              ),
                                         ),
                                       ),
                                       Text(
@@ -155,7 +161,8 @@ class _HomeViewState extends State<_HomeView> {
                                   const SizedBox(width: AppSpacing.md),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           'Developmental Milestones',
@@ -186,7 +193,6 @@ class _HomeViewState extends State<_HomeView> {
 
                   const SizedBox(height: AppSpacing.md),
 
-                  // Child Hub Quick Action Grid
                   if (activeChild != null) ...[
                     Row(
                       children: [
@@ -194,28 +200,32 @@ class _HomeViewState extends State<_HomeView> {
                           icon: Icons.checklist_rounded,
                           label: 'Milestones',
                           color: AppColors.primary600,
-                          onTap: () => context.push('/children/${activeChild.id}/milestones'),
+                          onTap: () => context.push(
+                            '/children/${activeChild.id}/milestones',
+                          ),
                         ),
                         const SizedBox(width: AppSpacing.sm),
                         _QuickMetricButton(
                           icon: Icons.menu_book_rounded,
                           label: 'Diary',
                           color: AppColors.secondary600,
-                          onTap: () => context.push('/children/${activeChild.id}/observations'),
+                          onTap: () => context.push(
+                            '/children/${activeChild.id}/observations',
+                          ),
                         ),
                         const SizedBox(width: AppSpacing.sm),
                         _QuickMetricButton(
                           icon: Icons.person_outline_rounded,
                           label: 'Profile',
                           color: AppColors.amber700,
-                          onTap: () => context.push('/children/${activeChild.id}'),
+                          onTap: () =>
+                              context.push('/children/${activeChild.id}'),
                         ),
                       ],
                     ),
                     const SizedBox(height: AppSpacing.lg),
                   ],
 
-                  // Today's Calendar Pulse preview
                   SectionHeader(
                     'Today\'s Agenda',
                     actionLabel: 'View Calendar',
@@ -229,8 +239,10 @@ class _HomeViewState extends State<_HomeView> {
                           : const <CalendarEvent>[];
                       final today = DateTime.now();
                       final todayEvents = allEvents.where((e) {
-                        final forChild = activeChild == null || e.childId == activeChild.id;
-                        final sameDay = e.startTime.year == today.year &&
+                        final forChild =
+                            activeChild == null || e.childId == activeChild.id;
+                        final sameDay =
+                            e.startTime.year == today.year &&
                             e.startTime.month == today.month &&
                             e.startTime.day == today.day;
                         return forChild && sameDay;
@@ -249,14 +261,21 @@ class _HomeViewState extends State<_HomeView> {
                                   color: AppColors.primaryContainer,
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(Icons.event_available_rounded, color: AppColors.primary, size: 20),
+                                child: const Icon(
+                                  Icons.event_available_rounded,
+                                  color: AppColors.primary,
+                                  size: 20,
+                                ),
                               ),
                               const SizedBox(width: AppSpacing.md),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('No pending items today', style: AppTypography.label),
+                                    Text(
+                                      'No pending items today',
+                                      style: AppTypography.label,
+                                    ),
                                     Text(
                                       'All caught up for ${activeChild?.name ?? 'Child'}. Tap to plan upcoming events.',
                                       style: AppTypography.caption,
@@ -264,7 +283,11 @@ class _HomeViewState extends State<_HomeView> {
                                   ],
                                 ),
                               ),
-                              const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.textSecondary),
+                              const Icon(
+                                Icons.arrow_forward_ios_rounded,
+                                size: 14,
+                                color: AppColors.textSecondary,
+                              ),
                             ],
                           ),
                         );
@@ -273,14 +296,17 @@ class _HomeViewState extends State<_HomeView> {
                       return Column(
                         children: todayEvents.take(2).map((evt) {
                           final color = switch (evt.type) {
-                            CalendarEntryType.appointment => AppColors.calAppointment,
+                            CalendarEntryType.appointment =>
+                              AppColors.calAppointment,
                             CalendarEntryType.aiTask => AppColors.calAiTask,
                             CalendarEntryType.game => AppColors.calGame,
                             CalendarEntryType.reminder => AppColors.calReminder,
                           };
 
                           return Padding(
-                            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.xs,
+                            ),
                             child: MbCard(
                               onTap: () => context.go(AppRoutes.calendar),
                               child: Row(
@@ -296,15 +322,20 @@ class _HomeViewState extends State<_HomeView> {
                                   const SizedBox(width: AppSpacing.md),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         CalendarTypeBadge(evt.type),
                                         const SizedBox(height: 4),
                                         Text(
                                           evt.title,
                                           style: AppTypography.label.copyWith(
-                                            decoration: evt.isCompleted ? TextDecoration.lineThrough : null,
-                                            color: evt.isCompleted ? AppColors.textSecondary : AppColors.textPrimary,
+                                            decoration: evt.isCompleted
+                                                ? TextDecoration.lineThrough
+                                                : null,
+                                            color: evt.isCompleted
+                                                ? AppColors.textSecondary
+                                                : AppColors.textPrimary,
                                           ),
                                         ),
                                         Text(
@@ -316,15 +347,19 @@ class _HomeViewState extends State<_HomeView> {
                                   ),
                                   IconButton(
                                     icon: Icon(
-                                      evt.isCompleted ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                                      color: evt.isCompleted ? AppColors.success : AppColors.outline,
+                                      evt.isCompleted
+                                          ? Icons.check_circle_rounded
+                                          : Icons
+                                                .radio_button_unchecked_rounded,
+                                      color: evt.isCompleted
+                                          ? AppColors.success
+                                          : AppColors.outline,
                                       size: 24,
                                     ),
                                     onPressed: () {
-                                      context.read<CalendarCubit>().toggleComplete(
-                                            evt.id,
-                                            evt.childId,
-                                          );
+                                      context
+                                          .read<CalendarCubit>()
+                                          .toggleComplete(evt.id, evt.childId);
                                     },
                                   ),
                                 ],
@@ -337,12 +372,13 @@ class _HomeViewState extends State<_HomeView> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
 
-                  // Recent Observations Diary preview
                   if (activeChild != null) ...[
                     SectionHeader(
                       'Recent Observations',
                       actionLabel: 'View Diary',
-                      onAction: () => context.push('/children/${activeChild.id}/observations'),
+                      onAction: () => context.push(
+                        '/children/${activeChild.id}/observations',
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     BlocBuilder<ObservationsCubit, ObservationsState>(
@@ -354,14 +390,18 @@ class _HomeViewState extends State<_HomeView> {
                         if (recent.isEmpty) {
                           return MbCard(
                             padding: const EdgeInsets.all(AppSpacing.md),
-                            onTap: () => context.push('/children/${activeChild.id}/observations'),
+                            onTap: () => context.push(
+                              '/children/${activeChild.id}/observations',
+                            ),
                             child: Row(
                               children: [
                                 Container(
                                   width: 40,
                                   height: 40,
                                   decoration: BoxDecoration(
-                                    color: AppColors.secondary600.withValues(alpha: 0.12),
+                                    color: AppColors.secondary600.withValues(
+                                      alpha: 0.12,
+                                    ),
                                     shape: BoxShape.circle,
                                   ),
                                   child: const Icon(
@@ -373,9 +413,13 @@ class _HomeViewState extends State<_HomeView> {
                                 const SizedBox(width: AppSpacing.md),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Text('Start ${activeChild.name}\'s Diary', style: AppTypography.label),
+                                      Text(
+                                        'Start ${activeChild.name}\'s Diary',
+                                        style: AppTypography.label,
+                                      ),
                                       Text(
                                         'Tap to record sleep, speech, or sensory notes.',
                                         style: AppTypography.caption,
@@ -395,36 +439,53 @@ class _HomeViewState extends State<_HomeView> {
 
                         return Column(
                           children: recent.map((obs) {
-                            final dateLabel = obs.timestamp.toLocal().toString().split(' ').first;
+                            final dateLabel = obs.timestamp
+                                .toLocal()
+                                .toString()
+                                .split(' ')
+                                .first;
                             return Padding(
-                              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                              padding: const EdgeInsets.only(
+                                bottom: AppSpacing.xs,
+                              ),
                               child: MbCard(
                                 padding: const EdgeInsets.all(AppSpacing.md),
-                                onTap: () => context.push('/children/${activeChild.id}/observations'),
+                                onTap: () => context.push(
+                                  '/children/${activeChild.id}/observations',
+                                ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Row(
                                       children: [
                                         Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 2,
+                                          ),
                                           decoration: BoxDecoration(
                                             color: AppColors.primary100,
-                                            borderRadius: BorderRadius.circular(AppRadius.xs),
+                                            borderRadius: BorderRadius.circular(
+                                              AppRadius.xs,
+                                            ),
                                           ),
                                           child: Text(
                                             obs.category,
-                                            style: AppTypography.caption.copyWith(
-                                              color: AppColors.primary700,
-                                              fontWeight: FontWeight.bold,
-                                            ),
+                                            style: AppTypography.caption
+                                                .copyWith(
+                                                  color: AppColors.primary700,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
                                           ),
                                         ),
                                         const SizedBox(width: AppSpacing.sm),
                                         Expanded(
                                           child: Text(
                                             dateLabel,
-                                            style: AppTypography.caption.copyWith(color: AppColors.neutral500),
+                                            style: AppTypography.caption
+                                                .copyWith(
+                                                  color: AppColors.neutral500,
+                                                ),
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ),
@@ -435,7 +496,9 @@ class _HomeViewState extends State<_HomeView> {
                                       obs.note,
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
-                                      style: AppTypography.bodyMedium.copyWith(color: AppColors.neutral800),
+                                      style: AppTypography.bodyMedium.copyWith(
+                                        color: AppColors.neutral800,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -448,7 +511,6 @@ class _HomeViewState extends State<_HomeView> {
                     const SizedBox(height: AppSpacing.lg),
                   ],
 
-                  // Ask Bloom AI Quick Prompt Card
                   MbCard(
                     color: AppColors.tertiaryContainer.withValues(alpha: 0.45),
                     padding: const EdgeInsets.all(AppSpacing.md),
@@ -491,7 +553,6 @@ class _HomeViewState extends State<_HomeView> {
                   ),
                   const SizedBox(height: AppSpacing.xl),
 
-                  // AI Disclaimer Notice
                   const AiDisclaimerBanner(compact: true),
                   const SizedBox(height: AppSpacing.xxl),
                 ],

@@ -58,9 +58,9 @@ class _LoginFormState extends State<_LoginForm> {
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
       context.read<AuthFormCubit>().login(
-            email: _emailController.text,
-            password: _passwordController.text,
-          );
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
     }
   }
 
@@ -107,11 +107,12 @@ class _LoginFormState extends State<_LoginForm> {
                     const SizedBox(height: AppSpacing.xs),
                     Text(
                       'Log in to continue nurturing your child\'s growth.',
-                      style: AppTypography.bodyLarge.copyWith(color: AppColors.textSecondary),
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.xl),
 
-                    // Quick Demo Auto-fill Banner
                     MbCard(
                       color: AppColors.primaryContainer,
                       elevated: false,
@@ -122,7 +123,11 @@ class _LoginFormState extends State<_LoginForm> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.flash_on_rounded, color: AppColors.primaryDark, size: 20),
+                          const Icon(
+                            Icons.flash_on_rounded,
+                            color: AppColors.primaryDark,
+                            size: 20,
+                          ),
                           const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: Text(
@@ -133,7 +138,11 @@ class _LoginFormState extends State<_LoginForm> {
                               ),
                             ),
                           ),
-                          const Icon(Icons.touch_app_rounded, color: AppColors.primaryDark, size: 18),
+                          const Icon(
+                            Icons.touch_app_rounded,
+                            color: AppColors.primaryDark,
+                            size: 18,
+                          ),
                         ],
                       ),
                     ),
@@ -148,7 +157,11 @@ class _LoginFormState extends State<_LoginForm> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.error_outline_rounded, color: AppColors.error, size: 20),
+                            const Icon(
+                              Icons.error_outline_rounded,
+                              color: AppColors.error,
+                              size: 20,
+                            ),
                             const SizedBox(width: AppSpacing.sm),
                             Expanded(
                               child: Text(
@@ -185,7 +198,8 @@ class _LoginFormState extends State<_LoginForm> {
                       isPassword: true,
                       textInputAction: TextInputAction.done,
                       prefixIcon: Icons.lock_outline_rounded,
-                      validator: (v) => Validators.required(v, field: 'Password'),
+                      validator: (v) =>
+                          Validators.required(v, field: 'Password'),
                       onFieldSubmitted: (_) => _submit(),
                     ),
                     const SizedBox(height: AppSpacing.xs),
@@ -211,7 +225,9 @@ class _LoginFormState extends State<_LoginForm> {
                       children: [
                         Text(
                           'Don\'t have an account?',
-                          style: AppTypography.body.copyWith(color: AppColors.textSecondary),
+                          style: AppTypography.body.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                         TextButton(
                           onPressed: () => context.push(AppRoutes.register),

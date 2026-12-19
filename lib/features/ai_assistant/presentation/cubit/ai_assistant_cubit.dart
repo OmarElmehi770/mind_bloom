@@ -12,8 +12,8 @@ class AiAssistantCubit extends Cubit<AiAssistantState> {
     required AiAssistantRepository repository,
     this.detector = const EmergencyKeywordDetector(),
     this.uuid = const Uuid(),
-  })  : _repo = repository,
-        super(AiAssistantInitial());
+  }) : _repo = repository,
+       super(AiAssistantInitial());
 
   final AiAssistantRepository _repo;
   final EmergencyKeywordDetector detector;
@@ -34,10 +34,9 @@ class AiAssistantCubit extends Cubit<AiAssistantState> {
     try {
       final saved = await _repo.getHistory(context.childId);
       if (saved.isNotEmpty) {
-        emit(AiAssistantSuccess(
-          activeChildId: context.childId,
-          messages: saved,
-        ));
+        emit(
+          AiAssistantSuccess(activeChildId: context.childId, messages: saved),
+        );
         return;
       }
     } catch (_) {}
@@ -50,10 +49,12 @@ class AiAssistantCubit extends Cubit<AiAssistantState> {
       timestamp: DateTime.now(),
     );
 
-    emit(AiAssistantSuccess(
-      activeChildId: context.childId,
-      messages: [initialGreeting],
-    ));
+    emit(
+      AiAssistantSuccess(
+        activeChildId: context.childId,
+        messages: [initialGreeting],
+      ),
+    );
   }
 
   Future<void> sendMessage({
@@ -72,7 +73,6 @@ class AiAssistantCubit extends Cubit<AiAssistantState> {
         ? (state as AiAssistantSuccess).messages
         : <ChatMessage>[];
 
-    // 1. Offline Client-Side Emergency Intercept BEFORE network call (FR-13)
     final emergencyResult = detector.check(trimmed);
     if (emergencyResult.isEmergency) {
       final userMsg = ChatMessage(
@@ -90,16 +90,17 @@ class AiAssistantCubit extends Cubit<AiAssistantState> {
         isEmergency: true,
       );
 
-      emit(AiAssistantSuccess(
-        activeChildId: context.childId,
-        messages: [...currentMessages, userMsg, emergencyMsg],
-        emergencyTriggered: true,
-        emergencyScenario: emergencyResult.scenario,
-      ));
+      emit(
+        AiAssistantSuccess(
+          activeChildId: context.childId,
+          messages: [...currentMessages, userMsg, emergencyMsg],
+          emergencyTriggered: true,
+          emergencyScenario: emergencyResult.scenario,
+        ),
+      );
       return;
     }
 
-    // 2. Normal Chat Flow
     final userMsg = ChatMessage(
       id: 'msg_${uuid.v4().substring(0, 8)}',
       text: trimmed,
@@ -108,11 +109,13 @@ class AiAssistantCubit extends Cubit<AiAssistantState> {
     );
     final messagesWithUser = [...currentMessages, userMsg];
 
-    emit(AiAssistantSuccess(
-      activeChildId: context.childId,
-      messages: messagesWithUser,
-      isTyping: true,
-    ));
+    emit(
+      AiAssistantSuccess(
+        activeChildId: context.childId,
+        messages: messagesWithUser,
+        isTyping: true,
+      ),
+    );
 
     try {
       final aiResponse = await _repo.sendMessage(
@@ -121,50 +124,59 @@ class AiAssistantCubit extends Cubit<AiAssistantState> {
       );
       final isBackendEmergency =
           aiResponse.isEmergency || aiResponse.emergencyInfo != null;
-      emit(AiAssistantSuccess(
-        activeChildId: context.childId,
-        messages: [...messagesWithUser, aiResponse],
-        isTyping: false,
-        emergencyTriggered: isBackendEmergency,
-        emergencyScenario: isBackendEmergency
-            ? (aiResponse.emergencyInfo?.scenario ?? EmergencyScenario.general)
-            : null,
-        emergencyInfo: isBackendEmergency ? aiResponse.emergencyInfo : null,
-      ));
+      emit(
+        AiAssistantSuccess(
+          activeChildId: context.childId,
+          messages: [...messagesWithUser, aiResponse],
+          isTyping: false,
+          emergencyTriggered: isBackendEmergency,
+          emergencyScenario: isBackendEmergency
+              ? (aiResponse.emergencyInfo?.scenario ??
+                    EmergencyScenario.general)
+              : null,
+          emergencyInfo: isBackendEmergency ? aiResponse.emergencyInfo : null,
+        ),
+      );
     } catch (e) {
-      emit(AiAssistantSuccess(
-        activeChildId: context.childId,
-        messages: messagesWithUser,
-        isTyping: false,
-        errorMessage: cleanErrorMessage(e),
-      ));
+      emit(
+        AiAssistantSuccess(
+          activeChildId: context.childId,
+          messages: messagesWithUser,
+          isTyping: false,
+          errorMessage: cleanErrorMessage(e),
+        ),
+      );
     }
   }
 
   void clearEmergency() {
     if (state is! AiAssistantSuccess) return;
     final current = state as AiAssistantSuccess;
-    emit(AiAssistantSuccess(
-      activeChildId: current.activeChildId,
-      messages: current.messages,
-      isTyping: current.isTyping,
-      emergencyTriggered: false,
-      errorMessage: current.errorMessage,
-    ));
+    emit(
+      AiAssistantSuccess(
+        activeChildId: current.activeChildId,
+        messages: current.messages,
+        isTyping: current.isTyping,
+        emergencyTriggered: false,
+        errorMessage: current.errorMessage,
+      ),
+    );
   }
 
   void clearError() {
     if (state is! AiAssistantSuccess) return;
     final current = state as AiAssistantSuccess;
     if (current.errorMessage == null) return;
-    emit(AiAssistantSuccess(
-      activeChildId: current.activeChildId,
-      messages: current.messages,
-      isTyping: current.isTyping,
-      emergencyTriggered: current.emergencyTriggered,
-      emergencyScenario: current.emergencyScenario,
-      emergencyInfo: current.emergencyInfo,
-    ));
+    emit(
+      AiAssistantSuccess(
+        activeChildId: current.activeChildId,
+        messages: current.messages,
+        isTyping: current.isTyping,
+        emergencyTriggered: current.emergencyTriggered,
+        emergencyScenario: current.emergencyScenario,
+        emergencyInfo: current.emergencyInfo,
+      ),
+    );
   }
 
   Future<void> resetChat(ChildContext context) async {

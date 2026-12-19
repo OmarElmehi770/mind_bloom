@@ -76,18 +76,17 @@ class Milestone {
     String? notes,
     int? minAgeMonths,
     int? maxAgeMonths,
-  }) =>
-      Milestone(
-        id: id,
-        ageBand: ageBand,
-        domain: domain,
-        title: title,
-        description: description,
-        isCompleted: isCompleted ?? this.isCompleted,
-        completedAt: clearCompletedAt ? null : (completedAt ?? this.completedAt),
-        childMilestoneId: childMilestoneId ?? this.childMilestoneId,
-        notes: notes ?? this.notes,
-        minAgeMonths: minAgeMonths ?? this.minAgeMonths,
-        maxAgeMonths: maxAgeMonths ?? this.maxAgeMonths,
-      );
+  }) => Milestone(
+    id: id,
+    ageBand: ageBand,
+    domain: domain,
+    title: title,
+    description: description,
+    isCompleted: isCompleted ?? this.isCompleted,
+    completedAt: clearCompletedAt ? null : (completedAt ?? this.completedAt),
+    childMilestoneId: childMilestoneId ?? this.childMilestoneId,
+    notes: notes ?? this.notes,
+    minAgeMonths: minAgeMonths ?? this.minAgeMonths,
+    maxAgeMonths: maxAgeMonths ?? this.maxAgeMonths,
+  );
 }

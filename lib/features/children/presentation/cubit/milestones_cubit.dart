@@ -34,10 +34,7 @@ class MilestonesCubit extends Cubit<MilestonesState> {
     final current = state as MilestonesSuccess;
     final updatedList = current.milestones.map((m) {
       if (m.id == milestoneId) {
-        return m.copyWith(
-          isCompleted: completed,
-          clearCompletedAt: !completed,
-        );
+        return m.copyWith(isCompleted: completed, clearCompletedAt: !completed);
       }
       return m;
     }).toList();
@@ -69,10 +66,12 @@ class MilestonesCubit extends Cubit<MilestonesState> {
       final latestList = state is MilestonesSuccess
           ? (state as MilestonesSuccess).milestones
           : updatedList;
-      emit(MilestonesSuccess(
-        milestones: latestList,
-        errorMessage: cleanErrorMessage(e),
-      ));
+      emit(
+        MilestonesSuccess(
+          milestones: latestList,
+          errorMessage: cleanErrorMessage(e),
+        ),
+      );
       try {
         final reloaded = await _repo.getMilestonesForChild(childId);
         emit(MilestonesSuccess(milestones: reloaded));
